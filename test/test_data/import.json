@@ -1,0 +1,48 @@
+{
+    "ConfigData": {
+        "SystemBiosConfig": {
+        },
+        "BMCBiosConfig": {
+            "Bios": {
+                "StartOption": {
+                    "Value": "No Override",
+                    "Import": true
+                },
+                "StartOptionFlag": {
+                    "Value": "One-time",
+                    "Import": false
+                },
+                "BiosBootModeSw": {
+                    "Value": 0,
+                    "Import": false
+                },
+                "BiosBootMode": {
+                    "Value": 1,
+                    "Import": false
+                },
+                "BiosBootModeSwEnable": {
+                    "Value": 1,
+                    "Import": false
+                },
+                "StartOptionFlagExt": {
+                    "Value": "One-time-0",
+                    "Import": false
+                }
+            },
+            "SmBios": {
+                "Version": {
+                    "Value": "aaa",
+                    "Import": true
+                },
+                "SKUNumber": {
+                    "Value": "bbb",
+                    "Import": true
+                },
+                "Family": {
+                    "Value": "ccc",
+                    "Import": true
+                }
+            }
+        }
+    }
+}

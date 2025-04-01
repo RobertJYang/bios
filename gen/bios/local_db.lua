@@ -1,0 +1,87 @@
+-- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- openUBMC is licensed under Mulan PSL v2.
+-- You can use this software according to the terms and conditions of the Mulan PSL v2.
+-- You may obtain a copy of Mulan PSL v2 at:
+--          http://license.coscl.org.cn/MulanPSL2
+-- THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+-- EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+-- MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+-- See the Mulan PSL v2 for more details.
+local Databases = require 'database'
+local Col = require 'database.column'
+
+local db_selector = {}
+
+---@class EventMsgTable: Table
+---@field Id FieldBase
+---@field ComponentName FieldBase
+---@field State FieldBase
+---@field EventKeyId FieldBase
+---@field MessageArgs FieldBase
+---@field SystemId FieldBase
+---@field ManagerId FieldBase
+---@field ChassisId FieldBase
+---@field NodeId FieldBase
+---@field SubjectType FieldBase
+
+---@class BiosDBDatabasePoweroff
+---@field db DataBase
+---@field select fun(db:DataBase, table: any, ...): SelectStatement
+---@field update fun(db:DataBase, table: any, ...): UpdateStatement
+---@field insert fun(db:DataBase, table: any, ...): InsertStatement
+---@field EventMsg EventMsgTable
+
+local BiosDBDatabasePoweroff = {}
+BiosDBDatabasePoweroff.__index = BiosDBDatabasePoweroff
+
+function BiosDBDatabasePoweroff.new(path, datas)
+    local db = Databases(path)
+    local obj = {db = db}
+
+    obj.EventMsg = db:Table('t_event_msg', {
+        Id = Col.TextField():cid(1):primary_key(),
+        ComponentName = Col.TextField():cid(2),
+        State = Col.TextField():cid(3),
+        EventKeyId = Col.TextField():cid(4),
+        MessageArgs = Col.TextField():cid(5),
+        SystemId = Col.TextField():cid(6),
+        ManagerId = Col.TextField():cid(7),
+        ChassisId = Col.TextField():cid(8),
+        NodeId = Col.TextField():cid(9),
+        SubjectType = Col.TextField():cid(10)
+    }):create_if_not_exist(datas and datas['t_event_msg'])
+
+    obj.tables = db.tables
+    return setmetatable(obj, BiosDBDatabasePoweroff)
+end
+
+function BiosDBDatabasePoweroff:select(table, ...)
+    return self.db:select(table, ...)
+end
+
+function BiosDBDatabasePoweroff:update(table, ...)
+    return self.db:update(table, ...)
+end
+
+function BiosDBDatabasePoweroff:insert(table, ...)
+    return self.db:insert(table, ...)
+end
+
+function BiosDBDatabasePoweroff:delete(table, ...)
+    return self.db:delete(table, ...)
+end
+
+function BiosDBDatabasePoweroff:exec(...)
+    return self.db:exec(...)
+end
+
+db_selector['poweroff'] = BiosDBDatabasePoweroff.new
+
+local BiosDBDatabase = {}
+BiosDBDatabase.__index = BiosDBDatabase
+
+function BiosDBDatabase.new(path, datas, type)
+    return db_selector[type] and db_selector[type](path, datas) or nil
+end
+
+return BiosDBDatabase.new

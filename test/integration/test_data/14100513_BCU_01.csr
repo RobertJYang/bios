@@ -1,0 +1,30 @@
+{
+    "FormatVersion": 1.0,
+    "DataVersion": 1.0,
+    "ManagementTopology": {
+        "Anchor": {
+            "Buses": [
+            ]
+        }
+    },
+    "Objects": {
+        "Bios_1": {
+            "SystemId": 1
+        },
+        "FruCtrl_2": {
+            "PowerGDStatus": 1,
+            "ShortPushPowerButton": 0,
+            "LongPushPowerButton": 0,
+            "ACCycle": 0,
+            "NmiInterrupt": 0,
+            "ForceRestart": 0,
+            "PwrButtonLock": 0,
+            "PwrButtonEvt": 0,
+            "SysResetDetected": 0
+        },
+        "SecureBootOptions_1": {
+            "SystemId": 1,
+            "CertificateExpired": 0
+        }
+    }
+}

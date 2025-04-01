@@ -1,0 +1,706 @@
+-- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- openUBMC is licensed under Mulan PSL v2.
+-- You can use this software according to the terms and conditions of the Mulan PSL v2.
+-- You may obtain a copy of Mulan PSL v2 at:
+--          http://license.coscl.org.cn/MulanPSL2
+-- THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+-- EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+-- MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+-- See the Mulan PSL v2 for more details.
+local validate = require 'mc.validate'
+local utils = require 'mc.utils'
+
+local MBiosFwInfoTable = {}
+
+---@class MBiosFwInfoTable.ActiveModeEnabled
+---@field ActiveModeEnabled boolean
+local TActiveModeEnabled = {}
+TActiveModeEnabled.__index = TActiveModeEnabled
+TActiveModeEnabled.group = {}
+
+local function TActiveModeEnabled_from_obj(obj)
+    return setmetatable(obj, TActiveModeEnabled)
+end
+
+function TActiveModeEnabled.new(ActiveModeEnabled)
+    return TActiveModeEnabled_from_obj({ActiveModeEnabled = ActiveModeEnabled})
+end
+---@param obj MBiosFwInfoTable.ActiveModeEnabled
+function TActiveModeEnabled:init_from_obj(obj)
+    self.ActiveModeEnabled = obj.ActiveModeEnabled
+end
+
+function TActiveModeEnabled:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TActiveModeEnabled.group)
+end
+
+TActiveModeEnabled.from_obj = TActiveModeEnabled_from_obj
+
+TActiveModeEnabled.proto_property = {'ActiveModeEnabled'}
+
+TActiveModeEnabled.default = {false}
+
+TActiveModeEnabled.struct = {{name = 'ActiveModeEnabled', is_array = false, struct = nil}}
+
+function TActiveModeEnabled:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'ActiveModeEnabled', self.ActiveModeEnabled, 'bool', false, errs, need_convert)
+
+    TActiveModeEnabled:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TActiveModeEnabled.proto_property, errs, need_convert)
+    return self
+end
+
+function TActiveModeEnabled:unpack(_)
+    return self.ActiveModeEnabled
+end
+
+MBiosFwInfoTable.ActiveModeEnabled = TActiveModeEnabled
+
+---@class MBiosFwInfoTable.ActiveModeSupported
+---@field ActiveModeSupported boolean
+local TActiveModeSupported = {}
+TActiveModeSupported.__index = TActiveModeSupported
+TActiveModeSupported.group = {}
+
+local function TActiveModeSupported_from_obj(obj)
+    return setmetatable(obj, TActiveModeSupported)
+end
+
+function TActiveModeSupported.new(ActiveModeSupported)
+    return TActiveModeSupported_from_obj({ActiveModeSupported = ActiveModeSupported})
+end
+---@param obj MBiosFwInfoTable.ActiveModeSupported
+function TActiveModeSupported:init_from_obj(obj)
+    self.ActiveModeSupported = obj.ActiveModeSupported
+end
+
+function TActiveModeSupported:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TActiveModeSupported.group)
+end
+
+TActiveModeSupported.from_obj = TActiveModeSupported_from_obj
+
+TActiveModeSupported.proto_property = {'ActiveModeSupported'}
+
+TActiveModeSupported.default = {false}
+
+TActiveModeSupported.struct = {{name = 'ActiveModeSupported', is_array = false, struct = nil}}
+
+function TActiveModeSupported:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'ActiveModeSupported', self.ActiveModeSupported, 'bool', false, errs, need_convert)
+
+    TActiveModeSupported:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TActiveModeSupported.proto_property, errs, need_convert)
+    return self
+end
+
+function TActiveModeSupported:unpack(_)
+    return self.ActiveModeSupported
+end
+
+MBiosFwInfoTable.ActiveModeSupported = TActiveModeSupported
+
+---@class MBiosFwInfoTable.ActiveMode
+---@field ActiveMode string
+local TActiveMode = {}
+TActiveMode.__index = TActiveMode
+TActiveMode.group = {}
+
+local function TActiveMode_from_obj(obj)
+    return setmetatable(obj, TActiveMode)
+end
+
+function TActiveMode.new(ActiveMode)
+    return TActiveMode_from_obj({ActiveMode = ActiveMode})
+end
+---@param obj MBiosFwInfoTable.ActiveMode
+function TActiveMode:init_from_obj(obj)
+    self.ActiveMode = obj.ActiveMode
+end
+
+function TActiveMode:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TActiveMode.group)
+end
+
+TActiveMode.from_obj = TActiveMode_from_obj
+
+TActiveMode.proto_property = {'ActiveMode'}
+
+TActiveMode.default = {''}
+
+TActiveMode.struct = {{name = 'ActiveMode', is_array = false, struct = nil}}
+
+function TActiveMode:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'ActiveMode', self.ActiveMode, 'string', false, errs, need_convert)
+
+    TActiveMode:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TActiveMode.proto_property, errs, need_convert)
+    return self
+end
+
+function TActiveMode:unpack(_)
+    return self.ActiveMode
+end
+
+MBiosFwInfoTable.ActiveMode = TActiveMode
+
+---@class MBiosFwInfoTable.State
+---@field State string
+local TState = {}
+TState.__index = TState
+TState.group = {}
+
+local function TState_from_obj(obj)
+    return setmetatable(obj, TState)
+end
+
+function TState.new(State)
+    return TState_from_obj({State = State})
+end
+---@param obj MBiosFwInfoTable.State
+function TState:init_from_obj(obj)
+    self.State = obj.State
+end
+
+function TState:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TState.group)
+end
+
+TState.from_obj = TState_from_obj
+
+TState.proto_property = {'State'}
+
+TState.default = {''}
+
+TState.struct = {{name = 'State', is_array = false, struct = nil}}
+
+function TState:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'State', self.State, 'string', false, errs, need_convert)
+
+    TState:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TState.proto_property, errs, need_convert)
+    return self
+end
+
+function TState:unpack(_)
+    return self.State
+end
+
+MBiosFwInfoTable.State = TState
+
+---@class MBiosFwInfoTable.Capability
+---@field Capability integer
+local TCapability = {}
+TCapability.__index = TCapability
+TCapability.group = {}
+
+local function TCapability_from_obj(obj)
+    return setmetatable(obj, TCapability)
+end
+
+function TCapability.new(Capability)
+    return TCapability_from_obj({Capability = Capability})
+end
+---@param obj MBiosFwInfoTable.Capability
+function TCapability:init_from_obj(obj)
+    self.Capability = obj.Capability
+end
+
+function TCapability:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TCapability.group)
+end
+
+TCapability.from_obj = TCapability_from_obj
+
+TCapability.proto_property = {'Capability'}
+
+TCapability.default = {0}
+
+TCapability.struct = {{name = 'Capability', is_array = false, struct = nil}}
+
+function TCapability:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'Capability', self.Capability, 'uint16', false, errs, need_convert)
+
+    TCapability:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TCapability.proto_property, errs, need_convert)
+    return self
+end
+
+function TCapability:unpack(_)
+    return self.Capability
+end
+
+MBiosFwInfoTable.Capability = TCapability
+
+---@class MBiosFwInfoTable.Location
+---@field Location string
+local TLocation = {}
+TLocation.__index = TLocation
+TLocation.group = {}
+
+local function TLocation_from_obj(obj)
+    return setmetatable(obj, TLocation)
+end
+
+function TLocation.new(Location)
+    return TLocation_from_obj({Location = Location})
+end
+---@param obj MBiosFwInfoTable.Location
+function TLocation:init_from_obj(obj)
+    self.Location = obj.Location
+end
+
+function TLocation:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TLocation.group)
+end
+
+TLocation.from_obj = TLocation_from_obj
+
+TLocation.proto_property = {'Location'}
+
+TLocation.default = {''}
+
+TLocation.struct = {{name = 'Location', is_array = false, struct = nil}}
+
+function TLocation:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'Location', self.Location, 'string', false, errs, need_convert)
+
+    TLocation:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TLocation.proto_property, errs, need_convert)
+    return self
+end
+
+function TLocation:unpack(_)
+    return self.Location
+end
+
+MBiosFwInfoTable.Location = TLocation
+
+---@class MBiosFwInfoTable.Updateable
+---@field Updateable boolean
+local TUpdateable = {}
+TUpdateable.__index = TUpdateable
+TUpdateable.group = {}
+
+local function TUpdateable_from_obj(obj)
+    return setmetatable(obj, TUpdateable)
+end
+
+function TUpdateable.new(Updateable)
+    return TUpdateable_from_obj({Updateable = Updateable})
+end
+---@param obj MBiosFwInfoTable.Updateable
+function TUpdateable:init_from_obj(obj)
+    self.Updateable = obj.Updateable
+end
+
+function TUpdateable:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TUpdateable.group)
+end
+
+TUpdateable.from_obj = TUpdateable_from_obj
+
+TUpdateable.proto_property = {'Updateable'}
+
+TUpdateable.default = {false}
+
+TUpdateable.struct = {{name = 'Updateable', is_array = false, struct = nil}}
+
+function TUpdateable:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'Updateable', self.Updateable, 'bool', false, errs, need_convert)
+
+    TUpdateable:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TUpdateable.proto_property, errs, need_convert)
+    return self
+end
+
+function TUpdateable:unpack(_)
+    return self.Updateable
+end
+
+MBiosFwInfoTable.Updateable = TUpdateable
+
+---@class MBiosFwInfoTable.Manufacturer
+---@field Manufacturer string
+local TManufacturer = {}
+TManufacturer.__index = TManufacturer
+TManufacturer.group = {}
+
+local function TManufacturer_from_obj(obj)
+    return setmetatable(obj, TManufacturer)
+end
+
+function TManufacturer.new(Manufacturer)
+    return TManufacturer_from_obj({Manufacturer = Manufacturer})
+end
+---@param obj MBiosFwInfoTable.Manufacturer
+function TManufacturer:init_from_obj(obj)
+    self.Manufacturer = obj.Manufacturer
+end
+
+function TManufacturer:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TManufacturer.group)
+end
+
+TManufacturer.from_obj = TManufacturer_from_obj
+
+TManufacturer.proto_property = {'Manufacturer'}
+
+TManufacturer.default = {''}
+
+TManufacturer.struct = {{name = 'Manufacturer', is_array = false, struct = nil}}
+
+function TManufacturer:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'Manufacturer', self.Manufacturer, 'string', false, errs, need_convert)
+
+    TManufacturer:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TManufacturer.proto_property, errs, need_convert)
+    return self
+end
+
+function TManufacturer:unpack(_)
+    return self.Manufacturer
+end
+
+MBiosFwInfoTable.Manufacturer = TManufacturer
+
+---@class MBiosFwInfoTable.SoftwareId
+---@field SoftwareId string
+local TSoftwareId = {}
+TSoftwareId.__index = TSoftwareId
+TSoftwareId.group = {}
+
+local function TSoftwareId_from_obj(obj)
+    return setmetatable(obj, TSoftwareId)
+end
+
+function TSoftwareId.new(SoftwareId)
+    return TSoftwareId_from_obj({SoftwareId = SoftwareId})
+end
+---@param obj MBiosFwInfoTable.SoftwareId
+function TSoftwareId:init_from_obj(obj)
+    self.SoftwareId = obj.SoftwareId
+end
+
+function TSoftwareId:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TSoftwareId.group)
+end
+
+TSoftwareId.from_obj = TSoftwareId_from_obj
+
+TSoftwareId.proto_property = {'SoftwareId'}
+
+TSoftwareId.default = {''}
+
+TSoftwareId.struct = {{name = 'SoftwareId', is_array = false, struct = nil}}
+
+function TSoftwareId:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'SoftwareId', self.SoftwareId, 'string', false, errs, need_convert)
+
+    TSoftwareId:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TSoftwareId.proto_property, errs, need_convert)
+    return self
+end
+
+function TSoftwareId:unpack(_)
+    return self.SoftwareId
+end
+
+MBiosFwInfoTable.SoftwareId = TSoftwareId
+
+---@class MBiosFwInfoTable.LowestSupportedVersion
+---@field LowestSupportedVersion string
+local TLowestSupportedVersion = {}
+TLowestSupportedVersion.__index = TLowestSupportedVersion
+TLowestSupportedVersion.group = {}
+
+local function TLowestSupportedVersion_from_obj(obj)
+    return setmetatable(obj, TLowestSupportedVersion)
+end
+
+function TLowestSupportedVersion.new(LowestSupportedVersion)
+    return TLowestSupportedVersion_from_obj({LowestSupportedVersion = LowestSupportedVersion})
+end
+---@param obj MBiosFwInfoTable.LowestSupportedVersion
+function TLowestSupportedVersion:init_from_obj(obj)
+    self.LowestSupportedVersion = obj.LowestSupportedVersion
+end
+
+function TLowestSupportedVersion:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TLowestSupportedVersion.group)
+end
+
+TLowestSupportedVersion.from_obj = TLowestSupportedVersion_from_obj
+
+TLowestSupportedVersion.proto_property = {'LowestSupportedVersion'}
+
+TLowestSupportedVersion.default = {''}
+
+TLowestSupportedVersion.struct = {{name = 'LowestSupportedVersion', is_array = false, struct = nil}}
+
+function TLowestSupportedVersion:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'LowestSupportedVersion', self.LowestSupportedVersion, 'string', false, errs,
+        need_convert)
+
+    TLowestSupportedVersion:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TLowestSupportedVersion.proto_property, errs, need_convert)
+    return self
+end
+
+function TLowestSupportedVersion:unpack(_)
+    return self.LowestSupportedVersion
+end
+
+MBiosFwInfoTable.LowestSupportedVersion = TLowestSupportedVersion
+
+---@class MBiosFwInfoTable.ReleaseDate
+---@field ReleaseDate string
+local TReleaseDate = {}
+TReleaseDate.__index = TReleaseDate
+TReleaseDate.group = {}
+
+local function TReleaseDate_from_obj(obj)
+    return setmetatable(obj, TReleaseDate)
+end
+
+function TReleaseDate.new(ReleaseDate)
+    return TReleaseDate_from_obj({ReleaseDate = ReleaseDate})
+end
+---@param obj MBiosFwInfoTable.ReleaseDate
+function TReleaseDate:init_from_obj(obj)
+    self.ReleaseDate = obj.ReleaseDate
+end
+
+function TReleaseDate:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TReleaseDate.group)
+end
+
+TReleaseDate.from_obj = TReleaseDate_from_obj
+
+TReleaseDate.proto_property = {'ReleaseDate'}
+
+TReleaseDate.default = {''}
+
+TReleaseDate.struct = {{name = 'ReleaseDate', is_array = false, struct = nil}}
+
+function TReleaseDate:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'ReleaseDate', self.ReleaseDate, 'string', false, errs, need_convert)
+
+    TReleaseDate:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TReleaseDate.proto_property, errs, need_convert)
+    return self
+end
+
+function TReleaseDate:unpack(_)
+    return self.ReleaseDate
+end
+
+MBiosFwInfoTable.ReleaseDate = TReleaseDate
+
+---@class MBiosFwInfoTable.BuildNum
+---@field BuildNum string
+local TBuildNum = {}
+TBuildNum.__index = TBuildNum
+TBuildNum.group = {}
+
+local function TBuildNum_from_obj(obj)
+    return setmetatable(obj, TBuildNum)
+end
+
+function TBuildNum.new(BuildNum)
+    return TBuildNum_from_obj({BuildNum = BuildNum})
+end
+---@param obj MBiosFwInfoTable.BuildNum
+function TBuildNum:init_from_obj(obj)
+    self.BuildNum = obj.BuildNum
+end
+
+function TBuildNum:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TBuildNum.group)
+end
+
+TBuildNum.from_obj = TBuildNum_from_obj
+
+TBuildNum.proto_property = {'BuildNum'}
+
+TBuildNum.default = {''}
+
+TBuildNum.struct = {{name = 'BuildNum', is_array = false, struct = nil}}
+
+function TBuildNum:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'BuildNum', self.BuildNum, 'string', false, errs, need_convert)
+
+    TBuildNum:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TBuildNum.proto_property, errs, need_convert)
+    return self
+end
+
+function TBuildNum:unpack(_)
+    return self.BuildNum
+end
+
+MBiosFwInfoTable.BuildNum = TBuildNum
+
+---@class MBiosFwInfoTable.Version
+---@field Version string
+local TVersion = {}
+TVersion.__index = TVersion
+TVersion.group = {}
+
+local function TVersion_from_obj(obj)
+    return setmetatable(obj, TVersion)
+end
+
+function TVersion.new(Version)
+    return TVersion_from_obj({Version = Version})
+end
+---@param obj MBiosFwInfoTable.Version
+function TVersion:init_from_obj(obj)
+    self.Version = obj.Version
+end
+
+function TVersion:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TVersion.group)
+end
+
+TVersion.from_obj = TVersion_from_obj
+
+TVersion.proto_property = {'Version'}
+
+TVersion.default = {''}
+
+TVersion.struct = {{name = 'Version', is_array = false, struct = nil}}
+
+function TVersion:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'Version', self.Version, 'string', false, errs, need_convert)
+
+    TVersion:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TVersion.proto_property, errs, need_convert)
+    return self
+end
+
+function TVersion:unpack(_)
+    return self.Version
+end
+
+MBiosFwInfoTable.Version = TVersion
+
+---@class MBiosFwInfoTable.Name
+---@field Name string
+local TName = {}
+TName.__index = TName
+TName.group = {}
+
+local function TName_from_obj(obj)
+    return setmetatable(obj, TName)
+end
+
+function TName.new(Name)
+    return TName_from_obj({Name = Name})
+end
+---@param obj MBiosFwInfoTable.Name
+function TName:init_from_obj(obj)
+    self.Name = obj.Name
+end
+
+function TName:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TName.group)
+end
+
+TName.from_obj = TName_from_obj
+
+TName.proto_property = {'Name'}
+
+TName.default = {''}
+
+TName.struct = {{name = 'Name', is_array = false, struct = nil}}
+
+function TName:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'Name', self.Name, 'string', false, errs, need_convert)
+
+    TName:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TName.proto_property, errs, need_convert)
+    return self
+end
+
+function TName:unpack(_)
+    return self.Name
+end
+
+MBiosFwInfoTable.Name = TName
+
+---@class MBiosFwInfoTable.Id
+---@field Id string
+local TId = {}
+TId.__index = TId
+TId.group = {}
+
+local function TId_from_obj(obj)
+    return setmetatable(obj, TId)
+end
+
+function TId.new(Id)
+    return TId_from_obj({Id = Id})
+end
+---@param obj MBiosFwInfoTable.Id
+function TId:init_from_obj(obj)
+    self.Id = obj.Id
+end
+
+function TId:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TId.group)
+end
+
+TId.from_obj = TId_from_obj
+
+TId.proto_property = {'Id'}
+
+TId.default = {''}
+
+TId.struct = {{name = 'Id', is_array = false, struct = nil}}
+
+function TId:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Required(prefix .. 'Id', self.Id, 'string', false, errs, need_convert)
+
+    TId:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TId.proto_property, errs, need_convert)
+    return self
+end
+
+function TId:unpack(_)
+    return self.Id
+end
+
+MBiosFwInfoTable.Id = TId
+
+return MBiosFwInfoTable

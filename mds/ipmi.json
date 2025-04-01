@@ -1,0 +1,863 @@
+{
+    "package": "BiosIpmiCmds",
+    "cmds": {
+        "WriteSmbiosData": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x04"},
+                {"data": "BiosId", "baseType": "U8", "len": "1B"},
+                {"data": "Operation", "baseType": "U8", "len": "1B"},
+                {"data": "Srcdata", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "RequiredOffset", "baseType": "String", "len": "*"}
+            ]
+        },
+        "SetBiosVersion": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x02"},
+                {"data": "Version", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "WriteFileToBmc": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x09"},
+                {"data": "BiosId", "baseType": "U8", "len": "1B"},
+                {"data": "FileSelector", "baseType": "U8", "len": "1B"},
+                {"data": "Operation", "baseType": "U8", "len": "1B"},
+                {"data": "Srcdata", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "RequiredOffset", "baseType": "String", "len": "*"}
+            ]
+        },
+        "WritePcieCardBdfToBmc": {
+            "netfn": "0x06",
+            "cmd": "0x58",
+            "priority": "Default",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0xC6"},
+                {"data": "MaxFrame", "baseType": "U8", "len": "1B"},
+                {"data": "CurrentFrame", "baseType": "U8", "len": "1B"},
+                {"data": "PCIeSlotNumber", "baseType": "U8", "len": "1B"},
+                {"data": "BdfData", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "WritePcieDiskBdfToBmc": {
+            "netfn": "0x06",
+            "cmd": "0x58",
+            "priority": "Default",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0xC8"},
+                {"data": "MaxFrame", "baseType": "U8", "len": "1B"},
+                {"data": "CurrentFrame", "baseType": "U8", "len": "1B"},
+                {"data": "PCIeSlotNumber", "baseType": "U8", "len": "1B"},
+                {"data": "BdfData", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "WriteOcpCardBdfToBmc": {
+            "netfn": "0x06",
+            "cmd": "0x58",
+            "priority": "Default",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0xCC"},
+                {"data": "MaxFrame", "baseType": "U8", "len": "1B"},
+                {"data": "CurrentFrame", "baseType": "U8", "len": "1B"},
+                {"data": "PCIeSlotNumber", "baseType": "U8", "len": "1B"},
+                {"data": "BdfData", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "ReadFileFromBmc": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x0A"},
+                {"data": "BiosId", "baseType": "U8", "len": "1B"},
+                {"data": "FileSelector", "baseType": "U8", "len": "1B"},
+                {"data": "Operation", "baseType": "U8", "len": "1B"},
+                {"data": "Srcdata", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "FileBuffer", "baseType": "String", "len": "*"}
+            ]
+        },
+        "GetFileChanged": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x0C"},
+                {"data": "BiosId", "baseType": "U8", "len": "1B"},
+                {"data": "FileSelector", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "Changed", "baseType": "String", "len": "*"}
+            ]
+        },
+        "GetBootOptionPowerOnDelay0": {
+            "netfn": "0x00",
+            "cmd": "0x09",
+            "priority": "Default",
+            "role": "Operator",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "BootOptionSelector", "baseType": "U8", "len": "1B", "value": "0x65"},
+                {"data": "OtherSelector", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterVersion", "baseType": "U8", "len": "1B"},
+                {"data": "BootOptionSelector", "baseType": "U8", "len": "1B"},
+                {"data": "OtherData", "baseType": "String", "len": "*", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "GetBootOptionPowerOnDelay1": {
+            "netfn": "0x00",
+            "cmd": "0x09",
+            "priority": "Default",
+            "role": "Operator",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "BootOptionSelector", "baseType": "U8", "len": "1B", "value": "0xE5"},
+                {"data": "OtherSelector", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterVersion", "baseType": "U8", "len": "1B"},
+                {"data": "BootOptionSelector", "baseType": "U8", "len": "1B"},
+                {"data": "OtherData", "baseType": "String", "len": "*", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "GetBootOption": {
+            "netfn": "0x00",
+            "cmd": "0x09",
+            "priority": "Default",
+            "role": "Operator",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "BootOptionSelector", "baseType": "U8", "len": "1B"},
+                {"data": "OtherSelector", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "OtherData", "baseType": "String", "len": "*"}
+            ]
+        },
+        "SetBootOptionPowerOnDelay0": {
+            "netfn": "0x00",
+            "cmd": "0x08",
+            "priority": "Default",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "BootOptionSelector", "baseType": "U8", "len": "1B", "value": "0x65"},
+                {"data": "ConfigData", "baseType": "String", "len": "*", "customizedRule": "Manufacturer"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"}
+            ]
+        },
+        "SetBootOptionPowerOnDelay1": {
+            "netfn": "0x00",
+            "cmd": "0x08",
+            "priority": "Default",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "BootOptionSelector", "baseType": "U8", "len": "1B", "value": "0xE5"},
+                {"data": "ConfigData", "baseType": "String", "len": "*", "customizedRule": "Manufacturer"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"}
+            ]
+        },
+        "SetBootOption": {
+            "netfn": "0x00",
+            "cmd": "0x08",
+            "priority": "Default",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "BootOptionSelector", "baseType": "U8", "len": "1B"},
+                {"data": "ConfigData", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"}
+            ]
+        },
+        "SetCachedBiosUpgradeMode": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "Default",
+            "role": "Administrator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                { "data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer" },
+                { "data": "SubCommand", "baseType": "U8", "len": "1B", "value": "0x43" },
+                { "data": "Action", "baseType": "U8", "len": "1B", "value": "0x00" },
+                { "data": "UpgradeMode", "baseType": "U8", "len": "1B" }
+            ],
+            "rsp": [
+                { "data": "CompletionCode", "baseType": "U8", "len": "1B" }
+            ]
+        },
+        "GetCachedBiosUpgradeMode": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "Default",
+            "role": "Administrator",
+            "privilege": ["ReadOnly"],
+            "req": [
+                { "data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer" },
+                { "data": "SubCommand", "baseType": "U8", "len": "1B", "value": "0x43" },
+                { "data": "Action", "baseType": "U8", "len": "1B", "value": "0x01" },
+                { "data": "UpgradeMode", "baseType": "String", "len": "*" }
+            ],
+            "rsp": [
+                { "data": "CompletionCode", "baseType": "U8", "len": "1B" },
+                { "data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer" },
+                { "data": "UpgradeMode", "baseType": "U8", "len": "1B" }
+            ]
+        },
+        "GetSmBiosInfo": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x5A"},
+                {"data": "BiosId", "baseType": "U8", "len": "1B"},
+                {"data": "InformationType", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SmBiosInfo", "baseType": "String", "len": "*"}
+            ]
+        },
+        "SetSmBiosInfo": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x5B"},
+                {"data": "BiosId", "baseType": "U8", "len": "1B"},
+                {"data": "InformationType", "baseType": "U8", "len": "1B"},
+                {"data": "InformationLength", "baseType": "U8", "len": "1B"},
+                {"data": "Information", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "UpdateBiosPassword": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Administrator",
+            "privilege": ["UserMgmt"],
+            "sensitive": true,
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x47"},
+                {"data": "Reserved", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B"},
+                {"data": "PasswordType", "baseType": "U8", "len": "1B"},
+                {"data": "Information", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "RespData", "baseType": "String", "len": "*"}
+            ]
+        },
+        "UpdateBiosStatus": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x03"},
+                {"data": "Status", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "GetBiosBootInfo": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x5C"},
+                {"data": "BiosId", "baseType": "U8", "len": "1B"},
+                {"data": "PropOption", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "PropLen", "baseType": "U8", "len": "1B"},
+                {"data": "PropValue", "baseType": "String", "len": "*"}
+            ]
+        },
+        "SetBiosBootInfo": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x5D"},
+                {"data": "BiosId", "baseType": "U8", "len": "1B"},
+                {"data": "PropOption", "baseType": "U8", "len": "1B"},
+                {"data": "PropLen", "baseType": "U8", "len": "1B"},
+                {"data": "Information", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "GetBiosGoldValid": {
+            "netfn": "0x30",
+            "cmd": "0x90",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x59"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x0d"},
+                {"data": "Reserved", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "Reserved", "baseType": "U8", "len": "1B"},
+                {"data": "ConfigurationParameter", "baseType": "String", "len": "*"}
+            ]
+        },
+        "GetProgressSystemInfo": {
+            "netfn": "0x06",
+            "cmd": "0x59",
+            "priority": "OEM",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "GetOption", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x00"},
+                {"data": "SetSelector", "baseType": "U8", "len": "1B"},
+                {"data": "BlockSelector", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterRevision", "baseType": "U8", "len": "1B"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ]
+        },
+        "GetSystemFirmwareVersion": {
+            "netfn": "0x06",
+            "cmd": "0x59",
+            "priority": "OEM",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "GetOption", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x01"},
+                {"data": "SetSelector", "baseType": "U8", "len": "1B"},
+                {"data": "BlockSelector", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterRevision", "baseType": "U32", "len": "4B", "value": "0x00FF0000"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ]
+        },
+        "GetSystemName": {
+            "netfn": "0x06",
+            "cmd": "0x59",
+            "priority": "OEM",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "GetOption", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x02"},
+                {"data": "SetSelector", "baseType": "U8", "len": "1B"},
+                {"data": "BlockSelector", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterRevision", "baseType": "U8", "len": "1B"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ]
+        },
+        "GetPrimaryOperatingSystemName": {
+            "netfn": "0x06",
+            "cmd": "0x59",
+            "priority": "OEM",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "GetOption", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x03"},
+                {"data": "SetSelector", "baseType": "U8", "len": "1B"},
+                {"data": "BlockSelector", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterRevision", "baseType": "U8", "len": "1B"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ]
+        },
+        "GetOperatingSystemName": {
+            "netfn": "0x06",
+            "cmd": "0x59",
+            "priority": "OEM",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "GetOption", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x04"},
+                {"data": "SetSelector", "baseType": "U8", "len": "1B"},
+                {"data": "BlockSelector", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterRevision", "baseType": "U8", "len": "1B"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ]
+        },
+        "GetChannelInfo": {
+            "netfn": "0x06",
+            "cmd": "0x59",
+            "priority": "OEM",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "GetOption", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x05"},
+                {"data": "SetSelector", "baseType": "U8", "len": "1B"},
+                {"data": "BlockSelector", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterRevision", "baseType": "U8", "len": "1B"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ]
+        },
+        "GetBridgeSystemInfo": {
+            "netfn": "0x06",
+            "cmd": "0x59",
+            "priority": "OEM",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "GetOption", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x06"},
+                {"data": "SetSelector", "baseType": "U8", "len": "1B"},
+                {"data": "BlockSelector", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterRevision", "baseType": "U8", "len": "1B"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ]
+        },
+        "GetDeviceSystemInfo": {
+            "netfn": "0x06",
+            "cmd": "0x59",
+            "priority": "OEM",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "GetOption", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x07"},
+                {"data": "SetSelector", "baseType": "U8", "len": "1B"},
+                {"data": "BlockSelector", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ParameterRevision", "baseType": "U8", "len": "1B"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ]
+        },
+        "SetProgressSystemInfo": {
+            "netfn": "0x06",
+            "cmd": "0x58",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x00"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"}
+            ]
+        },
+        "SetSystemFirmwareVersion": {
+            "netfn": "0x06",
+            "cmd": "0x58",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x01"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"}
+            ]
+        },
+        "SetSystemName": {
+            "netfn": "0x06",
+            "cmd": "0x58",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x02"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"}
+            ]
+        },
+        "SetPrimaryOperatingSystemName": {
+            "netfn": "0x06",
+            "cmd": "0x58",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x03"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"}
+            ]
+        },
+        "SetOperatingSystemName": {
+            "netfn": "0x06",
+            "cmd": "0x58",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x04"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"}
+            ]
+        },
+        "SetChannelInfo": {
+            "netfn": "0x06",
+            "cmd": "0x58",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x05"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"}
+            ]
+        },
+        "SetBridgeSystemInfo": {
+            "netfn": "0x06",
+            "cmd": "0x58",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x06"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"}
+            ]
+        },
+        "SetDeviceSystemInfo": {
+            "netfn": "0x06",
+            "cmd": "0x58",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x07"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"}
+            ]
+        },
+        "UpdatePostStatus": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x05"},
+                {"data": "DeviceId", "baseType": "U8", "len": "1B", "value": "0x10"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "SetFileChanged": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x0B"},
+                {"data": "BiosId", "baseType": "U8", "len": "1B"},
+                {"data": "FileSelector", "baseType": "U8", "len": "1B"},
+                {"data": "ChangedFlag", "baseType": "U8", "len": "1B"},
+                {"data": "LastChangedChannel", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "AddBiosLogEntry": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x0F"},
+                {"data": "EventType", "baseType": "U8", "len": "1B"},
+                {"data": "Log", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "SetCertificateDeassertion": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x05"},
+                {"data": "DeviceId", "baseType": "U8", "len": "1B", "value": "0x11"},
+                {"data": "EventType", "baseType": "U8", "len": "1B"},
+                {"data": "Status", "baseType": "U8", "len": "1B", "value": "0x00"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "SetCertificateAssertion": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x05"},
+                {"data": "DeviceId", "baseType": "U8", "len": "1B", "value": "0x11"},
+                {"data": "EventType", "baseType": "U8", "len": "1B"},
+                {"data": "Status", "baseType": "U8", "len": "1B", "value": "0x01"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "ReportAlarm": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x05"},
+                {"data": "DeviceId", "baseType": "U8", "len": "1B", "value": "0x13"},
+                {"data": "EventType", "baseType": "U8", "len": "1B"},
+                {"data": "AlarmType", "baseType": "U8", "len": "1B"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "ReportVRStatus": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x05"},
+                {"data": "DeviceId", "baseType": "U8", "len": "1B", "value": "0x14"},
+                {"data": "EventType", "baseType": "U8", "len": "1B"},
+                {"data": "AlarmType", "baseType": "U8", "len": "1B"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "SetTeeOSVersion": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer" },
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x4A"},
+                {"data": "Type", "baseType": "U8", "len": "1B"},
+                {"data": "Length", "baseType": "U8", "len": "1B"},
+                {"data": "Version", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer" }
+            ]
+        },
+        "SetVedioStatus": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                { "data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer" },
+                { "data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x05" },
+                { "data": "DeviceId", "baseType": "U8", "len": "1B", "value": "0x03" },
+                { "data": "EventDir", "baseType": "U8", "len": "1B" },
+                { "data": "DeviceStatus", "baseType": "String", "len": "*" }
+            ],
+            "rsp": [
+                { "data": "CompletionCode", "baseType": "U8", "len": "1B" },
+                { "data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer" }
+            ]
+        },
+        "SetKbcStatus": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                { "data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer" },
+                { "data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x05" },
+                { "data": "DeviceId", "baseType": "U8", "len": "1B", "value": "0x05" },
+                { "data": "EventDir", "baseType": "U8", "len": "1B" },
+                { "data": "DeviceStatus", "baseType": "String", "len": "*" }
+            ],
+            "rsp": [
+                { "data": "CompletionCode", "baseType": "U8", "len": "1B" },
+                { "data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer" }
+            ]
+        },
+        "SetBiosConfigItem": {
+            "netfn": "0x30",
+            "cmd": "0x93",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x5a"},
+                {"data": "Selector", "baseType": "U16", "len": "2B", "value": "0x001c"},
+                {"data": "Length", "baseType": "U16", "len": "2B"},
+                {"data": "Item", "baseType": "U8", "len": "1B"},
+                {"data": "Option", "baseType": "U16", "len": "2B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        }
+    }
+}

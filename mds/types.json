@@ -1,0 +1,33 @@
+{
+    "defs": {
+        "FlashAlignPosition": {
+            "Head": 1,
+            "Tail": 2
+        },
+        "IPMIChannelConfig": {
+            "HostId": {
+                "baseType": "U8"
+            },
+            "Instance": {
+                "baseType": "U8"
+            }
+        },
+        "MultihostConfig": {
+            "SlotId": {
+                "baseType": "U8"
+            },
+            "Bus": {
+                "baseType": "U8"
+            },
+            "Device": {
+                "baseType": "U8"
+            },
+            "Function": {
+                "baseType": "U8"
+            },
+            "MultihostIds": {
+                "baseType": "U8[]"
+            }
+        }
+    }
+}

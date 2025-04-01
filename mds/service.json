@@ -1,0 +1,180 @@
+{
+    "name": "bios",
+    "version": "1.70.30",
+    "type": "application",
+    "deployConfig": "hardware.service",
+    "author": "Huawei",
+    "license": "Mulan PSL v2",
+    "description": "bios management component",
+    "codegen_policy":{
+        "version": "8"
+    },
+    "options": {
+        "chipv2_enable":{
+            "description": "使能chipv2芯片特性",
+            "option": [true, false],
+            "default": false
+        }
+    },
+    "dependencies": {
+        "test": [
+            {
+                "conan": "fructrl/[>=1.0.0]"
+            },
+            {
+                "conan": "hwdiscovery/[>=1.0.0]"
+            },
+            {
+                "conan": "ipmi_core/[>=1.60.3]"
+            },
+            {
+                "conan": "hwproxy/[>=1.0.0]"
+            },
+            {
+                "conan": "firmware_mgmt/[>=1.0.0]"
+            },
+            {
+                "conan": "pcie_device/[>=1.0.0]"
+            },
+            {
+                "conan": "mdb_interface/[>=1.30.0]"
+            },
+            {
+                "conan": "persistence/[>=1.0.0]"
+            },
+            {
+                "conan": "key_mgmt/[>=1.0.0]"
+            },
+            {
+                "conan": "maca/[>=1.0.0]"
+            },
+            {
+                "conan": "certificate/[>=0.0.1]"
+            },
+            {
+                "conan": "dtframeforlua/[>=0.0.1]"
+            },
+            {
+                "conan": "capability_proxy/[>=0.0.1]"
+            }
+        ],
+        "build": [
+            {
+                "conan": "libmc4lua/[>=1.1.0]"
+            },
+            {
+                "conan": "libmgmt_protocol/[>=1.70.6, include_prerelease=True]"
+            }
+        ]
+    },
+    "required": [
+        {
+            "path": "/bmc/kepler/UpdateService",
+            "interface": "bmc.kepler.UpdateService",
+            "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/UpdateService/FirmwareInventory",
+            "interface": "bmc.kepler.UpdateService.FirmwareInventory",
+            "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/UpdateService/FirmwareInventory/${Id}",
+            "interface": "bmc.kepler.UpdateService.FirmwareInfo",
+            "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/Systems/${SystemId}/FruCtrl/${Id}",
+            "interface": "bmc.kepler.Systems.FruCtrl",
+            "properties": {
+                "PowerState": ["subscribe"],
+                "SysResetDetected": ["subscribe"]
+            }
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Systems.DelayedPowerOnPolicy",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Systems.PowerOnLock",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Managers.SOC.SecureCore.FirmwareVerification",
+            "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/Accessor/${Id}",
+            "interface": "bmc.kepler.Accessor",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Watchdog2.Status",
+            "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/Systems/${SystemId}/Events",
+            "interface": "bmc.kepler.Systems.Events",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Systems.Memory",
+            "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/Systems/${SystemId}/Storage/Drives/${Id}",
+            "interface": "bmc.kepler.Systems.Storage.Drive.AddrInfo",
+            "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/UpdateService/FirmwareActive",
+            "interface": "bmc.kepler.UpdateService.FirmwareActive",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Managers.TPCM.Config",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Managers.UsbDevice.Ums",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Systems.Sms",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Systems.Sms.SmsStatus",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Managers.Multihost",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Systems.Component",
+            "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/Managers/${Id}/Security/File",
+            "interface": "bmc.kepler.Managers.Security.File",
+            "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/Managers/${Id}/Security/Proxy",
+            "interface": "bmc.kepler.Managers.Security.Proxy.Driver",
+            "properties": {}
+        }
+    ]
+}

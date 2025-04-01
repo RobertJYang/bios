@@ -1,0 +1,1263 @@
+{
+    "Bios": {
+        "path": "/bmc/kepler/Systems/:SystemId/Bios",
+        "privilege": ["ConfigureSelf"],
+        "interfaces": {
+            "bmc.kepler.Systems.Bios": {
+                "properties": {
+                    "SystemStartupState": {
+                        "usage": []
+                    },
+                    "SystemId": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "Version": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "BackupVersion": {
+                        "usage": []
+                    },
+                    "CurrentValueFileName": {
+                        "usage": []
+                    },
+                    "ResultFileName": {
+                        "usage": []
+                    },
+                    "SettingFileName": {
+                        "usage": []
+                    },
+                    "RegistryFileName": {
+                        "usage": []
+                    },
+                    "MenuData": {
+                        "usage": []
+                    },
+                    "MenuChangeFlag": {
+                        "usage": []
+                    },
+                    "RegistryVersion": {
+                        "usage": []
+                    },
+                    "DEMTConfig": {
+                        "usage": []
+                    },
+                    "PcieCardBDF": {
+                        "usage": []
+                    },
+                    "PcieDiskBDF": {
+                        "usage": []
+                    },
+                    "OCPCardBDF": {
+                        "usage": []
+                    },
+                    "BiosBootStage": {
+                        "usage": []
+                    },
+                    "UpgradeFailed": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "RecoverFailed": {
+                        "usage": [
+                            "CSR",
+                            "SHM"
+                        ]
+                    },
+                    "BiosLogPrintEnabled": {
+                        "usage": []
+                    },
+                    "BiosConfigActiveMode": {
+                        "usage": [],
+                        "default": 0
+                    },
+                    "ResetBiosToDefaultsPending": {
+                        "usage": []
+                    }
+                },
+                "methods": {
+                    "ClearCmos": {
+                        "privilege": [
+                            "BasicSetting"
+                        ],
+                        "req": {},
+                        "rsp": {
+                            "Result": {
+                                "baseType": "S32"
+                            }
+                        }
+                    },
+                    "ResetSetupConfig": {
+                        "privilege": [
+                            "BasicSetting"
+                        ],
+                        "req": {},
+                        "rsp": {
+                            "Result": {
+                                "baseType": "S32"
+                            }
+                        }
+                    },
+                    "ChangePassword": {
+                        "privilege": [
+                            "UserMgmt"
+                        ],
+                        "req": {
+                            "PasswordType": {
+                                "baseType": "String"
+                            },
+                            "OldPassword": {
+                                "baseType": "String"
+                            },
+                            "NewPassword": {
+                                "baseType": "String"
+                            }
+                        },
+                        "rsp": {
+                            "Result": {
+                                "baseType": "S32"
+                            }
+                        }
+                    },
+                    "ImportBiosSetup": {
+                        "privilege": [
+                            "BasicSetting"
+                        ],
+                        "req": {
+                            "FileType": {
+                                "baseType": "String"
+                            },
+                            "Content": {
+                                "baseType": "String"
+                            }
+                        },
+                        "rsp": {
+                            "Result": {
+                                "baseType": "S32"
+                            }
+                        }
+                    },
+                    "GetCurrentValueSetting": {
+                        "req": {
+                            "ReqKey": {
+                                "baseType": "String"
+                            }
+                        },
+                        "rsp": {
+                            "RespValue": {
+                                "baseType": "String"
+                            }
+                        }
+                    },
+                    "RemoveCachedSettings": {
+                        "privilege": [
+                            "BasicSetting"
+                        ],
+                        "req": {},
+                        "rsp": {
+                            "Result": {
+                                "baseType": "S32"
+                            }
+                        }
+                    }
+                }
+            },
+            "bmc.kepler.LifeCycle.Retirement": {
+                "properties": {
+                    "Media": {
+                        "usage":[]
+                    },
+                    "Source": {
+                        "usage":[]
+                    },
+                    "Description": {
+                        "usage":[]
+                    },
+                    "Method": {
+                        "usage":[]
+                    },
+                    "Result": {
+                        "usage":[]
+                    },
+                    "Progress": {
+                        "usage":[]
+                    },
+                    "State": {
+                        "usage":[]
+                    }
+                }
+            }
+        },
+        "properties": {
+            "ResetCmos": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8"
+            },
+            "Slot": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8"
+            },
+            "Soc": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "String"
+            }
+        },
+        "methods":{}
+    },
+    "SmBios": {
+        "path": "/bmc/kepler/Systems/:SystemId/SmBios",
+        "privilege": ["ConfigureSelf"],
+        "interfaces": {
+            "bmc.kepler.Systems.SmBios": {}
+        },
+        "properties": {},
+        "methods":{}
+    },
+    "SPIChannel": {
+        "properties": {
+            "Switch": {
+                "baseType": "U8",
+                "usage": [
+                    "CSR"
+                ]
+            }
+        }
+    },
+    "BootOptions": {
+        "path": "/bmc/kepler/Systems/:Id/BootOptions",
+        "privilege": ["ConfigureSelf"],
+        "interfaces": {
+            "bmc.kepler.Systems.BootOptions": {
+                "methods": {
+                    "ShieldIpmiModifyBootModeSupport": {
+                        "privilege": [
+                            "BasicSetting"
+                        ],
+                        "req": {
+                            "ModeSwitch": {
+                                "baseType": "Boolean"
+                            }
+                        },
+                        "rsp": {
+                            "RespCode": {
+                                "baseType": "S32"
+                            }
+                        }
+                    },
+                    "ImportCertificate": {
+                        "privilege": [
+                            "SecurityMgmt"
+                        ],
+                        "req": {
+                            "CertString": {
+                                "baseType": "String"
+                            },
+                            "CertType": {
+                                "baseType": "String"
+                            }
+                        },
+                        "rsp": {}
+                    },
+                    "ImportCrl": {
+                        "privilege": [
+                            "SecurityMgmt"
+                        ],
+                        "req": {
+                            "CertString": {
+                                "baseType": "String"
+                            },
+                            "CertType": {
+                                "baseType": "String"
+                            }
+                        },
+                        "rsp": {}
+                    },
+                    "ResetCrl": {
+                        "privilege": [
+                            "SecurityMgmt"
+                        ],
+                        "req": {
+                            "ResetType": {
+                                "baseType": "String"
+                            }
+                        },
+                        "rsp": {}
+                    },
+                    "ResetCertificate": {
+                        "privilege": [
+                            "SecurityMgmt"
+                        ],
+                        "req": {
+                            "ResetType": {
+                                "baseType": "String"
+                            }
+                        },
+                        "rsp": {}
+                    },
+                    "SetBootOrder": {
+                        "privilege": [
+                            "BasicSetting"
+                        ],
+                        "req": {
+                            "BootOrderJson": {
+                                "baseType": "String"
+                            }
+                        },
+                        "rsp": {
+                            "OutCode": {
+                                "baseType": "S32"
+                            },
+                            "ErrName": {
+                                "baseType": "String"
+                            },
+                            "ErrValue": {
+                                "baseType": "String"
+                            }
+                        }
+                    },
+                    "SetStartOption": {
+                        "privilege": [
+                            "BasicSetting"
+                        ],
+                        "req": {
+                            "StartOption": {
+                                "baseType": "String"
+                            }
+                        },
+                        "rsp": {
+                            "Result": {
+                                "baseType": "S32"
+                            }
+                        }
+                    },
+                    "SetStartOptionFlag": {
+                        "privilege": [
+                            "BasicSetting"
+                        ],
+                        "req": {
+                            "StartOptionFlag": {
+                                "baseType": "String"
+                            }
+                        },
+                        "rsp": {
+                            "Result": {
+                                "baseType": "S32"
+                            }
+                        }
+                    },
+                    "SetBootMode": {
+                        "privilege": [
+                            "BasicSetting"
+                        ],
+                        "req": {
+                            "mode": {
+                                "baseType": "String"
+                            }
+                        },
+                        "rsp": {
+                            "RespCode": {
+                                "baseType": "S32"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "properties": {},
+        "methods":{}
+    },
+    "SecureBootOptions": {
+        "path": "/bmc/kepler/Systems/:SystemId/SecureBootOptions",
+        "privilege": ["ConfigureSelf"],
+        "interfaces": {
+            "bmc.kepler.Systems.SecureBootOptions": {
+                "properties": {
+                    "SystemId": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "CertificateExpired": {
+                        "usage": [
+                            "CSR",
+                            "SHM"
+                        ]
+                    }
+                },
+                "methods": {
+                    "ImportCertificate": {
+                        "privilege": [
+                            "SecurityMgmt"
+                        ],
+                        "req": {
+                            "DatabseType": {
+                                "baseType": "String"
+                            },
+                            "CertString": {
+                                "baseType": "String"
+                            },
+                            "CertType": {
+                                "baseType": "String"
+                            }
+                        },
+                        "rsp": {}
+                    },
+                    "ResetCertificate": {
+                        "privilege": [
+                            "SecurityMgmt"
+                        ],
+                        "req": {
+                            "DatabseType": {
+                                "baseType": "String"
+                            },
+                            "ResetType": {
+                                "baseType": "String"
+                            }
+                        },
+                        "rsp": {}
+                    }
+                }
+            }
+        },
+        "properties": {
+            "Slot": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8"
+            }
+        },
+        "methods":{}
+    },
+    "BiosFwInfoTable": {
+        "tableName": "t_bios_fw_info",
+        "privilege": ["ConfigureSelf"],
+        "properties": {
+            "Id": {
+                "primaryKey": true,
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "Name": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "Version": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "BuildNum": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "ReleaseDate": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "LowestSupportedVersion": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "SoftwareId": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "Manufacturer": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "Updateable": {
+                "baseType": "Boolean",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "Location": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "Capability": {
+                "baseType": "U16",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "State": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "ActiveMode": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "ActiveModeSupported": {
+                "baseType": "Boolean",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "ActiveModeEnabled": {
+                "baseType": "Boolean",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            }
+        }
+    },
+    "BiosBootOptionTable": {
+        "tableName": "t_bios_boot_option_info",
+        "privilege": ["ConfigureSelf"],
+        "properties": {
+            "Id": {
+                "primaryKey": true,
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "ValidFlag": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "SetInProgress": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "ServicePartitionSelector": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "ServicePartitionScan": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "BootFlagValidBitClearing": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "BootInfoAcknowledge": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "BootFlags": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "BootInitiatorInfo": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "BootInitiatorMailbox": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "WriteProtect": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            }
+        }
+    },
+    "BiosBootTable": {
+        "tableName": "t_bios_boot_info",
+        "privilege": ["ConfigureSelf"],
+        "properties": {
+            "Id": {
+                "primaryKey": true,
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "BootModeSupport": {
+                "baseType": "Boolean",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "BootModeIpmiSettable": {
+                "baseType": "Boolean",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "BootSourceOverrideMode": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "BootSourceOverrideEnabled": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "BootSourceOverrideTarget": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "BootOrder": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            }
+        }
+    },
+    "BiosInfoTable": {
+        "tableName": "t_bios_info",
+        "privilege": ["ConfigureSelf"],
+        "properties": {
+            "Id": {
+                "primaryKey": true,
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "Version": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "BackupVersion": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "OldSetupPassword": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "sensitive": true
+            },
+            "NewSetupPassword": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "sensitive": true
+            },
+            "UserOldSetupPassword": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "sensitive": true
+            },
+            "UserNewSetupPassword": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "sensitive": true
+            },
+            "UpgradeFailed": {
+                "baseType": "U8",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "RecoverFailed": {
+                "baseType": "U8",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "BiosLogPrintEnabled": {
+                "baseType": "U8",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "RegistryVersion": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "V0.00"
+            },
+            "SystemStartupState": {
+                "baseType": "U8",
+                "usage": [
+                    "ResetPer"
+                ],
+                "default": 0
+            },
+            "BiosBootStage": {
+                "baseType": "U8",
+                "usage": [
+                    "ResetPer"
+                ],
+                "default": 0
+            },
+            "TeeOSVersion": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": ""
+            },
+            "ResetBiosToDefaultsPending": {
+                "baseType": "Boolean",
+                "usage": [
+                    "ResetPer"
+                ],
+                "default": false
+            }
+        }
+    },
+    "BiosUpdateCfgTable": {
+        "tableName": "t_bios_cfg_info",
+        "privilege": ["ConfigureSelf"],
+        "properties": {
+            "Id": {
+                "primaryKey": true,
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "idex": {
+                "baseType": "U32",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "UpgradeFinishFlag": {
+                "baseType": "Boolean",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": true
+            },
+            "Version": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "EffectiveFlag": {
+                "baseType": "U32",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "PackageType": {
+                "baseType": "U32",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "Period": {
+                "baseType": "U32",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "FirmwareEffectiveStatus": {
+                "baseType": "U8",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "SlaveUpgrade": {
+                "baseType": "Boolean",
+                "usage": [
+                    "ResetPer"
+                ],
+                "default": false
+            }
+        }
+    },
+    "SmBiosInfoTable": {
+        "tableName": "t_smbios_info",
+        "privilege": ["ConfigureSelf"],
+        "properties": {
+            "Id": {
+                "primaryKey": true,
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "Version": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "SKUNumber": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "Family": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "SmBiosUpdatedFlag": {
+                "baseType": "U8",
+                "usage": [
+                    "ResetPer"
+                ]
+            },
+            "SmBiosStatus": {
+                "baseType": "U8",
+                "usage": [
+                    "ResetPer"
+                ],
+                "default": 4
+            }
+        }
+    },
+    "CertInfoTable": {
+        "tableName": "t_cert_info",
+        "privilege": ["ConfigureSelf"],
+        "properties": {
+            "Id": {
+                "primaryKey": true,
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "CertificateExpired": {
+                "baseType": "U8",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": 0
+            }
+        }
+    },
+    "BiosConfigTable": {
+        "tableName": "t_bios_config_info",
+        "privilege": ["ConfigureSelf"],
+        "properties": {
+            "Id": {
+                "primaryKey": true,
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "FileChangeFlag": {
+                "baseType": "U8",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": 0
+            },
+            "FileChannel": {
+                "baseType": "U8",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": 0
+            },
+            "FileNum": {
+                "baseType": "U8",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": 0
+            }
+        }
+    },
+    "EventMsg": {
+        "tableName": "t_event_msg",
+        "tableLocation": "Local",
+        "tableType": "PoweroffPer",
+        "privilege": ["ConfigureSelf"],
+        "properties": {
+            "Id": {
+                "primaryKey": true,
+                "baseType": "String",
+                "description": "事件记录标识"
+            },
+            "ComponentName": {
+                "notAllowNull": true,
+                "baseType": "String",
+                "description": "事件关联的组件名称"
+            },
+            "State": {
+                "notAllowNull": true,
+                "baseType": "String",
+                "description": "事件状态"
+            },
+            "EventKeyId": {
+                "notAllowNull": true,
+                "baseType": "String",
+                "description": "事件信息"
+            },
+            "MessageArgs": {
+                "notAllowNull": true,
+                "baseType": "String",
+                "description": "动态参数列表"
+            },
+            "SystemId": {
+                "notAllowNull": true,
+                "baseType": "String",
+                "description": "事件归属SystemId"
+            },
+            "ManagerId": {
+                "notAllowNull": true,
+                "baseType": "String",
+                "description": "事件归属ManagerId"
+            },
+            "ChassisId": {
+                "notAllowNull": true,
+                "baseType": "String",
+                "description": "事件归属ChassisId"
+            },
+            "NodeId": {
+                "notAllowNull": true,
+                "baseType": "String",
+                "description": "事件对应的对象"
+            },
+            "SubjectType": {
+                "notAllowNull": true,
+                "baseType": "String",
+                "description": "事件主体类型"
+            }
+        }
+    },
+    "BiosUpgradeService": {
+        "path": "/bmc/kepler/Systems/:SystemId/BiosUpgradeService",
+        "privilege": ["ConfigureSelf"],
+        "interfaces": {
+            "bmc.kepler.Systems.BiosUpgradeService": {
+                "methods": {
+                    "ActivateFirmware": {
+                        "privilege": [
+                            "BasicSetting"
+                        ],
+                        "req": {
+                            "DatabseType": {
+                                "baseType": "String[]"
+                            }
+                        },
+                        "rsp": {}
+                    }
+                }
+            }
+        },
+        "properties": {},
+        "methods":{
+            "ExportBiosFirmware": {
+                "privilege": [
+                    "BasicSetting"
+                ],
+                "req": {},
+                "rsp": {}
+            }
+        }
+    },
+    "CachedBiosUpgradeTable": {
+        "tableName": "t_cached_bios_upgrade_info",
+        "tableType": "ResetPer",
+        "privilege": ["ConfigureSelf"],
+        "properties": {
+            "Id": {
+                "baseType": "U8",
+                "primaryKey": true
+            },
+            "CachedBiosUpgradeMode": {
+                "baseType": "U8",
+                "default": 0
+            },
+            "BiosActiveCondition": {
+                "baseType": "String",
+                "default": "PowerOff",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            }
+        }
+    },
+    "TeeOSFwInfoTable": {
+        "tableName": "t_teeos_fw_info",
+        "properties": {
+            "Id": {
+                "primaryKey": true,
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "TeeOS"
+            },
+            "Name": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "TeeOS"
+            },
+            "Version": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "0.00"
+            },
+            "BuildNum": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": ""
+            },
+            "ReleaseDate": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": ""
+            },
+            "LowestSupportedVersion": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": ""
+            },
+            "SoftwareId": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "TeeOS-TeeOS"
+            },
+            "Manufacturer": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "Huawei"
+            },
+            "Updateable": {
+                "baseType": "Boolean",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": true
+            },
+            "Location": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "U75"
+            },
+            "Capability": {
+                "baseType": "U16",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": 5
+            },
+            "State": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "Enabled"
+            },
+            "ActiveMode": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": ""
+            },
+            "ActiveModeSupported": {
+                "baseType": "Boolean",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": true
+            },
+            "ActiveModeEnabled": {
+                "baseType": "Boolean",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": true
+            }
+        }
+    },
+    "SystemFirmwareProgress": {
+        "path": "/bmc/kepler/Systems/${SystemId}/SystemFirmwareProgress",
+        "privilege": ["ConfigureSelf"],
+        "interfaces": {
+            "bmc.kepler.Systems.SystemFirmwareProgress.Status": {
+                "properties": {
+                    "KBCError": {
+                        "usage": ["CSR"]
+                    },
+                    "VideoError": {
+                        "usage": ["CSR"]
+                    }
+                }
+            }
+        }
+    },
+    "BIOSIPMIChannelConfig": {
+        "privilege": ["ConfigureSelf"],
+        "properties": {
+            "Maps": {
+                "usage": ["CSR"],
+                "baseType": "Array",
+                "items": {
+                    "baseType": "Struct",
+                    "$ref": "types.json#/defs/IPMIChannelConfig"
+                }
+            }
+        }
+    },
+    "SPIRate": {
+        "privilege": ["ConfigureSelf"],
+        "properties": {
+            "Rate": {
+                "usage": ["CSR"],
+                "baseType": "U8",
+                "default": 0
+            }
+        }
+    },
+    "BIOSMultihostConfig": {
+        "properties": {
+            "Maps": {
+                "usage": ["CSR"],
+                "baseType": "Array",
+                "items": {
+                    "baseType": "Struct",
+                    "$ref": "types.json#/defs/MultihostConfig"
+                }
+            }
+        }
+    },
+    "CPUDie": {
+        "properties": {
+            "IdRange": {
+                "baseType": "U8[]",
+                "usage": [
+                    "CSR"
+                ]
+            },
+            "NameRange": {
+                "baseType": "String[]",
+                "usage": [
+                    "CSR"
+                ]
+            }
+        }
+    },
+    "BiosFirmwareCustomConfig": {
+        "privilege": ["ConfigureSelf"],
+        "description": "定制化固件包相关配置",
+        "properties": {
+            "CMSSignEnable": {
+                "baseType": "Boolean",
+                "default": true,
+                "usage": ["CSR"],
+                "description": "签名校验开关，用户可通过platform.sr配置免签名"
+            }
+        }
+    },
+    "MemorySilk": {
+        "properties": {
+            "DimmName": {
+                "baseType": "String",
+                "usage": [
+                    "CSR"
+                ]
+            },
+            "CpuId": {
+                "baseType": "U8",
+                "usage": [
+                    "CSR"
+                ]
+            },
+            "ChannelId": {
+                "baseType": "U8",
+                "usage": [
+                    "CSR"
+                ]
+            },
+            "LogicalChannelId": {
+                "baseType": "U8",
+                "usage": [
+                    "CSR"
+                ]
+            },
+            "DimmId": {
+                "baseType": "U8",
+                "usage": [
+                    "CSR"
+                ]
+            }
+        }
+    }
+}

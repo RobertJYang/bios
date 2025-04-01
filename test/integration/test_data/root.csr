@@ -1,0 +1,25 @@
+{
+    "FormatVersion": 1.0,
+    "DataVersion": 1.0,
+    "ManagementTopology": {
+        "Anchor": {
+            "Buses": []
+        }
+    },
+    "Objects": {
+        "Connector_EXU_1": {
+            "Bom": "14100513",
+            "Slot": 1,
+            "Position": 1,
+            "Presence": 1,
+            "Id": "EXU",
+            "AuxId": "01",
+            "Buses": [
+            ],
+            "SystemId": 1,
+            "SilkText": "EXU",
+            "IdentifyMode": 2
+        },
+        "IpmiCore_1": {}
+    }
+}

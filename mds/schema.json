@@ -1,0 +1,415 @@
+{
+    "defs": {
+        "Bios": {
+            "properties": {
+                "SystemId": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "Version": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        }
+                    ]
+                },
+                "UpgradeFailed": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u6b63\u5e38\u5347\u7ea7\u5b8c\u6210\u540e,BIOS Flash\u5b8c\u6574\u6027\u6821\u9a8c\u72b6\u6001,\u4e3b\u8981\u7528\u4e8e\u914d\u7f6e\u544a\u8b66"
+                        }
+                    ]
+                },
+                "RecoverFailed": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u81ea\u6062\u590d\u5b8c\u6210\u540e,BIOS Flash\u5b8c\u6574\u6027\u6821\u9a8c\u72b6\u6001,\u4e3b\u8981\u7528\u4e8e\u914d\u7f6e\u544a\u8b66"
+                        }
+                    ]
+                },
+                "ResetCmos": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "Slot": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "Soc": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {
+                "bmc.kepler.Systems.Bios": [
+                    "SystemStartupState",
+                    "SystemId",
+                    "Version",
+                    "BackupVersion",
+                    "CurrentValueFileName",
+                    "ResultFileName",
+                    "SettingFileName",
+                    "RegistryFileName",
+                    "MenuData",
+                    "MenuChangeFlag",
+                    "RegistryVersion",
+                    "DEMTConfig",
+                    "PcieCardBDF",
+                    "PcieDiskBDF",
+                    "OCPCardBDF",
+                    "BiosBootStage",
+                    "UpgradeFailed",
+                    "RecoverFailed",
+                    "BiosLogPrintEnabled",
+                    "BiosConfigActiveMode",
+                    "ResetBiosToDefaultsPending",
+                    "SettingsEffectiveStatus",
+                    "TeeOSVersion"
+                ],
+                "bmc.kepler.LifeCycle.Retirement": [
+                    "Media",
+                    "Source",
+                    "Description",
+                    "Method",
+                    "Result",
+                    "Progress",
+                    "State"
+                ],
+                "bmc.kepler.Object.Properties": []
+            },
+            "path": "/bmc/kepler/Systems/${SystemId}/Bios",
+            "additionalProperties": false
+        },
+        "SPIChannel": {
+            "properties": {
+                "Switch": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {},
+            "additionalProperties": false
+        },
+        "SecureBootOptions": {
+            "properties": {
+                "SystemId": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "CertificateExpired": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "Slot": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {
+                "bmc.kepler.Systems.SecureBootOptions": [
+                    "SystemId",
+                    "CertificateExpired"
+                ],
+                "bmc.kepler.Object.Properties": []
+            },
+            "path": "/bmc/kepler/Systems/${SystemId}/SecureBootOptions",
+            "additionalProperties": false
+        },
+        "SystemFirmwareProgress": {
+            "properties": {
+                "KBCError": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "KBC Controller\u81ea\u68c0\u9519\u8bef"
+                        }
+                    ]
+                },
+                "VideoError": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u663e\u5361\u82af\u7247\u5f02\u5e38"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {
+                "bmc.kepler.Systems.SystemFirmwareProgress.Status": [
+                    "KBCError",
+                    "VideoError"
+                ],
+                "bmc.kepler.Object.Properties": []
+            },
+            "path": "/bmc/kepler/Systems/${SystemId}/SystemFirmwareProgress",
+            "additionalProperties": false
+        },
+        "BIOSIPMIChannelConfig": {
+            "properties": {
+                "Maps": {
+                    "items": {
+                        "baseType": "Struct",
+                        "$ref": "types.json#/structs/IPMIChannelConfig"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object",
+            "interfaces": {},
+            "additionalProperties": false
+        },
+        "SPIRate": {
+            "properties": {
+                "Rate": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {},
+            "additionalProperties": false
+        },
+        "BIOSMultihostConfig": {
+            "properties": {
+                "Maps": {
+                    "items": {
+                        "baseType": "Struct",
+                        "$ref": "types.json#/structs/MultihostConfig"
+                    },
+                    "type": "array"
+                }
+            },
+            "type": "object",
+            "interfaces": {},
+            "additionalProperties": false
+        },
+        "CPUDie": {
+            "properties": {
+                "IdRange": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8[]"
+                        }
+                    ]
+                },
+                "NameRange": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String[]"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {},
+            "additionalProperties": false
+        },
+        "BiosFirmwareCustomConfig": {
+            "properties": {
+                "CMSSignEnable": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Boolean"
+                        },
+                        {
+                            "description": "\u7b7e\u540d\u6821\u9a8c\u5f00\u5173\uff0c\u7528\u6237\u53ef\u901a\u8fc7platform.sr\u914d\u7f6e\u514d\u7b7e\u540d"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {},
+            "additionalProperties": false
+        },
+        "MemorySilk": {
+            "properties": {
+                "DimmName": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        }
+                    ]
+                },
+                "CpuId": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "ChannelId": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "LogicalChannelId": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "DimmId": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {},
+            "additionalProperties": false
+        }
+    },
+    "id": "bmc",
+    "type": "object",
+    "patternProperties": {
+        "^Bios_": {
+            "$ref": "#/defs/Bios"
+        },
+        "^SPIChannel_": {
+            "$ref": "#/defs/SPIChannel"
+        },
+        "^SecureBootOptions_": {
+            "$ref": "#/defs/SecureBootOptions"
+        },
+        "^SystemFirmwareProgress_": {
+            "$ref": "#/defs/SystemFirmwareProgress"
+        },
+        "^BIOSIPMIChannelConfig_": {
+            "$ref": "#/defs/BIOSIPMIChannelConfig"
+        },
+        "^SPIRate_": {
+            "$ref": "#/defs/SPIRate"
+        },
+        "^BIOSMultihostConfig_": {
+            "$ref": "#/defs/BIOSMultihostConfig"
+        },
+        "^CPUDie_": {
+            "$ref": "#/defs/CPUDie"
+        },
+        "^BiosFirmwareCustomConfig_": {
+            "$ref": "#/defs/BiosFirmwareCustomConfig"
+        },
+        "^MemorySilk_": {
+            "$ref": "#/defs/MemorySilk"
+        }
+    },
+    "$schema": "https://json-schema.org/draft/2019-09/schema#",
+    "structs": {
+        "DataWipeReportDict": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        }
+                    ]
+                },
+                "value": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        }
+                    ]
+                }
+            }
+        },
+        "StructIdentifier": {
+            "type": "object",
+            "properties": {
+                "SystemId": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "readOnly": true
+                        }
+                    ]
+                },
+                "ManagerId": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "readOnly": true
+                        }
+                    ]
+                },
+                "ChassisId": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "readOnly": true
+                        }
+                    ]
+                },
+                "Position": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "readOnly": true
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}
