@@ -87,7 +87,7 @@ function Alarm:args(msg, alarm_type)
     for _, v in pairs(alarm_type.MessageArgs) do
         local event_arg = event_args[v]
         if not event_args[v] then
-            error('[bios]build type(%s) alarm, arg(%s) empty', event_type, v)
+            error(string.format('[bios]build type(%s) alarm, arg(%s) empty', event_type, v))
         end
         table.insert(args_tbl, tostring(event_arg))
     end
@@ -119,6 +119,7 @@ function Alarm:event(msg, alarm_type)
                 self.format_component_name, self, event, msg.args[defs.MemaryLinkAlarmArgs.DimmIndex])
             if not ok then
                 log:debug('[bios]get memory component name failed, error %s', err)
+                alarm_mgr.coroutine_num = alarm_mgr.coroutine_num - 1
                 return
             end
 
@@ -139,7 +140,7 @@ end
 function Alarm:alarm(msg)
     local alarm_type = AlarmTypes[msg.type]
     if not alarm_type then
-        error('[bios]build alarm, type(%s) invalid', msg.type)
+        error(string.format('[bios]build alarm, type(%s) invalid', msg.type))
     end
     self:event(msg, alarm_type)
 end
