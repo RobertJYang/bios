@@ -32,6 +32,8 @@ function boot_progress:operate_info(config_data)
         else
             self.data[0] = boot_def.BOOTOPTION_SET_INPROGRESS
         end
+    elseif process_flag == boot_def.BOOTOPTION_COMMIT_WRITE then
+        self.data[0] = boot_def.BOOTOPTION_COMMIT_WRITE
     else
         comp_code = boot_def.COMP_CODE_OUTOF_RANGE
     end
