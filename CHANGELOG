@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.70.32] - 2025-04-08
+修复操作日志Set system boot options failed问题
+
 ## [1.70.31] - 2025-04-02
 修复BIOS上报告警IMU侧刷屏ipmi错误的问题
 
