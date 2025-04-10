@@ -321,6 +321,12 @@ local function register_boot_info_ipmi_cmd(self)
     self:register_ipmi_cmd(ipmi_req.SetBiosBootInfo, app_bios.set_bios_boot_info)
 end
 
+local function register_allowed_package_type_ipmi_cmd(self)
+    --设置允许升级的BIOS包类型
+    self:register_ipmi_cmd(ipmi_req.SetAllowedPackageType, app_bios.set_bios_allowed_package_type)
+    self:register_ipmi_cmd(ipmi_req.GetAllowedPackageType, app_bios.get_bios_allowed_package_type)
+end
+
 function app_bios:register_ipmi()
     -- 设置/读取缓存BIOS包的升级模式
     self:register_ipmi_cmd(ipmi_req.SetCachedBiosUpgradeMode, app_bios.set_cached_bios_upgrade_mode)
@@ -336,6 +342,7 @@ function app_bios:register_ipmi()
 
     register_poweron_delay_ipmi_cmd(self)
     register_boot_info_ipmi_cmd(self)
+    register_allowed_package_type_ipmi_cmd(self)
 
     self:register_ipmi_cmd(ipmi_req.GetSmBiosInfo, app_bios.get_smbios_info)
     self:register_ipmi_cmd(ipmi_req.SetSmBiosInfo, app_bios.set_smbios_info)
@@ -1004,6 +1011,17 @@ end
 function app_bios:GetDataWipeReport(obj, ctx)
     return retirement.get_report(obj, ctx)
 
+end
+
+function app_bios.set_bios_allowed_package_type(req, ctx)
+    local package_type = req['AllowedPackageType']
+    local bios_upgrade_service = bios_factory.get_service('upgrade_service')
+    return bios_upgrade_service:ipmi_set_bios_allowed_package_type(ctx, package_type)
+end
+
+function app_bios.get_bios_allowed_package_type(req, ctx)
+    local bios_upgrade_service = bios_factory.get_service('upgrade_service')
+    return bios_upgrade_service:ipmi_get_bios_allowed_package_type()
 end
 
 return app_bios

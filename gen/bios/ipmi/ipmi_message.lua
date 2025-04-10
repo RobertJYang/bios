@@ -108,7 +108,11 @@ local BiosIpmiCmdsMsg = {
     SetKbcStatusReq = (require 'bios.ipmi.cmds.SetKbcStatus').SetKbcStatusReq,
     SetKbcStatusRsp = (require 'bios.ipmi.cmds.SetKbcStatus').SetKbcStatusRsp,
     SetBiosConfigItemReq = (require 'bios.ipmi.cmds.SetBiosConfigItem').SetBiosConfigItemReq,
-    SetBiosConfigItemRsp = (require 'bios.ipmi.cmds.SetBiosConfigItem').SetBiosConfigItemRsp
+    SetBiosConfigItemRsp = (require 'bios.ipmi.cmds.SetBiosConfigItem').SetBiosConfigItemRsp,
+    GetAllowedPackageTypeReq = (require 'bios.ipmi.cmds.GetAllowedPackageType').GetAllowedPackageTypeReq,
+    GetAllowedPackageTypeRsp = (require 'bios.ipmi.cmds.GetAllowedPackageType').GetAllowedPackageTypeRsp,
+    SetAllowedPackageTypeReq = (require 'bios.ipmi.cmds.SetAllowedPackageType').SetAllowedPackageTypeReq,
+    SetAllowedPackageTypeRsp = (require 'bios.ipmi.cmds.SetAllowedPackageType').SetAllowedPackageTypeRsp
 }
 
 return BiosIpmiCmdsMsg

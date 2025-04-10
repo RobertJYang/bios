@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.70.33] - 2025-04-10
+BIOS互联网包和通用包防互升
+
 ## [1.70.32] - 2025-04-08
 修复操作日志Set system boot options failed问题
 
