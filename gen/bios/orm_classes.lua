@@ -22,6 +22,7 @@ function orm_classes.init(db)
     orm_classes.BiosConfigTable = c_object('BiosConfigTable')
     orm_classes.CachedBiosUpgradeTable = c_object('CachedBiosUpgradeTable')
     orm_classes.TeeOSFwInfoTable = c_object('TeeOSFwInfoTable')
+    orm_classes.AllowedBiosUpgradeTable = c_object("AllowedBiosUpgradeTable")
 end
 
 return orm_classes

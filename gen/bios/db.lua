@@ -117,6 +117,11 @@ local Col = require 'database.column'
 ---@field ActiveModeSupported FieldBase
 ---@field ActiveModeEnabled FieldBase
 
+---@class AllowedBiosUpgradeTableTable: Table
+---@field Id FieldBase
+---@field PackageStatus FieldBase
+---@field AllowedPackageType FieldBase
+
 ---@class BiosDBDatabase
 ---@field db DataBase
 ---@field select fun(db:DataBase, table: any, ...): SelectStatement
@@ -132,6 +137,7 @@ local Col = require 'database.column'
 ---@field BiosConfigTable BiosConfigTableTable
 ---@field CachedBiosUpgradeTable CachedBiosUpgradeTableTable
 ---@field TeeOSFwInfoTable TeeOSFwInfoTableTable
+---@field AllowedBiosUpgradeTable AllowedBiosUpgradeTableTable
 local BiosDBDatabase = {}
 BiosDBDatabase.__index = BiosDBDatabase
 
@@ -247,6 +253,11 @@ function BiosDBDatabase.new(path, datas)
         ActiveModeSupported = Col.BooleandField():cid(14):persistence_key('protect_power_off'):null():default(true),
         ActiveModeEnabled = Col.BooleandField():cid(15):persistence_key('protect_power_off'):null():default(true)
     }):create_if_not_exist(datas and datas['t_teeos_fw_info'])
+    obj.AllowedBiosUpgradeTable = db:Table('t_allowed_bios_upgrade_info', {
+        Id = Col.IntegerField():cid(1):primary_key():max_length(8):default(1),
+        PackageStatus = Col.IntegerField():cid(2):null():max_length(8):default(0),
+        AllowedPackageType = Col.IntegerField():cid(3):null():max_length(8)
+    }, "protect_power_off"):create_if_not_exist(datas and datas['t_allowed_bios_upgrade_info'])
 
     obj.tables = db.tables
     return setmetatable(obj, BiosDBDatabase)

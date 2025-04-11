@@ -32,6 +32,7 @@ local bios_multihost_config_class_types = require 'class.types.BIOSMultihostConf
 local cpu_die_class_types = require 'class.types.CPUDie'
 local bios_firmware_custom_config_class_types = require 'class.types.BiosFirmwareCustomConfig'
 local memory_silk_class_types = require 'class.types.MemorySilk'
+local allowed_bios_upgrade_table_class_types =require 'class.types.AllowedBiosUpgradeTable'
 local bios_intf_types = require 'bios.json_types.Bios'
 local retirement_intf_types = require 'bios.json_types.Retirement'
 local properties_intf_types = require 'bios.json_types.Properties'
@@ -1656,6 +1657,33 @@ local MemorySilk = {
         ['ChannelId'] = memory_silk_class_types.ChannelId.default[1],
         ['LogicalChannelId'] = memory_silk_class_types.LogicalChannelId.default[1],
         ['DimmId'] = memory_silk_class_types.DimmId.default[1]
+    }
+}
+
+local AllowedBiosUpgradeTable = {
+    ['table_name'] = 't_allowed_bios_upgrade_info',
+    ['prop_configs'] = {
+        ['Id'] = {
+            ['baseType'] = 'U8',
+            ['primaryKey'] = true,
+            ['default'] = 1,
+            ['description'] = '持久化主键，无实际意义，只有一条记录，默认为 1',
+            ['validator'] = allowed_bios_upgrade_table_class_types.Id
+        },
+        ['PackageStatus'] = {
+            ['baseType'] = 'U8',
+            ['default'] = 0,
+            ['validator'] = allowed_bios_upgrade_table_class_types.PackageStatus
+        },
+        ['AllowedPackageType'] = {
+            ['baseType'] = 'U8',
+            ['validator'] = allowed_bios_upgrade_table_class_types.AllowedPackageType
+        }
+    },
+    ['default_props'] = {
+        ['Id'] = 1,
+        ['PackageStatus'] = 0,
+        ['AllowedPackageType'] = allowed_bios_upgrade_table_class_types.AllowedPackageType.default[1]
     }
 }
 

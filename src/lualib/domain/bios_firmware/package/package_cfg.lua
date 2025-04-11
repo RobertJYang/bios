@@ -60,22 +60,25 @@ local function parse(path)
     local firmware_list = {}
     local subcomponent_list = {}
     local group_name
+    local package_type
     for i = 2, update_file_num do -- 第1个Firmware指的就是配置文件，所以从2开始
         group_name = string.format("Firmware%d", (i - 1))
         log:notice("[bios]get package cfg %s", group_name)
         table.insert(firmware_list, FirmwareCfg.new(group_name, data[group_name]))
         get_subcomponents(subcomponent_list, data[group_name], data)
+        package_type = data[group_name].PackageType
     end
-    return data, firmware_list, subcomponent_list
+    return data, firmware_list, subcomponent_list, package_type
 end
 
 function PackageCfg:ctor(path)
-    local cfg_data, firmware_list, subcomponent_list = parse(path)
+    local cfg_data, firmware_list, subcomponent_list, package_type = parse(path)
     local cfg = {}
     cfg.basic = cfg_data.Basic
     cfg.firmware_overview = cfg_data.Firmware
     cfg.firmware_list = firmware_list
     cfg.subcomponent_list = subcomponent_list
+    cfg.package_type = package_type
     self.cfg = cfg
 end
 

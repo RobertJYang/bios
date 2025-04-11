@@ -1259,5 +1259,24 @@
                 ]
             }
         }
-    }
+    },
+    "AllowedBiosUpgradeTable": {
+        "tableName": "t_allowed_bios_upgrade_info",
+        "tableType": "PoweroffPer",
+        "properties": {
+            "Id": {
+                "baseType": "U8",
+                "primaryKey": true,
+                "default": 1,
+                "description": "持久化主键，无实际意义，只有一条记录，默认为 1"
+            },
+            "PackageStatus": {
+                "baseType": "U8",
+                "default": 0
+            },
+            "AllowedPackageType": {
+                "baseType": "U8"
+            }
+        }
+    }    
 }

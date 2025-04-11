@@ -15,6 +15,8 @@ local upgrade_config_builder = require 'domain.bios_firmware.package.upgrade_con
 local log = require 'mc.logging'
 local Package = class()
 
+local AllOWED_BIOS_LOW_SECURITY_UPGRADE<const> = 1 --仅允许低安全包升级
+
 function Package:ctor(package_config, package_type, period, version)
     -- 升级包配置
     self.package_config = package_config
@@ -38,6 +40,23 @@ local function get_basic_version(version)
         basic_version = v1 .. '.' .. v2
     end
     return basic_version
+end
+
+--包的类型 环境上允许升级的类型 是否允许升级
+--安全          安全            是
+--安全         低安全           否
+--低安全        安全            否
+--低安全       低安全           是
+--不同PackageType属性的Bios包隔离升级
+function Package:is_allowed_bios_upgrade(allowed_package_type)
+    local cfg = self.package_config:get_cfg()
+    -- 升级包的PackageType字段如果不存在，仅支持升级安全包
+    if not cfg.package_type then
+        log:notice("[bios]bios package is security type")
+        return allowed_package_type ~= AllOWED_BIOS_LOW_SECURITY_UPGRADE
+    end
+    log:notice("[bios]bios package is low security type")
+    return allowed_package_type == AllOWED_BIOS_LOW_SECURITY_UPGRADE
 end
 
 function Package:prepare(cfg)

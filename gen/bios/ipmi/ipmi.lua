@@ -938,4 +938,41 @@ BiosIpmiCmds.SetBiosConfigItem = {
     sysLockedPolicy = 'Allowed'
 }
 
+BiosIpmiCmds.GetAllowedPackageType = {
+    name = 'GetAllowedPackageType',
+    prio = types.Priority.Default,
+    netfn = 0x30,
+    cmd = 0x90,
+    role = types.Role.Operator,
+    privilege = privilege.ReadOnly,
+    sensitive = false,
+    restricted_channels = {},
+    filters = [=[76]=],
+    decode = [=[<<0x76:1/unit:8>>]=],
+    encode = [=[<<CompletionCode:1/unit:8, PackageStatus:1/unit:8,]=] ..
+        [=[ AllowedPackageType:1/unit:8>>]=],
+    req = msg.GetAllowedPackageTypeReq,
+    rsp = msg.GetAllowedPackageTypeRsp,
+    manufacturer = {-1, -1},
+    sysLockedPolicy = 'Allowed'
+}
+
+BiosIpmiCmds.SetAllowedPackageType = {
+    name = 'SetAllowedPackageType',
+    prio = types.Priority.Default,
+    netfn = 0x30,
+    cmd = 0x90,
+    role = types.Role.Operator,
+    privilege = privilege.BasicSetting,
+    sensitive = false,
+    restricted_channels = {},
+    filters = [=[77]=],
+    decode = [=[<<0x77:1/unit:8, AllowedPackageType:1/unit:8>>]=],
+    encode = [=[<<CompletionCode:1/unit:8>>]=],
+    req = msg.SetAllowedPackageTypeReq,
+    rsp = msg.SetAllowedPackageTypeRsp,
+    manufacturer = {-1, -1},
+    sysLockedPolicy = 'Allowed'
+}
+
 return BiosIpmiCmds

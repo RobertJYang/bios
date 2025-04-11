@@ -51,6 +51,12 @@ local CACHED_BIOS_REBOOT_DONOT_UPGRADE = 0x01 -- 仅OS下电升级缓存的BIOS
 local CACHED_BIOS_REBOOT_AND_POWER_OFF_DONT_UPGRADE = 0x02 -- OS重启及下电均不升级缓存的BIOS
 local CACHED_BIOS_UPGRADE_MODE_MAX = 0x03
 
+local ALLOWED_BIOS_SECURITY_UPGRADE<const> = 0 --仅允许安全包升级
+local ALLOWED_BIOS_LOW_SECURITY_UPGRADE<const> = 1 --仅允许低安全包升级
+local BIOS_PACKAGE_TYPE_SET<const> = 1
+local BIOS_PACKAGE_TYPE_NOT_SET<const> = 0
+local PACKAGE_TYPE_UNDEFINED<const> = 0xFF --未定义允许升级的包类型
+
 local _, mtd_api = pcall(require, 'mtd.drv')
 local task_state<const> = task_mgmt.state
 local task_status<const> = task_mgmt.status
@@ -151,10 +157,30 @@ function HpmUpgrade:init_post_state()
     self.upgrade_result = bios_enum.UpgradeResult.Success
 end
 
+local function get_the_bios_package_info(db)
+    local bios_package_info = db:select(
+        db.AllowedBiosUpgradeTable
+    ):where(db.AllowedBiosUpgradeTable.Id:eq(1)):first()
+    if not bios_package_info then
+        -- 初次升级时， 此表没任何数据，需要插入一条初始数据
+        db.AllowedBiosUpgradeTable({ Id = 1, PackageStatus = BIOS_PACKAGE_TYPE_NOT_SET,
+            AllowedPackageType = PACKAGE_TYPE_UNDEFINED}):save()
+        bios_package_info = db:select(
+            db.AllowedBiosUpgradeTable
+        ):where(db.AllowedBiosUpgradeTable.Id:eq(1)):first()
+    end
+    return bios_package_info
+end
+
 function HpmUpgrade:_prepare(cfg)
     log:notice('[bios]upgrade prepare: build package')
     local system_id = cfg.system_id
     self.package = package_builder.new():build(cfg.cfg_path)
+    local bios_package_info = get_the_bios_package_info(self.db)
+    local allow_bios_upgrade = self.package:is_allowed_bios_upgrade(bios_package_info.AllowedPackageType)
+    if not allow_bios_upgrade then
+        error("[bios]package type is not matched, not allowed to upgrade")
+    end
     log:notice('[bios]upgrade prepare: pfr cache tmp hpm')
     pfr_service.get_instance():cache_hpm(system_id, cfg.hpm_path)
     log:notice('[bios]upgrade prepare: reply messgae')
@@ -1349,6 +1375,37 @@ function UpgradeService:cache_hpms_after_activate()
             pfr_ser:cache_hpm_after_activate(snapshot)
         end
     end)
+end
+
+function UpgradeService:ipmi_set_bios_allowed_package_type(ctx, package_type)
+    if package_type ~= ALLOWED_BIOS_SECURITY_UPGRADE and package_type ~= ALLOWED_BIOS_LOW_SECURITY_UPGRADE and
+        package_type ~= PACKAGE_TYPE_UNDEFINED then
+        ipmi.ipmi_operation_log(ctx, 'BIOS', 'Set the bios allowed package type failed')
+        return comp_code.ParmOutOfRange
+    end
+    local bios_package_info = get_the_bios_package_info(self.db)
+    --仅装备版本支持设置
+    if self.upgrade_mode ~= bios_enum.UpgradeMode.Force then
+        log:error("This property has already been set and can not be set again")
+        ipmi.ipmi_operation_log(ctx, 'BIOS', 'Set the bios allowed package type failed')
+        return comp_code.CommandDisabled
+    else
+        bios_package_info.AllowedPackageType = package_type
+        bios_package_info.PackageStatus = BIOS_PACKAGE_TYPE_NOT_SET
+        bios_package_info:save()
+    end
+    ipmi.ipmi_operation_log(ctx, 'BIOS', 'Set the bios allowed package type to (0x%x) successfully', package_type)
+    return comp_code.Success
+end
+
+function UpgradeService:ipmi_get_bios_allowed_package_type()
+    local package_status, package_type = self:get_bios_allowed_package_type()
+    return comp_code.Success, package_status, package_type
+end
+
+function UpgradeService:get_bios_allowed_package_type()
+    local bios_package_info = get_the_bios_package_info(self.db)
+    return bios_package_info.PackageStatus, bios_package_info.AllowedPackageType
 end
 
 return singleton(UpgradeService)
