@@ -34,6 +34,8 @@ local utils_core = require 'utils.core'
 local tasks = require 'mc.orm.tasks'
 local CT = enums.ChannelId
 local bios_enum = require 'domain.bios_firmware.defs'
+local client = require 'bios.client'
+local PACKAGE_PATH<const> = '/bmc/kepler/Managers/1/Package'
 
 -- CertificatesType类型(redfish标准定义的类型，PEM:单证书, PEMchain:证书链, PKCS7:p7形式单或多证书.)
 local CERTIFICATE_TYPE_SINGLE_PEM < const > = 'PEM'
@@ -961,6 +963,20 @@ function boot_options_service:times_clear_task()
         self.times_count_down_task:cancel()
         self.times_count_down_task = nil
     end
+end
+
+function boot_options_service:get_customer()
+    local package_objs = client:GetPackageObjects()[PACKAGE_PATH]
+    if package_objs == nil then
+        log:error('[bios]Get package objects failed')
+        return ''
+    end
+    local customer = package_objs.Customer
+    if customer == nil then
+        log:error('[bios]Get customer failed')
+        return ''
+    end
+    return customer
 end
 
 return singleton(boot_options_service)

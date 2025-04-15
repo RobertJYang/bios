@@ -16,6 +16,7 @@ local privilege_check = {}
 local UserMgmt = 2 ^ 4
 local NormalHeartBeat = 0
 local SPPresent = 1
+local PACKAGE_PATH<const> = '/bmc/kepler/Managers/1/Package'
 
 local function get_table(tbl, key)
     if tbl[key] then
@@ -95,6 +96,20 @@ local function get_sp_state()
     return res
 end
 
+function get_customer()
+    local package_objs = client:GetPackageObjects()[PACKAGE_PATH]
+    if package_objs == nil then
+        log:error('[bios]Get package objects failed')
+        return ''
+    end
+    local customer = package_objs.Customer
+    if customer == nil then
+        log:error('[bios]Get customer failed')
+        return ''
+    end
+    return customer
+end
+
 function privilege_check.check(ctx)
     local priv = tonumber(ctx.Privilege)
     if not priv then
@@ -106,6 +121,9 @@ function privilege_check.check(ctx)
     -- SP在位并且该请求是SP发送的，则降权为操作员
     if sp_state and host_channel then
         log:notice('[bios]SP with inner token set bios setting, skip SecureMgmt')
+        return true
+    elseif get_customer() == 'ByteDance' then
+        log:notice('[bios]ByteDance customer has privilege to set bios setting')
         return true
     elseif (priv & UserMgmt) == 0 then
         log:error('[bios]current user has no privilege to set bios setting')

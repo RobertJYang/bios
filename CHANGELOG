@@ -1,5 +1,9 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.70.34] - 2025-04-14
+修复IPMI Set System Boot Options命令超长返回正常信息的问题
+支持字节包operator用户可以执行bios reset
+
 ## [1.70.33] - 2025-04-10
 BIOS互联网包和通用包防互升
 
