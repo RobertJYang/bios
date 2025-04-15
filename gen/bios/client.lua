@@ -41,6 +41,7 @@ local Multihost = require 'bios.json_types.Multihost'
 local Component = require 'bios.json_types.Component'
 local File = require 'bios.json_types.File'
 local Driver = require 'bios.json_types.Driver'
+local Package = require 'bios.json_types.Package'
 
 ---@class bios_client: BasicClient
 local bios_client = class(app_base.Client)
@@ -171,6 +172,17 @@ end
 function bios_client:ForeachComponentObjects(cb)
     return foreach_non_virtual_interface_objects(self:get_bus(),
                                                  'bmc.kepler.Systems.Component',
+                                                 cb, true)
+end
+
+function bios_client:GetPackageObjects()
+    return get_non_virtual_interface_objects(self:get_bus(),
+                                             'bmc.kepler.Managers.Package', true)
+end
+
+function bios_client:ForeachPackageObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(),
+                                                 'bmc.kepler.Managers.Package',
                                                  cb, true)
 end
 
@@ -574,6 +586,18 @@ function bios_client:OnDriverInterfacesRemoved(cb, path_params)
         subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
                                                cb,
                                                'bmc.kepler.Managers.Security.Proxy.Driver')
+end
+
+function bios_client:OnPackageInterfacesAdded(cb)
+    self.signal_slots[#self.signal_slots + 1] =
+        subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+                                             'bmc.kepler.Managers.Package')
+end
+
+function bios_client:OnPackageInterfacesRemoved(cb)
+    self.signal_slots[#self.signal_slots + 1] =
+        subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+                                               'bmc.kepler.Managers.Package')
 end
 
 ---@param FilePath string
