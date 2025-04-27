@@ -34,7 +34,7 @@ local function add_event(param)
             log:info('[bios]event exist, no need add')
             return true
         end
-        log:notice('[bios] add event(%s) fail', record)
+        log:notice('[bios] add event(%s) fail, err: %s', record, err)
         return false
     end
     log:notice('[bios]add event(%s) successfully', record)

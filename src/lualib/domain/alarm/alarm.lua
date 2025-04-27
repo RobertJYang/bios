@@ -110,18 +110,18 @@ function Alarm:event(msg, alarm_type)
     local alarm_mgr = alarm_manager.get_instance()
     if alarm_mgr.coroutine_num < MAX_COROUTINE_NUM then
         alarm_mgr.coroutine_num = alarm_mgr.coroutine_num + 1
-        local message_args = self:args(msg, alarm_type)
         skynet.fork_once(function()
             local event = mc_utils.table_copy(alarm_type.EventMsg)
             event.State = tostring(msg.state)
-            event.MessageArgs = message_args
             local ok, err = pcall(
-                self.format_component_name, self, event, msg.args[defs.MemaryLinkAlarmArgs.DimmIndex])
+                self.format_component_name, self, event, msg)
             if not ok then
                 log:debug('[bios]get memory component name failed, error %s', err)
                 alarm_mgr.coroutine_num = alarm_mgr.coroutine_num - 1
                 return
             end
+            local message_args = self:args(msg, alarm_type)
+            event.MessageArgs = message_args
 
             self:generate_event(msg, event, alarm_mgr)
             alarm_mgr.coroutine_num = alarm_mgr.coroutine_num - 1
@@ -145,22 +145,23 @@ function Alarm:alarm(msg)
     self:event(msg, alarm_type)
 end
 
-function Alarm:format_component_name(event, args)
+function Alarm:format_component_name(event, msg)
     if event.ComponentName ~= 'Memory' then
         return
     end
-
+    local args = msg.args[defs.MemaryLinkAlarmArgs.DimmIndex]
     if type(args) ~= 'string' or not args.format('DIMM') or #args < 7 then
         return args
     end
     local cpu_id = tonumber(args:sub(5, 5))
-    local logical_channel_id = tonumber(args:sub(6, 6))
+    local logical_channel_id = tonumber(args:sub(6, 6), 16)
     local dimm_id = tonumber(args:sub(7, 7))
     local physical_channel = self:get_physical_channel(cpu_id, logical_channel_id, dimm_id)
     if not physical_channel then
         error('[bios] input param error, not find physical channel')
     end
-    event.ComponentName = string.format('DIMM%1x%1x%1x', cpu_id, physical_channel, dimm_id)
+    event.ComponentName = string.format('DIMM%1x%1X%1x', cpu_id, physical_channel, dimm_id)
+    msg.args[defs.MemaryLinkAlarmArgs.DimmIndex] = event.ComponentName
 end
 
 
