@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.70.35] - 2025-04-27
+修复内存告警不符合预期的问题
+
 ## [1.70.34] - 2025-04-14
 修复IPMI Set System Boot Options命令超长返回正常信息的问题
 支持字节包operator用户可以执行bios reset
