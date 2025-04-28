@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.70.36] - 2025-04-28
+bios组件升级接口参数扩展
+
 ## [1.70.35] - 2025-04-27
 修复内存告警不符合预期的问题
 

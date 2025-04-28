@@ -155,7 +155,7 @@ local function get_version(system_id)
     return version
 end
 
-function UpgradeSignal.prepare_upgrade(cfg)
+function UpgradeSignal.prepare_upgrade(cfg, parameters)
     local upgrade_ser = upgrade_service.get_instance()
     local status = REPLY_OK
     local ok, err = pcall(function()
@@ -166,7 +166,7 @@ function UpgradeSignal.prepare_upgrade(cfg)
         status = REPLY_ERR
     end
     client:PUpdateServiceUpdateServicePrepareReply(context.new(),
-        cfg.system_id, cfg.firmware_type, get_version(cfg.system_id), status)
+        cfg.system_id, cfg.firmware_type, get_version(cfg.system_id), status, parameters)
 end
 
 function UpgradeSignal.upgrade_prepare_callback(ctx, system_id, firmware_type, cfg_path, hpm_path, parameters)
@@ -184,14 +184,16 @@ function UpgradeSignal.upgrade_prepare_callback(ctx, system_id, firmware_type, c
     local ok, rsp = client:PFileFileChown(context.new(), nil, cfg_path, 104, 104)  --设置配置文件属主为secbox
     if not ok then
         log:error('[bios] chown cfg file failed, error %s', rsp)
-        client:UpdateServiceUpdateServicePrepareReply(context.new(), system_id, firmware_type, '', REPLY_ERR)
+        client:UpdateServiceUpdateServicePrepareReply(context.new(),
+            system_id, firmware_type, '', REPLY_ERR, parameters)
         return
     end
 
     ok, rsp = client:PFileFileChown(context.new(), nil, hpm_path, 104, 104)  --设置升级文件属主为secbox
     if not ok then
         log:error('[bios] chown hpm file failed, error %s', rsp)
-        client:UpdateServiceUpdateServicePrepareReply(context.new(), system_id, firmware_type, '', REPLY_ERR)
+        client:UpdateServiceUpdateServicePrepareReply(context.new(),
+            system_id, firmware_type, '', REPLY_ERR, parameters)
         return
     end
 
@@ -204,16 +206,16 @@ function UpgradeSignal.upgrade_prepare_callback(ctx, system_id, firmware_type, c
             context = ctx,
             para = parameters
         }
-        UpgradeSignal.prepare_upgrade(cfg)
+        UpgradeSignal.prepare_upgrade(cfg, parameters)
     end)
 end
 
-function UpgradeSignal.process_upgrade(cfg)
+function UpgradeSignal.process_upgrade(cfg, para_tab)
     local upgrade_ser = upgrade_service.get_instance()
     local status = REPLY_OK
     pcall(function()
         client:UpdateServiceUpdateServiceUpdateUpgradeStatus(context.new(), cfg.system_id,
-            cfg.firmware_type, 0, 50, 'Running')
+            cfg.firmware_type, 0, 50, 'Running', para_tab)
     end)
     local ok, err = pcall(function()
         upgrade_ser:upgrade_hpm('process', cfg)
@@ -225,17 +227,17 @@ function UpgradeSignal.process_upgrade(cfg)
     local bios_ser = bios_factory.get_service('bios_service')
     bios_ser:clear_activate_mode(SYSTEM_ID)
     client:PUpdateServiceUpdateServiceProcessReply(context.new(),
-        cfg.system_id, cfg.firmware_type, status)
+        cfg.system_id, cfg.firmware_type, status, para_tab)
 end
 
-function UpgradeSignal.upgrade_process_callback(ctx, system_id, firmware_type, file_path)
+function UpgradeSignal.upgrade_process_callback(ctx, system_id, firmware_type, file_path, para_tab)
     if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME then
         return
     end
     local ok, rsp = client:PFileFileChown(context.new(), nil, file_path, 104, 104)
     if not ok then
         log:error('[bios] chown file failed, error %s', rsp)
-        client:PUpdateServiceUpdateServiceProcessReply(context.new(), system_id, firmware_type, REPLY_ERR)
+        client:PUpdateServiceUpdateServiceProcessReply(context.new(), system_id, firmware_type, REPLY_ERR, para_tab)
         return
     end
 
@@ -251,11 +253,11 @@ function UpgradeSignal.upgrade_process_callback(ctx, system_id, firmware_type, f
             context = ctx,
             action = UpgradeSignal.action
         }
-        UpgradeSignal.process_upgrade(cfg)
+        UpgradeSignal.process_upgrade(cfg, para_tab)
     end)
 end
 
-function UpgradeSignal.finish_upgrade(cfg)
+function UpgradeSignal.finish_upgrade(cfg, para_tab)
     local upgrade_ser = upgrade_service.get_instance()
     local status = REPLY_OK
     local ok, err = pcall(function()
@@ -266,12 +268,12 @@ function UpgradeSignal.finish_upgrade(cfg)
         status = REPLY_ERR
     end
     client:PUpdateServiceUpdateServiceFinishReply(context.new(),
-        cfg.system_id, cfg.firmware_type, status)
+        cfg.system_id, cfg.firmware_type, status, para_tab)
     upgrade_ser:judge_active_register(cfg.system_id)
     upgrade_ser:set_power_cycle_after_finish(cfg)
 end
 
-function UpgradeSignal.upgrade_finish_callback(ctx, system_id, firmware_type)
+function UpgradeSignal.upgrade_finish_callback(ctx, system_id, firmware_type, para_tab)
     if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME then
         return
     end
@@ -283,7 +285,7 @@ function UpgradeSignal.upgrade_finish_callback(ctx, system_id, firmware_type)
             context = ctx,
             action = UpgradeSignal.action
         }
-        UpgradeSignal.finish_upgrade(cfg)
+        UpgradeSignal.finish_upgrade(cfg, para_tab)
     end)
 end
 
