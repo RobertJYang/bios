@@ -601,12 +601,12 @@ function bios_client:OnPackageInterfacesRemoved(cb)
 end
 
 ---@param FilePath string
----@param Parameters UpdateService.Object
+---@param AdditionalOptions UpdateService.Object
 ---@return UpdateService.StartUpgradeRsp
 function bios_client:UpdateServiceUpdateServiceStartUpgrade(ctx, FilePath,
-                                                            Parameters)
+                                                            AdditionalOptions)
     local req =
-        UpdateService.StartUpgradeReq.new(FilePath, Parameters):validate()
+        UpdateService.StartUpgradeReq.new(FilePath, AdditionalOptions):validate()
     local obj = self:GetUpdateServiceUpdateServiceObject()
 
     return UpdateService.StartUpgradeRsp.new(
@@ -614,10 +614,10 @@ function bios_client:UpdateServiceUpdateServiceStartUpgrade(ctx, FilePath,
 end
 
 function bios_client:PUpdateServiceUpdateServiceStartUpgrade(ctx, FilePath,
-                                                             Parameters)
+                                                             AdditionalOptions)
     return pcall(function()
-        local req =
-            UpdateService.StartUpgradeReq.new(FilePath, Parameters):validate()
+        local req = UpdateService.StartUpgradeReq.new(FilePath,
+                                                      AdditionalOptions):validate()
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
         return UpdateService.StartUpgradeRsp.new(
@@ -629,13 +629,16 @@ end
 ---@param FirmwareType string
 ---@param VersionStr string
 ---@param PrepareResult integer
+---@param AdditionalOptions UpdateService.Object
 ---@return UpdateService.PrepareReplyRsp
 function bios_client:UpdateServiceUpdateServicePrepareReply(ctx, SystemId,
                                                             FirmwareType,
                                                             VersionStr,
-                                                            PrepareResult)
+                                                            PrepareResult,
+                                                            AdditionalOptions)
     local req = UpdateService.PrepareReplyReq.new(SystemId, FirmwareType,
-                                                  VersionStr, PrepareResult):validate()
+                                                  VersionStr, PrepareResult,
+                                                  AdditionalOptions):validate()
     local obj = self:GetUpdateServiceUpdateServiceObject()
 
     return UpdateService.PrepareReplyRsp.new(
@@ -645,10 +648,12 @@ end
 function bios_client:PUpdateServiceUpdateServicePrepareReply(ctx, SystemId,
                                                              FirmwareType,
                                                              VersionStr,
-                                                             PrepareResult)
+                                                             PrepareResult,
+                                                             AdditionalOptions)
     return pcall(function()
         local req = UpdateService.PrepareReplyReq.new(SystemId, FirmwareType,
-                                                      VersionStr, PrepareResult):validate()
+                                                      VersionStr, PrepareResult,
+                                                      AdditionalOptions):validate()
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
         return UpdateService.PrepareReplyRsp.new(
@@ -659,12 +664,15 @@ end
 ---@param SystemId integer
 ---@param FirmwareType string
 ---@param ProcessResult integer
+---@param AdditionalOptions UpdateService.Object
 ---@return UpdateService.ProcessReplyRsp
 function bios_client:UpdateServiceUpdateServiceProcessReply(ctx, SystemId,
                                                             FirmwareType,
-                                                            ProcessResult)
+                                                            ProcessResult,
+                                                            AdditionalOptions)
     local req = UpdateService.ProcessReplyReq.new(SystemId, FirmwareType,
-                                                  ProcessResult):validate()
+                                                  ProcessResult,
+                                                  AdditionalOptions):validate()
     local obj = self:GetUpdateServiceUpdateServiceObject()
 
     return UpdateService.ProcessReplyRsp.new(
@@ -673,10 +681,12 @@ end
 
 function bios_client:PUpdateServiceUpdateServiceProcessReply(ctx, SystemId,
                                                              FirmwareType,
-                                                             ProcessResult)
+                                                             ProcessResult,
+                                                             AdditionalOptions)
     return pcall(function()
         local req = UpdateService.ProcessReplyReq.new(SystemId, FirmwareType,
-                                                      ProcessResult):validate()
+                                                      ProcessResult,
+                                                      AdditionalOptions):validate()
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
         return UpdateService.ProcessReplyRsp.new(
@@ -687,12 +697,14 @@ end
 ---@param SystemId integer
 ---@param FirmwareType string
 ---@param FinishResult integer
+---@param AdditionalOptions UpdateService.Object
 ---@return UpdateService.FinishReplyRsp
 function bios_client:UpdateServiceUpdateServiceFinishReply(ctx, SystemId,
                                                            FirmwareType,
-                                                           FinishResult)
+                                                           FinishResult,
+                                                           AdditionalOptions)
     local req = UpdateService.FinishReplyReq.new(SystemId, FirmwareType,
-                                                 FinishResult):validate()
+                                                 FinishResult, AdditionalOptions):validate()
     local obj = self:GetUpdateServiceUpdateServiceObject()
 
     return UpdateService.FinishReplyRsp.new(
@@ -701,10 +713,12 @@ end
 
 function bios_client:PUpdateServiceUpdateServiceFinishReply(ctx, SystemId,
                                                             FirmwareType,
-                                                            FinishResult)
+                                                            FinishResult,
+                                                            AdditionalOptions)
     return pcall(function()
         local req = UpdateService.FinishReplyReq.new(SystemId, FirmwareType,
-                                                     FinishResult):validate()
+                                                     FinishResult,
+                                                     AdditionalOptions):validate()
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
         return UpdateService.FinishReplyRsp.new(
@@ -717,16 +731,19 @@ end
 ---@param ResultCode integer
 ---@param Progress integer
 ---@param ResultDetail string
+---@param AdditionalOptions UpdateService.Object
 ---@return UpdateService.UpdateUpgradeStatusRsp
 function bios_client:UpdateServiceUpdateServiceUpdateUpgradeStatus(ctx,
                                                                    SystemId,
                                                                    FirmwareType,
                                                                    ResultCode,
                                                                    Progress,
-                                                                   ResultDetail)
+                                                                   ResultDetail,
+                                                                   AdditionalOptions)
     local req = UpdateService.UpdateUpgradeStatusReq.new(SystemId, FirmwareType,
                                                          ResultCode, Progress,
-                                                         ResultDetail):validate()
+                                                         ResultDetail,
+                                                         AdditionalOptions):validate()
     local obj = self:GetUpdateServiceUpdateServiceObject()
 
     return UpdateService.UpdateUpgradeStatusRsp.new(
@@ -738,13 +755,15 @@ function bios_client:PUpdateServiceUpdateServiceUpdateUpgradeStatus(ctx,
                                                                     FirmwareType,
                                                                     ResultCode,
                                                                     Progress,
-                                                                    ResultDetail)
+                                                                    ResultDetail,
+                                                                    AdditionalOptions)
     return pcall(function()
         local req = UpdateService.UpdateUpgradeStatusReq.new(SystemId,
                                                              FirmwareType,
                                                              ResultCode,
                                                              Progress,
-                                                             ResultDetail):validate()
+                                                             ResultDetail,
+                                                             AdditionalOptions):validate()
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
         return UpdateService.UpdateUpgradeStatusRsp.new(
