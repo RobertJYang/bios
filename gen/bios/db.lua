@@ -10,6 +10,8 @@
 local Databases = require 'database'
 local Col = require 'database.column'
 
+local Properties = require 'bios.json_types.Properties'
+
 ---@class BiosFwInfoTableTable: Table
 ---@field Id FieldBase
 ---@field Name FieldBase
@@ -122,6 +124,15 @@ local Col = require 'database.column'
 ---@field PackageStatus FieldBase
 ---@field AllowedPackageType FieldBase
 
+---@class BaseOSBootTable: Table
+---@field SensorType FieldBase
+---@field ReadingType FieldBase
+---@field EventData FieldBase
+---@field ClassName FieldBase
+---@field ObjectName FieldBase
+---@field ObjectIdentifier FieldBase
+---@field Id FieldBase
+
 ---@class BiosDBDatabase
 ---@field db DataBase
 ---@field select fun(db:DataBase, table: any, ...): SelectStatement
@@ -138,6 +149,7 @@ local Col = require 'database.column'
 ---@field CachedBiosUpgradeTable CachedBiosUpgradeTableTable
 ---@field TeeOSFwInfoTable TeeOSFwInfoTableTable
 ---@field AllowedBiosUpgradeTable AllowedBiosUpgradeTableTable
+---@field BaseOSBoot BaseOSBootTable
 local BiosDBDatabase = {}
 BiosDBDatabase.__index = BiosDBDatabase
 
@@ -199,7 +211,7 @@ function BiosDBDatabase.new(path, datas)
         SystemStartupState = Col.IntegerField():cid(12):persistence_key('protect_reset'):null():max_length(8):default(0),
         BiosBootStage = Col.IntegerField():cid(13):persistence_key('protect_reset'):null():max_length(8):default(0),
         TeeOSVersion = Col.TextField():cid(14):persistence_key('protect_power_off'):null():default('\'\''),
-        ResetBiosToDefaultsPending = Col.BooleandField():cid(15):persistence_key("protect_reset"):null():default(false)
+        ResetBiosToDefaultsPending = Col.BooleandField():cid(15):persistence_key('protect_reset'):null():default(false)
     }):create_if_not_exist(datas and datas['t_bios_info'])
     obj.BiosUpdateCfgTable = db:Table('t_bios_cfg_info', {
         Id = Col.TextField():cid(1):primary_key():persistence_key('protect_power_off'),
@@ -257,7 +269,17 @@ function BiosDBDatabase.new(path, datas)
         Id = Col.IntegerField():cid(1):primary_key():max_length(8):default(1),
         PackageStatus = Col.IntegerField():cid(2):null():max_length(8):default(0),
         AllowedPackageType = Col.IntegerField():cid(3):null():max_length(8)
-    }, "protect_power_off"):create_if_not_exist(datas and datas['t_allowed_bios_upgrade_info'])
+    }, 'protect_power_off'):create_if_not_exist(datas and datas['t_allowed_bios_upgrade_info'])
+    obj.BaseOSBoot = db:Table('t_base_os_boot', {
+        SensorType = Col.IntegerField():cid(1):null():max_length(8):default(31),
+        ReadingType = Col.IntegerField():cid(2):persistence_key('protect_reset'):null():max_length(8):default(111),
+        EventData = Col.IntegerField():cid(3):persistence_key('protect_reset'):null()
+            :max_length(32):default(4294967295),
+        ClassName = Col.TextField():cid(4):null(),
+        ObjectName = Col.TextField():cid(5):null(),
+        ObjectIdentifier = Col.JsonField():cid(6):null(),
+        Id = Col.IntegerField():cid(7):primary_key():max_length(8):default(1)
+    }):create_if_not_exist(datas and datas['t_base_os_boot'])
 
     obj.tables = db.tables
     return setmetatable(obj, BiosDBDatabase)

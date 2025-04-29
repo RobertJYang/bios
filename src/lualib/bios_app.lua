@@ -119,6 +119,11 @@ function app_bios:on_add_object(class_name, object, position)
         end,
         ['CPUDie'] = function ()
             self.bios_service:set_cpu_die(object)
+        end,
+        ['BaseOSBoot'] = function()
+            object:register_mdb_objects()
+            local mdb_os_boot = object:get_mdb_object('bmc.kepler.Systems.IPMIEvent')
+            self.bios_service:set_os_boot(mdb_os_boot)
         end
     }
 
@@ -385,6 +390,7 @@ function app_bios:register_ipmi()
     self:register_ipmi_cmd(ipmi_req.SetVedioStatus, peripherals_ipmi.set_device_status_video)
     self:register_ipmi_cmd(ipmi_req.SetKbcStatus, peripherals_ipmi.set_device_status_kbc)
     self:register_ipmi_cmd(ipmi_req.SetBiosConfigItem, app_bios.set_bios_config_item)
+    self:register_ipmi_cmd(ipmi_req.SetBaseOSBootEvent, app_bios.ipmi_set_base_os_boot_event)
 end
 
 function app_bios:register_object_callback()
@@ -723,6 +729,11 @@ end
 function app_bios.update_post_status(req, ctx)
     local bios_ser = bios_factory.get_service('bios_service')
     return bios_ser:update_post_status(req, ctx)
+end
+
+function app_bios.ipmi_set_base_os_boot_event(req, ctx)
+    local bios_ser = bios_factory.get_service('bios_service')
+    return bios_ser:ipmi_set_base_os_boot_event(req, ctx)
 end
 
 function app_bios.bios_set_file_changed(req, ctx)

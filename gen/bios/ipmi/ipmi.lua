@@ -949,8 +949,7 @@ BiosIpmiCmds.GetAllowedPackageType = {
     restricted_channels = {},
     filters = [=[76]=],
     decode = [=[<<0x76:1/unit:8>>]=],
-    encode = [=[<<CompletionCode:1/unit:8, PackageStatus:1/unit:8,]=] ..
-        [=[ AllowedPackageType:1/unit:8>>]=],
+    encode = [=[<<CompletionCode:1/unit:8, PackageStatus:1/unit:8,]=] .. [=[ AllowedPackageType:1/unit:8>>]=],
     req = msg.GetAllowedPackageTypeReq,
     rsp = msg.GetAllowedPackageTypeRsp,
     manufacturer = {-1, -1},
@@ -971,6 +970,25 @@ BiosIpmiCmds.SetAllowedPackageType = {
     encode = [=[<<CompletionCode:1/unit:8>>]=],
     req = msg.SetAllowedPackageTypeReq,
     rsp = msg.SetAllowedPackageTypeRsp,
+    manufacturer = {-1, -1},
+    sysLockedPolicy = 'Allowed'
+}
+
+BiosIpmiCmds.SetBaseOSBootEvent = {
+    name = 'SetBaseOSBootEvent',
+    prio = types.Priority.Default,
+    netfn = 0x30,
+    cmd = 0x92,
+    role = types.Role.User,
+    privilege = privilege.ReadOnly,
+    sensitive = false,
+    restricted_channels = {},
+    filters = [=[*,*,*,05,15]=],
+    decode = [=[<<ManuId:3/unit:8, 0x05:1/unit:8, 0x15:1/unit:8, E]=] ..
+        [=[ventDir:1/unit:8, DeviceStatus:1/unit:8, Datas/str]=] .. [=[ing>>]=],
+    encode = [=[<<CompletionCode:1/unit:8, ManuId:3/unit:8>>]=],
+    req = msg.SetBaseOSBootEventReq,
+    rsp = msg.SetBaseOSBootEventRsp,
     manufacturer = {-1, -1},
     sysLockedPolicy = 'Allowed'
 }

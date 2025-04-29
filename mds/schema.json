@@ -309,6 +309,67 @@
             "type": "object",
             "interfaces": {},
             "additionalProperties": false
+        },
+        "BaseOSBoot": {
+            "properties": {
+                "SensorType": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "const"
+                            },
+                            "description": "IPMI \u4e8b\u4ef6\u7684\u4f20\u611f\u5668\u7c7b\u578b"
+                        }
+                    ]
+                },
+                "ReadingType": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "IPMI \u4e8b\u4ef6\u7684\u4e8b\u4ef6\u8bfb\u503c\u7c7b\u578b\uff0c\u590d\u4f4d\u6301\u4e45\u5316\uff0c\u4e8b\u4ef6\u7c7b\u578b\u6765\u81ea\u4e8eHOST\u4fa7\u4e0a\u62a5"
+                        }
+                    ]
+                },
+                "EventData": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U32"
+                        },
+                        {
+                            "description": "IPMI \u4e8b\u4ef6\u7684SEL\u6570\u636e\uff0c\u590d\u4f4d\u6301\u4e45\u5316\uff0c\u4e8b\u4ef6\u6570\u636e\u6765\u81ea\u4e8eHOST\u4fa7\u4e0a\u62a5\u6216\u8005HOST\u4e0a\u4e0b\u7535\u72b6\u6001\u53d8\u5316\u611f\u77e5"
+                        }
+                    ]
+                },
+                "Id": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "BIOS \u4e0a\u62a5\u4e8b\u4ef6\u7684\u6301\u4e45\u5316\u4e3b\u952e\uff0c\u65e0\u5b9e\u9645\u610f\u4e49"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {
+                "bmc.kepler.Systems.IPMIEvent": [
+                    "SensorType",
+                    "ReadingType",
+                    "EventData"
+                ],
+                "bmc.kepler.Object.Properties": []
+            },
+            "path": "/bmc/kepler/Systems/${SystemId}/EventEntries/BaseOSBoot",
+            "additionalProperties": false
         }
     },
     "id": "bmc",
@@ -343,6 +404,9 @@
         },
         "^MemorySilk_": {
             "$ref": "#/defs/MemorySilk"
+        },
+        "^BaseOSBoot_": {
+            "$ref": "#/defs/BaseOSBoot"
         }
     },
     "$schema": "https://json-schema.org/draft/2019-09/schema#",

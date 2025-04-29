@@ -1278,5 +1278,39 @@
                 "baseType": "U8"
             }
         }
-    }    
+    },
+    "BaseOSBoot": {
+        "path": "/bmc/kepler/Systems/:SystemId/EventEntries/BaseOSBoot",
+        "tableName": "t_base_os_boot",
+        "interfaces": {
+            "bmc.kepler.Systems.IPMIEvent": {
+                "properties": {
+                    "SensorType": {
+                        "default": 31,
+                        "usage": ["CSR"],
+                        "description": "BIOS 上报事件的传感器类型，默认是 0x1F"
+                    },
+                    "ReadingType": {
+                        "default": 111,
+                        "usage": ["CSR", "ResetPer"],
+                        "description": "BIOS 上报事件的读值类型，默认是 0x6F"
+                    },
+                    "EventData": {
+                        "default": 4294967295,
+                        "usage": ["CSR", "ResetPer"],
+                        "description": "BIOS 上报事件的SEL数据，默认是 0xFFFFFFFF"
+                    }
+                }
+            }
+        },
+        "properties": {
+            "Id": {
+                "baseType": "U8",
+                "default": 1,
+                "primaryKey": true,
+                "usage": ["CSR"],
+                "description": "BIOS 上报事件的持久化主键，无实际意义"
+            }
+        }
+    }
 }

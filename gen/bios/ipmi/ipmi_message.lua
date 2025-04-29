@@ -112,7 +112,9 @@ local BiosIpmiCmdsMsg = {
     GetAllowedPackageTypeReq = (require 'bios.ipmi.cmds.GetAllowedPackageType').GetAllowedPackageTypeReq,
     GetAllowedPackageTypeRsp = (require 'bios.ipmi.cmds.GetAllowedPackageType').GetAllowedPackageTypeRsp,
     SetAllowedPackageTypeReq = (require 'bios.ipmi.cmds.SetAllowedPackageType').SetAllowedPackageTypeReq,
-    SetAllowedPackageTypeRsp = (require 'bios.ipmi.cmds.SetAllowedPackageType').SetAllowedPackageTypeRsp
+    SetAllowedPackageTypeRsp = (require 'bios.ipmi.cmds.SetAllowedPackageType').SetAllowedPackageTypeRsp,
+    SetBaseOSBootEventReq = (require 'bios.ipmi.cmds.SetBaseOSBootEvent').SetBaseOSBootEventReq,
+    SetBaseOSBootEventRsp = (require 'bios.ipmi.cmds.SetBaseOSBootEvent').SetBaseOSBootEventRsp
 }
 
 return BiosIpmiCmdsMsg

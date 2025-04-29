@@ -48,6 +48,7 @@ local utils_core = require 'utils.core'
 local skynet_queue = require 'skynet.queue'
 local tasks = require 'mc.orm.tasks'
 local bios_defs = require 'domain.bios_firmware.defs'
+local ipmi_req = require 'bios.ipmi.ipmi'
 
 local class = require 'mc.class'
 
@@ -90,6 +91,10 @@ end
 
 function bios_service:set_cpu_die(obj)
     self.cpu_die = obj
+end
+
+function bios_service:set_os_boot(obj)
+    self.mdb_os_boot = obj
 end
 
 function bios_service:enable_multihost()
@@ -1642,6 +1647,35 @@ function bios_service:update_post_status(req, ctx)
                       ' bios post status is %u', system_id, status)
         return comp_code.InvalidCommand, manu_id
     end
+end
+
+function bios_service:ipmi_set_base_os_boot_event(req, ctx)
+    local asserted = req.EventDir == 0
+    if req.DeviceStatus == 6 then
+        -- 判断当前事件是否已经assert，如果是需要先deassert才能实现连续上报
+        if self.mdb_os_boot.EventData == 6 then
+            self.mdb_os_boot.EventData = 0xFFFFFFFF
+            skynet.sleep(200)
+        end
+        self.mdb_os_boot.EventData = asserted and req.DeviceStatus or 0xFFFFFFFF
+        log:notice('OS Boot data is changed by ipmi to 0x%08X', self.mdb_os_boot.EventData)
+    end
+
+    -- 写入启动信息
+    local manu_id = self:get_manu_id()
+    local system_id = self:get_system_id(ctx)
+    local obj = self:get_obj(system_id)
+    if not obj then
+        log:error('[bios]set_base_os_boot: system id(%s) invalid.', system_id)
+        return comp_code.CommandNotAvailable, manu_id
+    end
+    -- 判断当前状态如果已经是post完成阶段，则不进行设置
+    local bios_startup_state = obj:get_prop(prop_def.SYSTEM_STARTUP_STATE)
+    if bios_startup_state ~= prop_def.BIOS_STARTUP_POST_STAGE_FINISH then
+        obj:set_prop(prop_def.SYSTEM_STARTUP_STATE, prop_def.BIOS_STARTUP_PXE_START)
+        log:notice('[bios]update post status: bios start pxe!')
+    end
+    return ipmi_req.SetBaseOSBootEvent.rsp.new(0x00, 0x0007DB)
 end
 
 -- 设置文件改变标记的ipmi命令

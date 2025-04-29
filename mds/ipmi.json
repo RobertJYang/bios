@@ -887,6 +887,25 @@
             "rsp": [
                 {"data": "CompletionCode", "baseType": "U8", "len": "1B"}
             ]
+        },
+        "SetBaseOSBootEvent": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "Default",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "ManuId", "baseType": "U32", "len": "3B", "customizeRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x05"},
+                {"data": "DeviceId", "baseType": "U8", "len": "1B", "value": "0x15"},
+                {"data": "EventDir", "baseType": "U8", "len": "1B"},
+                {"data": "DeviceStatus", "baseType": "U8", "len": "1B"},
+                {"data": "Datas", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManuId", "baseType": "U32", "len": "3B", "customizeRule": "Manufacturer"}
+            ]
         }
     }
 }

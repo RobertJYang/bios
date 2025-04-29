@@ -1,5 +1,9 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.70.37] - 2025-04-28
+修复定制后PXE阶段重启BMC失败问题
+BaseOSBoot对象和ipmi命令SetBaseOSBootEvent从sensor组件回退, 转移到bios组件实现
+
 ## [1.70.36] - 2025-04-28
 bios组件升级接口参数扩展
 

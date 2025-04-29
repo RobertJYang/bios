@@ -29,6 +29,7 @@ local BootOptionsTypes = require 'bios.json_types.BootOptions'
 local SecureBootOptionsTypes = require 'bios.json_types.SecureBootOptions'
 local BiosUpgradeServiceTypes = require 'bios.json_types.BiosUpgradeService'
 local SystemFirmwareProgressStatusTypes = require 'bios.json_types.SystemFirmwareProgressStatus'
+local IPMIEventTypes = require 'bios.json_types.IPMIEvent'
 
 local Bios = mdb.register_object('/bmc/kepler/Systems/:SystemId/Bios', {
     {name = 'bmc.kepler.Systems.Bios', interface = BiosTypes.interface},
@@ -85,6 +86,15 @@ function SystemFirmwareProgress:ctor(SystemId)
     self.path = '/bmc/kepler/Systems/' .. SystemId .. '/SystemFirmwareProgress'
 end
 
+local BaseOSBoot = mdb.register_object('/bmc/kepler/Systems/:SystemId/EventEntries/BaseOSBoot', {
+    {name = 'bmc.kepler.Systems.IPMIEvent', interface = IPMIEventTypes.interface},
+    {name = 'bmc.kepler.Object.Properties', interface = PropertiesTypes.interface}
+})
+
+function BaseOSBoot:ctor(SystemId)
+    self.path = '/bmc/kepler/Systems/' .. SystemId .. '/EventEntries/BaseOSBoot'
+end
+
 local model = require 'class.model'
 
 local bios_service = class(app_base.Service)
@@ -119,6 +129,11 @@ end
 function bios_service:CreateSystemFirmwareProgress(SystemId, prop_setting_cb)
     local path = '/bmc/kepler/Systems/' .. SystemId .. '/SystemFirmwareProgress'
     return object_manage.create_object('SystemFirmwareProgress', path, path, prop_setting_cb)
+end
+
+function bios_service:CreateBaseOSBoot(SystemId, prop_setting_cb)
+    local path = '/bmc/kepler/Systems/' .. SystemId .. '/EventEntries/BaseOSBoot'
+    return object_manage.create_object('BaseOSBoot', path, path, prop_setting_cb)
 end
 
 function bios_service:ImplBiosBiosClearCmos(cb)
@@ -229,6 +244,14 @@ function bios_service:ImplBiosUpgradeServiceBiosUpgradeServiceExportBiosFirmware
     model.ImplBiosUpgradeServiceBiosUpgradeServiceExportBiosFirmware(cb)
 end
 
+function bios_service:ImplBaseOSBootPropertiesGetOptions(cb)
+    model.ImplBaseOSBootPropertiesGetOptions(cb)
+end
+
+function bios_service:ImplBaseOSBootPropertiesGetPropertiesByOptions(cb)
+    model.ImplBaseOSBootPropertiesGetPropertiesByOptions(cb)
+end
+
 function bios_service:get_bus()
     return self.bus
 end
@@ -263,7 +286,7 @@ end
 
 function bios_service:pre_init()
     bios_service.super.pre_init(self)
-    self.persist = persist_client.new(self.bus, self.db, self, {})
+    self.persist = persist_client.new(self.bus, self.db, self, {['t_base_os_boot'] = true})
     object_manage.set_persist_client(self.persist)
 end
 
