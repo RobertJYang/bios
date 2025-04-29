@@ -32,7 +32,8 @@ local bios_multihost_config_class_types = require 'class.types.BIOSMultihostConf
 local cpu_die_class_types = require 'class.types.CPUDie'
 local bios_firmware_custom_config_class_types = require 'class.types.BiosFirmwareCustomConfig'
 local memory_silk_class_types = require 'class.types.MemorySilk'
-local allowed_bios_upgrade_table_class_types =require 'class.types.AllowedBiosUpgradeTable'
+local allowed_bios_upgrade_table_class_types = require 'class.types.AllowedBiosUpgradeTable'
+local base_os_boot_class_types = require 'class.types.BaseOSBoot'
 local bios_intf_types = require 'bios.json_types.Bios'
 local retirement_intf_types = require 'bios.json_types.Retirement'
 local properties_intf_types = require 'bios.json_types.Properties'
@@ -41,6 +42,7 @@ local boot_options_intf_types = require 'bios.json_types.BootOptions'
 local secure_boot_options_intf_types = require 'bios.json_types.SecureBootOptions'
 local bios_upgrade_service_intf_types = require 'bios.json_types.BiosUpgradeService'
 local system_firmware_progress_status_intf_types = require 'bios.json_types.SystemFirmwareProgressStatus'
+local ipmi_event_intf_types = require 'bios.json_types.IPMIEvent'
 
 local Bios = {
     ['prop_configs'] = {
@@ -58,63 +60,104 @@ local Bios = {
             ['SystemStartupState'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
+                ['enum'] = {0, 32, 64, 96, 99, 102, 111, 254},
+                ['description'] = 'Bios启动状态, 枚举值, ' ..
+                                '0: Bios未启动, 32: Bios初始化ME完成, ' ..
+                                '64: Bios启动到PCIE信息上报完成, 96: SMBIOS write prepare, ' ..
+                                '99: SMBIOS write start, 102: SMBIOS write finish, ' ..
+                                '111: Bios进入PXE, 254: Bios Post阶段完成',
                 ['validator'] = bios_intf_types.SystemStartupState
             },
             ['SystemId'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
+                ['description'] = '系统Id',
                 ['usage'] = {'CSR'},
                 ['validator'] = bios_intf_types.SystemId
             },
             ['Version'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
+                ['description'] = 'Bios版本信息',
                 ['usage'] = {'CSR'},
                 ['validator'] = bios_intf_types.Version
             },
             ['BackupVersion'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
+                ['description'] = 'Bios备份版本信息',
                 ['validator'] = bios_intf_types.BackupVersion
             },
             ['CurrentValueFileName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
+                ['description'] = '当前生效的配置文件',
                 ['validator'] = bios_intf_types.CurrentValueFileName
             },
             ['ResultFileName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
+                ['description'] = '配置生效结果文件',
                 ['validator'] = bios_intf_types.ResultFileName
             },
             ['SettingFileName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
+                ['description'] = '待生效配置文件',
                 ['validator'] = bios_intf_types.SettingFileName
             },
             ['RegistryFileName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
+                ['description'] = '标准配置文件',
                 ['validator'] = bios_intf_types.RegistryFileName
             },
-            ['MenuData'] = {['baseType'] = 'String', ['readOnly'] = true, ['validator'] = bios_intf_types.MenuData},
+            ['MenuData'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['description'] = '菜单数据',
+                ['validator'] = bios_intf_types.MenuData
+            },
             ['MenuChangeFlag'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
+                ['description'] = '菜单变动标志',
                 ['validator'] = bios_intf_types.MenuChangeFlag
             },
             ['RegistryVersion'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
+                ['description'] = '标准配置文件的版本',
                 ['validator'] = bios_intf_types.RegistryVersion
             },
-            ['DEMTConfig'] = {['baseType'] = 'U8', ['readOnly'] = true, ['validator'] = bios_intf_types.DEMTConfig},
-            ['PcieCardBDF'] = {['baseType'] = 'U8[]', ['readOnly'] = true, ['validator'] = bios_intf_types.PcieCardBDF},
-            ['PcieDiskBDF'] = {['baseType'] = 'U8[]', ['readOnly'] = true, ['validator'] = bios_intf_types.PcieDiskBDF},
-            ['OCPCardBDF'] = {['baseType'] = 'U8[]', ['readOnly'] = true, ['validator'] = bios_intf_types.OCPCardBDF},
+            ['DEMTConfig'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['description'] = 'DEMT配置',
+                ['validator'] = bios_intf_types.DEMTConfig
+            },
+            ['PcieCardBDF'] = {
+                ['baseType'] = 'U8[]',
+                ['readOnly'] = true,
+                ['description'] = 'Pcie卡BDF',
+                ['validator'] = bios_intf_types.PcieCardBDF
+            },
+            ['PcieDiskBDF'] = {
+                ['baseType'] = 'U8[]',
+                ['readOnly'] = true,
+                ['description'] = '硬盘BDF',
+                ['validator'] = bios_intf_types.PcieDiskBDF
+            },
+            ['OCPCardBDF'] = {
+                ['baseType'] = 'U8[]',
+                ['readOnly'] = true,
+                ['description'] = 'OCP卡BDF',
+                ['validator'] = bios_intf_types.OCPCardBDF
+            },
             ['BiosBootStage'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
+                ['description'] = 'Bios启动阶段',
                 ['validator'] = bios_intf_types.BiosBootStage
             },
             ['UpgradeFailed'] = {
@@ -1687,6 +1730,118 @@ local AllowedBiosUpgradeTable = {
     }
 }
 
+local BaseOSBoot = {
+    ['table_name'] = 't_base_os_boot',
+    ['prop_configs'] = {
+        ['Id'] = {
+            ['baseType'] = 'U8',
+            ['default'] = 1,
+            ['primaryKey'] = true,
+            ['usage'] = {'CSR'},
+            ['description'] = 'BIOS 上报事件的持久化主键，无实际意义',
+            ['validator'] = base_os_boot_class_types.Id
+        }
+    },
+    ['default_props'] = {['Id'] = 1},
+    ['mdb_prop_configs'] = {
+        ['bmc.kepler.Systems.IPMIEvent'] = {
+            ['SensorType'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'const'},
+                ['description'] = 'IPMI 事件的传感器类型',
+                ['usage'] = {'CSR'},
+                ['default'] = 31,
+                ['validator'] = ipmi_event_intf_types.SensorType
+            },
+            ['ReadingType'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['description'] = 'IPMI 事件的事件读值类型，复位持久化，事件类型来自于HOST侧上报',
+                ['usage'] = {'CSR', 'ResetPer'},
+                ['default'] = 111,
+                ['validator'] = ipmi_event_intf_types.ReadingType
+            },
+            ['EventData'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['description'] = 'IPMI 事件的SEL数据，复位持久化，事件数据来自于HOST侧上报或者HOST上下电状态变化感知',
+                ['usage'] = {'CSR', 'ResetPer'},
+                ['default'] = 4294967295,
+                ['validator'] = ipmi_event_intf_types.EventData
+            }
+        },
+        ['bmc.kepler.Object.Properties'] = {
+            ['ClassName'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['description'] = '对象类名',
+                ['validator'] = properties_intf_types.ClassName
+            },
+            ['ObjectName'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['description'] = '对象名',
+                ['validator'] = properties_intf_types.ObjectName
+            },
+            ['ObjectIdentifier'] = {
+                ['baseType'] = 'Struct',
+                ['$ref'] = '#/defs/StructIdentifier',
+                ['readOnly'] = true,
+                ['description'] = '对象标志符',
+                ['validator'] = properties_intf_types.ObjectIdentifier
+            }
+        }
+    },
+    ['mdb_method_configs'] = {
+        ['bmc.kepler.Object.Properties'] = {
+            ['GetOptions'] = {
+                ['req'] = {
+                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'},
+                    {['baseType'] = 'String', ['description'] = '属性名', ['param'] = 'Property'}
+                },
+                ['rsp'] = {
+                    {
+                        ['baseType'] = 'Struct',
+                        ['$ref'] = '#/defs/Options',
+                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
+                        ['param'] = 'Options'
+                    }
+                },
+                ['description'] = '按接口名和属性名查询属性的能力选项'
+            },
+            ['GetPropertiesByOptions'] = {
+                ['req'] = {
+                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'}, {
+                        ['baseType'] = 'Struct',
+                        ['$ref'] = '#/defs/Options',
+                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
+                        ['param'] = 'Options'
+                    }
+                },
+                ['rsp'] = {{['baseType'] = 'String[]', ['description'] = '属性名列表', ['param'] = 'Properties'}},
+                ['description'] = '按接口名和能力选项查询符合条件的所有属性'
+            }
+        }
+    },
+    ['mdb_classes'] = mdb.get_class_obj('/bmc/kepler/Systems/:SystemId/EventEntries/BaseOSBoot'),
+    ['new_mdb_objects'] = mdb.new_objects_builder({
+        ['bmc.kepler.Systems.IPMIEvent'] = {
+            ['property_defaults'] = {['SensorType'] = 31, ['ReadingType'] = 111, ['EventData'] = 4294967295},
+            ['interface_types'] = ipmi_event_intf_types
+        },
+        ['bmc.kepler.Object.Properties'] = {
+            ['property_defaults'] = {
+                ['ClassName'] = properties_intf_types.ClassName.default[1],
+                ['ObjectName'] = properties_intf_types.ObjectName.default[1],
+                ['ObjectIdentifier'] = properties_intf_types.ObjectIdentifier.default[1]
+            },
+            ['interface_types'] = properties_intf_types
+        }
+    })
+}
+
 local M = {}
 
 function M.init(bus)
@@ -1714,6 +1869,8 @@ function M.init(bus)
     class('CPUDie', CPUDie):set_bus(bus)
     class('BiosFirmwareCustomConfig', BiosFirmwareCustomConfig):set_bus(bus)
     class('MemorySilk', MemorySilk):set_bus(bus)
+    class('AllowedBiosUpgradeTable', AllowedBiosUpgradeTable):set_bus(bus)
+    class('BaseOSBoot', BaseOSBoot):set_bus(bus)
 end
 
 -- The callback needs to be registered during app initialization
@@ -1956,6 +2113,24 @@ function M.ImplBiosUpgradeServiceBiosUpgradeServiceExportBiosFirmware(cb)
     class('BiosUpgradeService')['bmc.kepler.Systems.BiosUpgradeService'].ExportBiosFirmware = function(obj, ctx, ...)
         local req = bios_upgrade_service_intf_types.ExportBiosFirmwareReq.new(...):validate(nil, nil, true)
         local rsp = bios_upgrade_service_intf_types.ExportBiosFirmwareRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplBaseOSBootPropertiesGetOptions(cb)
+    class('BaseOSBoot')['bmc.kepler.Object.Properties'].GetOptions = function(obj, ctx, ...)
+        local req = properties_intf_types.GetOptionsReq.new(...):validate(nil, nil, true)
+        local rsp = properties_intf_types.GetOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplBaseOSBootPropertiesGetPropertiesByOptions(cb)
+    class('BaseOSBoot')['bmc.kepler.Object.Properties'].GetPropertiesByOptions = function(obj, ctx, ...)
+        local req = properties_intf_types.GetPropertiesByOptionsReq.new(...):validate(nil, nil, true)
+        local rsp = properties_intf_types.GetPropertiesByOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
         return rsp:unpack(true)
     end
 end

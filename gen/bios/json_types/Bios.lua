@@ -145,7 +145,7 @@ function TResetBiosToDefaultsPending:validate(prefix, errs, need_convert)
 
     validate.Optional(prefix .. 'ResetBiosToDefaultsPending',
                       self.ResetBiosToDefaultsPending, "bool", true, errs,
-                      need_convert)
+        need_convert)
 
     TResetBiosToDefaultsPending:remove_error_props(errs, self)
     validate.CheckUnknowProperty(self,
@@ -1068,6 +1068,11 @@ function TSystemStartupState:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
     validate.Optional(prefix .. 'SystemStartupState', self.SystemStartupState, 'uint8', true, errs, need_convert)
+
+    if self.SystemStartupState ~= nil then
+        validate.Enum(prefix .. 'SystemStartupState', self.SystemStartupState, '', {0, 32, 64, 96, 99, 102, 111, 254},
+            errs, need_convert)
+    end
 
     TSystemStartupState:remove_error_props(errs, self)
     validate.CheckUnknowProperty(self, TSystemStartupState.proto_property, errs, need_convert)
