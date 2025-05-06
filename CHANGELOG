@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.70.38] - 2025-05-06
+HBM上报字段由0x20改为0x03
+
 ## [1.70.37] - 2025-04-28
 修复定制后PXE阶段重启BMC失败问题
 BaseOSBoot对象和ipmi命令SetBaseOSBootEvent从sensor组件回退, 转移到bios组件实现

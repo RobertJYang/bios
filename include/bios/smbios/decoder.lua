@@ -143,8 +143,8 @@ function M.get_memory_devices(collection)
     for _, entry in ipairs(memory_collection) do
         local fields = entry.Fields
         local alias_name
-        -- memory_type 0x20 表示HBM
-        if fields and fields.memory_type == 0x20 then
+        -- bios上报0x03 Dram来表示HBM
+        if fields and fields.memory_type == 0x03 then
             alias_name = fields.device_locator
         else
             alias_name = memory_decoder.get_alias_name_in_smbios(entry)
