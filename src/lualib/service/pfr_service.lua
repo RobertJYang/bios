@@ -99,6 +99,21 @@ function PfrService:try_unlock_forever()
     log:notice('[PfrService]PfrService: unlock fructl forever lock success.')
 end
 
+function PfrService:secure_boot_verify_and_recover()
+    local object = self:get_gold_package(bios_enum.SINGLE_HOST_SYSTEM_ID)
+    if not object then
+        log:notice('[PfrService]PfrService: has no gold package, no need verify.')
+        return
+    end
+    local res = object:secure_boot_verify_and_recover()
+    if not res then
+        log:error('[PfrService]PfrService: secure boot and recover fail')
+    else
+        log:notice('[PfrService]PfrService: secure boot and recover success')
+        return true
+    end
+end
+
 -- 检测、自愈
 -- 按理: 检测时候,不能升级;升级时候,不能检测
 -- a）bios接收到BeforePowerOnSignal信号之后，加上电锁

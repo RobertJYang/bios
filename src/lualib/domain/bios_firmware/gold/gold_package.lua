@@ -38,6 +38,9 @@ local ROOT_USER_GID<const> = 0 -- root用户组id
 local GOLD_VALID<const> = 1
 local GOLD_INVALID<const> = 0
 local RET_OK<const> = 0
+local FORCE_OFF_TIMES<const> = 30
+local WAIT_OFF_TIMES<const> = 60
+local POWER_ON_TIMES<const> = 20
 
 function GoldPackage:ctor(system_id)
     self.SystemId               = system_id
@@ -163,17 +166,8 @@ function GoldPackage:set_verify_fail()
 end
 
 function GoldPackage:_confirm_power_off()
-    local cnt = 10
-    while cnt > 0 do
-        local power_status = fructl_handler.get_power_status()
-        if power_status ~= 'ON' then
-            return true
-        end
-        fructl_handler.set_power_state("ForceOff", "Unknown")
-        skynet.sleep(30)
-        cnt = cnt - 1
-    end
-    return false
+    fructl_handler.try_set_power_state(FORCE_OFF_TIMES, 'ForceOff', 'Unknown')
+    fructl_handler.wait_until_power_off(WAIT_OFF_TIMES)
 end
 
 function GoldPackage:upgrade_post(valid_path)
@@ -188,9 +182,11 @@ end
 
 function GoldPackage:recover_from_gold()
     -- 自愈
-    local res = self:_confirm_power_off()
-    if not res then
-        log:error('[GoldPackage]GoldPackage: confirm power off fail')
+    local ok, err = pcall(function()
+        self:_confirm_power_off()
+    end)
+    if not ok then
+        log:error('[GoldPackage]GoldPackage: confirm power off fail, err = %s', err)
         return false
     end
     log:notice('[GoldPackage]GoldPackage: confirm power off, start recover.')
@@ -230,6 +226,26 @@ function GoldPackage:verify()
     end
     self:set_verify_fail()
     error(string.format('[GoldPackage]GoldPackage: verify fail, err(%s)', err))
+end
+
+-- 检查安全启动状态、自愈
+function GoldPackage:secure_boot_verify_and_recover()
+    -- 自愈
+    local ok, err = pcall(GoldPackage.recover_from_gold, self)
+    if not ok then
+        log:error('[GoldPackage]GoldPackage: upgrade from gold fail, err (%s)', err)
+        return false
+    else
+        log:notice('[GoldPackage]GoldPackage: upgrade from gold success')
+    end
+    ok, err = pcall(function()
+        return fructl_handler.try_set_power_state(POWER_ON_TIMES, 'On', 'Unknown')
+    end)
+    if not ok then
+        log:error('[GoldPackage]GoldPackage: power on after recover failed , err (%s)', err)
+        return false
+    end
+    return true
 end
 
 -- 校验、自愈

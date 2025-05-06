@@ -71,4 +71,26 @@ object_def.controller_type_to_control_id = {
   [3] = 2     -- SATA
 }
 
+object_def.SECURE_BOOT_ENABLE_COMPLETION_CODE = 'SecureBootEnableCompletionCode'
+object_def.SECURE_BOOT_ENABLE_STATE = 'SecureBootEnableState'
+object_def.SECURE_BOOT_VERIFY_COMPLETION_CODE = 'SecureBootVerifyCompletionCode'
+object_def.SECURE_BOOT_VERIFY_STATE = 'SecureBootVerifyState'
+
+object_def.BOOT_GUARD = {
+  ['CompletionCode'] = {
+      ['UnCompleted'] = 0x00,
+      ['Completed'] = 0xD5
+  },
+  ['SecureBootEnableState'] = {
+      ['NotSupport'] = 0x00,
+      ['NotEnable'] = 0x40,
+      ['Reserved'] = 0x80,
+      ['Enable'] = 0xC0
+  },
+  ['SecureBootVerifyState'] = {
+      ['Success'] = 0x00,
+      ['Failed'] = 0x01
+  },
+}
+
 return object_def
