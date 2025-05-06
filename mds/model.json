@@ -205,6 +205,30 @@
                 ],
                 "baseType": "U8"
             },
+            "SecureBootEnableCompletionCode": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8"
+            },
+            "SecureBootEnableState": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8"
+            },
+            "SecureBootVerifyCompletionCode": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8"
+            },
+            "SecureBootVerifyState": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8"
+            },
             "Soc": {
                 "usage": [
                     "CSR"

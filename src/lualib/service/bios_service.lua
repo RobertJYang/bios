@@ -1613,6 +1613,45 @@ function bios_service:update_watch_dog_status(system_id)
     end
 end
 
+function bios_service:secure_boot_alarm(verify_result)
+    if not verify_result then
+        log:error('[bios]alert secure boot failed.')
+        self:set_prop('RecoverFailed', bios_defs.PfrVerify.Failed)
+    else
+        log:notice('[bios]secure boot success.')
+        self:set_prop('RecoverFailed', bios_defs.PfrVerify.Success)
+    end
+end
+
+function bios_service:check_secure_boot_verify()
+    local secure_boot_enable_completion_code = self:get_prop(obj_def.SECURE_BOOT_ENABLE_COMPLETION_CODE)
+    local secure_boot_enable_state = self:get_prop(obj_def.SECURE_BOOT_ENABLE_STATE)
+    local secure_boot_verify_completion_code = self:get_prop(obj_def.SECURE_BOOT_VERIFY_COMPLETION_CODE)
+    local secure_boot_verify_state = self:get_prop(obj_def.SECURE_BOOT_VERIFY_STATE)
+    log:notice('[GoldPackage]check bios secure boot status, secure_boot_enable_completion_code: %s,' ..
+        'secure_boot_enable_state: %s, secure_boot_verify_completion_code: %s, secure_boot_verify_state: %s',
+        secure_boot_enable_completion_code, secure_boot_enable_state,
+        secure_boot_verify_completion_code, secure_boot_verify_state)
+    if secure_boot_enable_completion_code == obj_def.BOOT_GUARD['CompletionCode']['UnCompleted'] or
+        secure_boot_verify_completion_code == obj_def.BOOT_GUARD['CompletionCode']['UnCompleted'] then
+        log:notice('secure boot not to enable')
+        return true
+    end
+    if secure_boot_enable_completion_code == obj_def.BOOT_GUARD['CompletionCode']['Completed'] and
+        secure_boot_verify_completion_code == obj_def.BOOT_GUARD['CompletionCode']['Completed'] then
+        if secure_boot_enable_state ~= obj_def.BOOT_GUARD['SecureBootEnableState']['Enable'] then
+            log:notice('secure boot verify not support or not enable')
+            return true
+        elseif secure_boot_verify_state == obj_def.BOOT_GUARD['SecureBootVerifyState']['Success'] then
+            return true
+        elseif secure_boot_verify_state == obj_def.BOOT_GUARD['SecureBootVerifyState']['Failed'] then
+            log:notice('secure boot failed, need upgrade from gold')
+            return false
+        end
+    end
+    return true
+end
+
 function bios_service:update_post_status(req, ctx)
     local manu_id = self:get_manu_id()
     local system_id = self:get_system_id(ctx)

@@ -317,6 +317,28 @@ local function init_status(system_id)
     alarm_mgr:recover()
 end
 
+local function check_secure_boot_verify()
+    -- 延时60s,确保bios已经更新了安全启动状态信息
+    skynet.sleep(60 * 100)
+
+    local bios_ser = bios_factory.get_service('bios_service')
+    if not bios_ser then
+        return
+    end
+    local verify_result = bios_ser:check_secure_boot_verify()
+    bios_ser:secure_boot_alarm(verify_result)
+
+    if not verify_result then
+        local ok, err = pcall(function()
+            local pfr_ser = bios_factory.get_service('pfr_service')
+            return pfr_ser:secure_boot_verify_and_recover()
+        end)
+        if not ok then
+            log:error('bios secure boot verify and recover failed err = %s', err)
+        end
+    end
+end
+
 local function update_active_status(firmware_id, firmware_type, status)
     log:notice('[Bios]update active status ')
     local param = {}
@@ -398,6 +420,13 @@ function UpgradeSignal.activate_bios_fw_callback(values, path, interface)
         pcall(function()
             log:notice('[bios]monitor power state: the power state is PowerCycle')
             init_status(system_id)
+            if UpgradeSignal.is_multihost() then
+                log:notice('[bios]mutihost, not verify')
+                return
+            end
+            skynet.fork_once(function()
+                check_secure_boot_verify()
+            end)
         end)
         -- 如果bios生效模式不是OS重启及下电均升级缓存的BIOS，则此处重启不生效bios
         local upgrade_ser = upgrade_service.get_instance()

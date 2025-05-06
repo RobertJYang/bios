@@ -58,6 +58,192 @@ end
 
 MBios.Soc = TSoc
 
+---@class MBios.SecureBootVerifyState
+---@field SecureBootVerifyState integer
+local TSecureBootVerifyState = {}
+TSecureBootVerifyState.__index = TSecureBootVerifyState
+TSecureBootVerifyState.group = {}
+
+local function TSecureBootVerifyState_from_obj(obj)
+    return setmetatable(obj, TSecureBootVerifyState)
+end
+
+function TSecureBootVerifyState.new(SecureBootVerifyState)
+    return TSecureBootVerifyState_from_obj({SecureBootVerifyState = SecureBootVerifyState})
+end
+---@param obj MBios.SecureBootVerifyState
+function TSecureBootVerifyState:init_from_obj(obj)
+    self.SecureBootVerifyState = obj.SecureBootVerifyState
+end
+
+function TSecureBootVerifyState:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TSecureBootVerifyState.group)
+end
+
+TSecureBootVerifyState.from_obj = TSecureBootVerifyState_from_obj
+
+TSecureBootVerifyState.proto_property = {'SecureBootVerifyState'}
+
+TSecureBootVerifyState.default = {0}
+
+TSecureBootVerifyState.struct = {{name = 'SecureBootVerifyState', is_array = false, struct = nil}}
+
+function TSecureBootVerifyState:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'SecureBootVerifyState', self.SecureBootVerifyState, 'uint8', false, errs, need_convert)
+
+    TSecureBootVerifyState:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TSecureBootVerifyState.proto_property, errs, need_convert)
+    return self
+end
+
+function TSecureBootVerifyState:unpack(_)
+    return self.SecureBootVerifyState
+end
+
+MBios.SecureBootVerifyState = TSecureBootVerifyState
+
+---@class MBios.SecureBootVerifyCompletionCode
+---@field SecureBootVerifyCompletionCode integer
+local TSecureBootVerifyCompletionCode = {}
+TSecureBootVerifyCompletionCode.__index = TSecureBootVerifyCompletionCode
+TSecureBootVerifyCompletionCode.group = {}
+
+local function TSecureBootVerifyCompletionCode_from_obj(obj)
+    return setmetatable(obj, TSecureBootVerifyCompletionCode)
+end
+
+function TSecureBootVerifyCompletionCode.new(SecureBootVerifyCompletionCode)
+    return TSecureBootVerifyCompletionCode_from_obj({SecureBootVerifyCompletionCode = SecureBootVerifyCompletionCode})
+end
+---@param obj MBios.SecureBootVerifyCompletionCode
+function TSecureBootVerifyCompletionCode:init_from_obj(obj)
+    self.SecureBootVerifyCompletionCode = obj.SecureBootVerifyCompletionCode
+end
+
+function TSecureBootVerifyCompletionCode:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TSecureBootVerifyCompletionCode.group)
+end
+
+TSecureBootVerifyCompletionCode.from_obj = TSecureBootVerifyCompletionCode_from_obj
+
+TSecureBootVerifyCompletionCode.proto_property = {'SecureBootVerifyCompletionCode'}
+
+TSecureBootVerifyCompletionCode.default = {0}
+
+TSecureBootVerifyCompletionCode.struct = {{name = 'SecureBootVerifyCompletionCode', is_array = false, struct = nil}}
+
+function TSecureBootVerifyCompletionCode:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'SecureBootVerifyCompletionCode', self.SecureBootVerifyCompletionCode, 'uint8', false,
+        errs, need_convert)
+
+    TSecureBootVerifyCompletionCode:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TSecureBootVerifyCompletionCode.proto_property, errs, need_convert)
+    return self
+end
+
+function TSecureBootVerifyCompletionCode:unpack(_)
+    return self.SecureBootVerifyCompletionCode
+end
+
+MBios.SecureBootVerifyCompletionCode = TSecureBootVerifyCompletionCode
+
+---@class MBios.SecureBootEnableState
+---@field SecureBootEnableState integer
+local TSecureBootEnableState = {}
+TSecureBootEnableState.__index = TSecureBootEnableState
+TSecureBootEnableState.group = {}
+
+local function TSecureBootEnableState_from_obj(obj)
+    return setmetatable(obj, TSecureBootEnableState)
+end
+
+function TSecureBootEnableState.new(SecureBootEnableState)
+    return TSecureBootEnableState_from_obj({SecureBootEnableState = SecureBootEnableState})
+end
+---@param obj MBios.SecureBootEnableState
+function TSecureBootEnableState:init_from_obj(obj)
+    self.SecureBootEnableState = obj.SecureBootEnableState
+end
+
+function TSecureBootEnableState:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TSecureBootEnableState.group)
+end
+
+TSecureBootEnableState.from_obj = TSecureBootEnableState_from_obj
+
+TSecureBootEnableState.proto_property = {'SecureBootEnableState'}
+
+TSecureBootEnableState.default = {0}
+
+TSecureBootEnableState.struct = {{name = 'SecureBootEnableState', is_array = false, struct = nil}}
+
+function TSecureBootEnableState:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'SecureBootEnableState', self.SecureBootEnableState, 'uint8', false, errs, need_convert)
+
+    TSecureBootEnableState:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TSecureBootEnableState.proto_property, errs, need_convert)
+    return self
+end
+
+function TSecureBootEnableState:unpack(_)
+    return self.SecureBootEnableState
+end
+
+MBios.SecureBootEnableState = TSecureBootEnableState
+
+---@class MBios.SecureBootEnableCompletionCode
+---@field SecureBootEnableCompletionCode integer
+local TSecureBootEnableCompletionCode = {}
+TSecureBootEnableCompletionCode.__index = TSecureBootEnableCompletionCode
+TSecureBootEnableCompletionCode.group = {}
+
+local function TSecureBootEnableCompletionCode_from_obj(obj)
+    return setmetatable(obj, TSecureBootEnableCompletionCode)
+end
+
+function TSecureBootEnableCompletionCode.new(SecureBootEnableCompletionCode)
+    return TSecureBootEnableCompletionCode_from_obj({SecureBootEnableCompletionCode = SecureBootEnableCompletionCode})
+end
+---@param obj MBios.SecureBootEnableCompletionCode
+function TSecureBootEnableCompletionCode:init_from_obj(obj)
+    self.SecureBootEnableCompletionCode = obj.SecureBootEnableCompletionCode
+end
+
+function TSecureBootEnableCompletionCode:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TSecureBootEnableCompletionCode.group)
+end
+
+TSecureBootEnableCompletionCode.from_obj = TSecureBootEnableCompletionCode_from_obj
+
+TSecureBootEnableCompletionCode.proto_property = {'SecureBootEnableCompletionCode'}
+
+TSecureBootEnableCompletionCode.default = {0}
+
+TSecureBootEnableCompletionCode.struct = {{name = 'SecureBootEnableCompletionCode', is_array = false, struct = nil}}
+
+function TSecureBootEnableCompletionCode:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'SecureBootEnableCompletionCode', self.SecureBootEnableCompletionCode, 'uint8', false,
+        errs, need_convert)
+
+    TSecureBootEnableCompletionCode:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TSecureBootEnableCompletionCode.proto_property, errs, need_convert)
+    return self
+end
+
+function TSecureBootEnableCompletionCode:unpack(_)
+    return self.SecureBootEnableCompletionCode
+end
+
+MBios.SecureBootEnableCompletionCode = TSecureBootEnableCompletionCode
+
 ---@class MBios.Slot
 ---@field Slot integer
 local TSlot = {}

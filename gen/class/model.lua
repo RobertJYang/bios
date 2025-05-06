@@ -48,11 +48,35 @@ local Bios = {
     ['prop_configs'] = {
         ['ResetCmos'] = {['usage'] = {'CSR'}, ['baseType'] = 'U8', ['validator'] = bios_class_types.ResetCmos},
         ['Slot'] = {['usage'] = {'CSR'}, ['baseType'] = 'U8', ['validator'] = bios_class_types.Slot},
+        ['SecureBootEnableCompletionCode'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U8',
+            ['validator'] = bios_class_types.SecureBootEnableCompletionCode
+        },
+        ['SecureBootEnableState'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U8',
+            ['validator'] = bios_class_types.SecureBootEnableState
+        },
+        ['SecureBootVerifyCompletionCode'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U8',
+            ['validator'] = bios_class_types.SecureBootVerifyCompletionCode
+        },
+        ['SecureBootVerifyState'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U8',
+            ['validator'] = bios_class_types.SecureBootVerifyState
+        },
         ['Soc'] = {['usage'] = {'CSR'}, ['baseType'] = 'String', ['validator'] = bios_class_types.Soc}
     },
     ['default_props'] = {
         ['ResetCmos'] = bios_class_types.ResetCmos.default[1],
         ['Slot'] = bios_class_types.Slot.default[1],
+        ['SecureBootEnableCompletionCode'] = bios_class_types.SecureBootEnableCompletionCode.default[1],
+        ['SecureBootEnableState'] = bios_class_types.SecureBootEnableState.default[1],
+        ['SecureBootVerifyCompletionCode'] = bios_class_types.SecureBootVerifyCompletionCode.default[1],
+        ['SecureBootVerifyState'] = bios_class_types.SecureBootVerifyState.default[1],
         ['Soc'] = bios_class_types.Soc.default[1]
     },
     ['mdb_prop_configs'] = {

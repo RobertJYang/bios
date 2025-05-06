@@ -662,7 +662,7 @@ function UpgradeService:inner_upgrade(upgrade_path)
     if not ok then
         log:error('[bios]upgrade inner fail, error is %s', err)
     else
-        log:error('[bios]upgrade inner success')
+        log:notice('[bios]upgrade inner success')
     end
 end
 

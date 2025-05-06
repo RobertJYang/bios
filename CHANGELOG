@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.70.39] - 2025-05-06
+支持BIOS bootguard功能
+
 ## [1.70.38] - 2025-05-06
 HBM上报字段由0x20改为0x03
 

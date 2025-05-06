@@ -50,6 +50,34 @@
                         }
                     ]
                 },
+                "SecureBootEnableCompletionCode": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "SecureBootEnableState": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "SecureBootVerifyCompletionCode": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "SecureBootVerifyState": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
                 "Soc": {
                     "allOf": [
                         {
