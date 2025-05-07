@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.70.40] - 2025-05-07
+修复bios 上报dieID为255
+
 ## [1.70.39] - 2025-05-06
 支持BIOS bootguard功能
 

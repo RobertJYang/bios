@@ -1781,18 +1781,22 @@ function bios_service:get_system_firware_version(req, ctx)
 end
 
 function bios_service:get_cpu_die(die_id)
-    if self.cpu_die.IdRange and self.cpu_die.NameRange and #self.cpu_die.IdRange == #self.cpu_die.NameRange then
+    local die = nil
+    if self.cpu_die and self.cpu_die.IdRange and self.cpu_die.NameRange and
+        #self.cpu_die.IdRange == #self.cpu_die.NameRange then
         for i = 1, #self.cpu_die.IdRange do
             if self.cpu_die.IdRange[i] == die_id then
-                return self.cpu_die.NameRange[i]
+                die = self.cpu_die.NameRange[i]
+                break
             end
         end
-        return ''
+    else
+        die = defs.PowerDie[die_id]
     end
-    if defs.PowerDie[die_id] and defs.PowerDie[die_id] ~='' then
-        return defs.PowerDie[die_id]
+    if not die then
+        error('[bios]notify_alarm: invalid info parameters')
     end
-    return ''
+    return die
 end
 
 function bios_service:combine_alarm_args(device_id, alarm_type, info)
@@ -1828,9 +1832,6 @@ function bios_service:combine_alarm_args(device_id, alarm_type, info)
             type = defs.AlarmType.VRAbnormal
             data = bs_util.binary_to_struct(string.sub(info, 1, 3), '<<CpuId, TypeId, DieId>>')
             local die = self:get_cpu_die(data.DieId)
-            if die == '' then
-                error('[bios]notify_alarm: invalid info parameters')
-            end
             args = {
                 CPU = data.CpuId,
                 Die = die,
