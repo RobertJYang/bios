@@ -1,6 +1,6 @@
 {
     "name": "bios",
-    "version": "1.70.39",
+    "version": "1.70.40",
     "type": "application",
     "deployConfig": "hardware.service",
     "author": "Huawei",
