@@ -85,6 +85,9 @@ static int l_read_mtd(lua_State *L)
     unsigned char *buf = g_malloc0(length);
     ssize_t result;
     result = read(dev_fd, buf, length);
+    if (result == -1) {
+        result = errno;
+    }
     lua_pushlstring(L, (const char *)buf, length);
     lua_pushinteger(L, result);
     g_free(buf);
