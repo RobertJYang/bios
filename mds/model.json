@@ -86,9 +86,7 @@
                         ],
                         "req": {},
                         "rsp": {
-                            "Result": {
-                                "baseType": "S32"
-                            }
+                            "Result": {}
                         }
                     },
                     "ResetSetupConfig": {
@@ -97,9 +95,7 @@
                         ],
                         "req": {},
                         "rsp": {
-                            "Result": {
-                                "baseType": "S32"
-                            }
+                            "Result": {}
                         }
                     },
                     "ChangePassword": {
@@ -107,20 +103,12 @@
                             "UserMgmt"
                         ],
                         "req": {
-                            "PasswordType": {
-                                "baseType": "String"
-                            },
-                            "OldPassword": {
-                                "baseType": "String"
-                            },
-                            "NewPassword": {
-                                "baseType": "String"
-                            }
+                            "PasswordType": {},
+                            "OldPassword": {},
+                            "NewPassword": {}
                         },
                         "rsp": {
-                            "Result": {
-                                "baseType": "S32"
-                            }
+                            "Result": {}
                         }
                     },
                     "ImportBiosSetup": {
@@ -128,29 +116,19 @@
                             "BasicSetting"
                         ],
                         "req": {
-                            "FileType": {
-                                "baseType": "String"
-                            },
-                            "Content": {
-                                "baseType": "String"
-                            }
+                            "FileType": {},
+                            "Content": {}
                         },
                         "rsp": {
-                            "Result": {
-                                "baseType": "S32"
-                            }
+                            "Result": {}
                         }
                     },
                     "GetCurrentValueSetting": {
                         "req": {
-                            "ReqKey": {
-                                "baseType": "String"
-                            }
+                            "ReqKey": {}
                         },
                         "rsp": {
-                            "RespValue": {
-                                "baseType": "String"
-                            }
+                            "RespValue": {}
                         }
                     },
                     "RemoveCachedSettings": {
@@ -159,9 +137,7 @@
                         ],
                         "req": {},
                         "rsp": {
-                            "Result": {
-                                "baseType": "S32"
-                            }
+                            "Result": {}
                         }
                     }
                 }
@@ -188,6 +164,14 @@
                     },
                     "State": {
                         "usage":[]
+                    }
+                },
+                "methods": {
+                    "DataWipe": {
+                        "privilege":["UserMgmt"]
+                    },
+                    "GetReport": {
+                        "privilege":["ReadOnly"]
                     }
                 }
             }
@@ -268,14 +252,10 @@
                             "BasicSetting"
                         ],
                         "req": {
-                            "ModeSwitch": {
-                                "baseType": "Boolean"
-                            }
+                            "ModeSwitch": {}
                         },
                         "rsp": {
-                            "RespCode": {
-                                "baseType": "S32"
-                            }
+                            "RespCode": {}
                         }
                     },
                     "ImportCertificate": {
@@ -283,12 +263,8 @@
                             "SecurityMgmt"
                         ],
                         "req": {
-                            "CertString": {
-                                "baseType": "String"
-                            },
-                            "CertType": {
-                                "baseType": "String"
-                            }
+                            "CertString": {},
+                            "CertType": {}
                         },
                         "rsp": {}
                     },
@@ -297,12 +273,8 @@
                             "SecurityMgmt"
                         ],
                         "req": {
-                            "CertString": {
-                                "baseType": "String"
-                            },
-                            "CertType": {
-                                "baseType": "String"
-                            }
+                            "CertString": {},
+                            "CertType": {}
                         },
                         "rsp": {}
                     },
@@ -311,9 +283,7 @@
                             "SecurityMgmt"
                         ],
                         "req": {
-                            "ResetType": {
-                                "baseType": "String"
-                            }
+                            "ResetType": {}
                         },
                         "rsp": {}
                     },
@@ -322,9 +292,7 @@
                             "SecurityMgmt"
                         ],
                         "req": {
-                            "ResetType": {
-                                "baseType": "String"
-                            }
+                            "ResetType": {}
                         },
                         "rsp": {}
                     },
@@ -333,20 +301,12 @@
                             "BasicSetting"
                         ],
                         "req": {
-                            "BootOrderJson": {
-                                "baseType": "String"
-                            }
+                            "BootOrderJson": {}
                         },
                         "rsp": {
-                            "OutCode": {
-                                "baseType": "S32"
-                            },
-                            "ErrName": {
-                                "baseType": "String"
-                            },
-                            "ErrValue": {
-                                "baseType": "String"
-                            }
+                            "OutCode": {},
+                            "ErrName": {},
+                            "ErrValue": {}
                         }
                     },
                     "SetStartOption": {
@@ -354,14 +314,10 @@
                             "BasicSetting"
                         ],
                         "req": {
-                            "StartOption": {
-                                "baseType": "String"
-                            }
+                            "StartOption": {}
                         },
                         "rsp": {
-                            "Result": {
-                                "baseType": "S32"
-                            }
+                            "Result": {}
                         }
                     },
                     "SetStartOptionFlag": {
@@ -369,14 +325,10 @@
                             "BasicSetting"
                         ],
                         "req": {
-                            "StartOptionFlag": {
-                                "baseType": "String"
-                            }
+                            "StartOptionFlag": {}
                         },
                         "rsp": {
-                            "Result": {
-                                "baseType": "S32"
-                            }
+                            "Result": {}
                         }
                     },
                     "SetBootMode": {
@@ -384,14 +336,10 @@
                             "BasicSetting"
                         ],
                         "req": {
-                            "mode": {
-                                "baseType": "String"
-                            }
+                            "mode": {}
                         },
                         "rsp": {
-                            "RespCode": {
-                                "baseType": "S32"
-                            }
+                            "RespCode": {}
                         }
                     }
                 }
@@ -424,15 +372,9 @@
                             "SecurityMgmt"
                         ],
                         "req": {
-                            "DatabseType": {
-                                "baseType": "String"
-                            },
-                            "CertString": {
-                                "baseType": "String"
-                            },
-                            "CertType": {
-                                "baseType": "String"
-                            }
+                            "DatabseType": {},
+                            "CertString": {},
+                            "CertType": {}
                         },
                         "rsp": {}
                     },
@@ -441,12 +383,8 @@
                             "SecurityMgmt"
                         ],
                         "req": {
-                            "DatabseType": {
-                                "baseType": "String"
-                            },
-                            "ResetType": {
-                                "baseType": "String"
-                            }
+                            "DatabseType": {},
+                            "ResetType": {}
                         },
                         "rsp": {}
                     }
@@ -1018,11 +956,12 @@
                             "BasicSetting"
                         ],
                         "req": {
-                            "DatabseType": {
-                                "baseType": "String[]"
-                            }
+                            "DatabseType": {}
                         },
                         "rsp": {}
+                    },
+                    "ExportBiosFirmware": {
+                        "privilege":["BasicSetting"]
                     }
                 }
             }
