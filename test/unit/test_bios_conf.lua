@@ -193,18 +193,108 @@ function test_zbios_conf:test_conf_reset_pwd()
     end)
     lu.assertEquals(res.name, custom_messages.InvalidPasswordLengthMessage.Name)
 
+    -- 新密码长度小于8
     old_pwd = 'aaaaaaaaa'
-    new_pwd = 'bbbbbbbbb'
+    new_pwd = 'bbbbb'
     _, res = pcall(function()
         return bios_ser:reset_bios_password(ctx, 'Admin', old_pwd, new_pwd)
     end)
-    lu.assertEquals(res.name, custom_messages.InvalidValueMessage.Name)
+    lu.assertEquals(res.name, custom_messages.InvalidPasswordLengthMessage.Name)
 
-    res = bios_ser:reset_bios_password(ctx, prop_def.BIOS_PWD_NAME_SUPERVISOR, old_pwd, new_pwd)
+    -- 新密码长度大于16
+    old_pwd = 'aaaaaaaaa'
+    new_pwd = 'bbbbbbbbbbbbbbbbbbbbbbbb'
+    _, res = pcall(function()
+        return bios_ser:reset_bios_password(ctx, 'Admin', old_pwd, new_pwd)
+    end)
+    lu.assertEquals(res.name, custom_messages.InvalidPasswordLengthMessage.Name)
+
+    -- 不包含特殊字符
+    old_pwd = 'aaaaaaaaaa'
+    new_pwd = '123456789'
+    _, res = pcall(function()
+        return bios_ser:reset_bios_password(ctx, prop_def.BIOS_PWD_NAME_SUPERVISOR, old_pwd, new_pwd)
+    end)
+    lu.assertEquals(res.name, custom_messages.PasswordComplexityCheckFailMessage.Name)
+
+    old_pwd = 'aaaaaaaaaa'
+    new_pwd = 'qweertaaaa'
+    _, res = pcall(function()
+        return bios_ser:reset_bios_password(ctx, prop_def.BIOS_PWD_NAME_SUPERVISOR, old_pwd, new_pwd)
+    end)
+    lu.assertEquals(res.name, custom_messages.PasswordComplexityCheckFailMessage.Name)
+
+    old_pwd = 'aaaaaaaaaa'
+    new_pwd = 'QWERTRRRRRQWE'
+    _, res = pcall(function()
+        return bios_ser:reset_bios_password(ctx, prop_def.BIOS_PWD_NAME_SUPERVISOR, old_pwd, new_pwd)
+    end)
+    lu.assertEquals(res.name, custom_messages.PasswordComplexityCheckFailMessage.Name)
+
+    -- 包含特殊字符纯数字
+    old_pwd = 'aaaaaaaaaa'
+    new_pwd = '@123456789'
+    _, res = pcall(function()
+        return bios_ser:reset_bios_password(ctx, prop_def.BIOS_PWD_NAME_SUPERVISOR, old_pwd, new_pwd)
+    end)
+    lu.assertEquals(res.name, custom_messages.PasswordComplexityCheckFailMessage.Name)
+
+    -- 包含特殊字符。纯小写
+    old_pwd = 'aaaaaaaaaa'
+    new_pwd = '@qwertyuiop'
+    _, res = pcall(function()
+        return bios_ser:reset_bios_password(ctx, prop_def.BIOS_PWD_NAME_SUPERVISOR, old_pwd, new_pwd)
+    end)
+    lu.assertEquals(res.name, custom_messages.PasswordComplexityCheckFailMessage.Name)
+
+    -- 包含特殊字符。纯大写
+    old_pwd = 'aaaaaaaaaa'
+    new_pwd = '@QWERTYUIOP'
+    _, res = pcall(function()
+        return bios_ser:reset_bios_password(ctx, prop_def.BIOS_PWD_NAME_SUPERVISOR, old_pwd, new_pwd)
+    end)
+    lu.assertEquals(res.name, custom_messages.PasswordComplexityCheckFailMessage.Name)
+
+    -- 包含特殊字符+数字
+    old_pwd = 'aaaaaaaaaa'
+    new_pwd = '@11111111'
+    _, res = pcall(function()
+        return bios_ser:reset_bios_password(ctx, prop_def.BIOS_PWD_NAME_SUPERVISOR, old_pwd, new_pwd)
+    end)
+    lu.assertEquals(res.name, custom_messages.PasswordComplexityCheckFailMessage.Name)
+
+    -- 都包含
+    old_pwd = 'aaaaaaaaaa'
+    new_pwd = 'Admin@q12343'
+    _, res = pcall(function()
+        return bios_ser:reset_bios_password(ctx, prop_def.BIOS_PWD_NAME_SUPERVISOR, old_pwd, new_pwd)
+    end)
     lu.assertEquals(res, prop_def.RESPONSE_OK)
 
-    res = bios_ser:reset_bios_password(ctx, prop_def.BIOS_PWD_NAME_USER, old_pwd, new_pwd)
+    -- 包含特殊字符，大写，小写
+    old_pwd = 'aaaaaaaaaa'
+    new_pwd = 'Admin@qaaaaaaa'
+    _, res = pcall(function()
+        return bios_ser:reset_bios_password(ctx, prop_def.BIOS_PWD_NAME_SUPERVISOR, old_pwd, new_pwd)
+    end)
     lu.assertEquals(res, prop_def.RESPONSE_OK)
+
+    -- 包含特殊字符，小写，数字
+    old_pwd = 'aaaaaaaaaa'
+    new_pwd = '1234dmin@qaaa'
+    _, res = pcall(function()
+        return bios_ser:reset_bios_password(ctx, prop_def.BIOS_PWD_NAME_SUPERVISOR, old_pwd, new_pwd)
+    end)
+    lu.assertEquals(res, prop_def.RESPONSE_OK)
+
+    -- 包含特殊字符，大写，数字
+    old_pwd = 'aaaaaaaaaa'
+    new_pwd = 'AAAAA@111111'
+    _, res = pcall(function()
+        return bios_ser:reset_bios_password(ctx, prop_def.BIOS_PWD_NAME_SUPERVISOR, old_pwd, new_pwd)
+    end)
+    lu.assertEquals(res, prop_def.RESPONSE_OK)
+
 end
 
 -- ipmi:密码

@@ -40,6 +40,7 @@ local firmware_collection = require 'interface.mdb.firmware_multihost_collection
 local component_collection = require 'domain.mapping.component_manager_collection'
 local menu_config = require 'domain.config.Config'
 local bios_object = class()
+local event = require 'infrastructure.event'
 
 local function get_valid_version(version)
     local valid_version = ''
@@ -817,6 +818,23 @@ function bios_object:clear_encrypt_password(password_type)
     end
 end
 
+function bios_object:generate_pwd_set_event(assert, system_id)
+    local param = {
+        ComponentName = "System",
+        State = (assert == 1 and 'true' or 'false'),
+        EventKeyId = 'Bios.SystemSetConfigFailed',
+        MessageArgs = json.encode({"password"}),
+        SystemId = tostring(system_id),
+        ManagerId = '1',
+        ChassisId = '1',
+        NodeId = ''
+    }
+    local ok, ret = pcall(event.generate_event, param)
+    if not ok then
+        log:error("add event failed. err:%s", ret)
+    end
+end
+
 function bios_object:ack_setting_password(req, ctx)
     local task_status = self.task_status
     local password_type = req.PasswordType
@@ -842,6 +860,8 @@ function bios_object:ack_setting_password(req, ctx)
     if res_code == prop_def.BIOS_CHANGE_PWD_OK then
         ipmi.ipmi_operation_log(ctx, 'BIOS', 'Change BIOS %s password successfully', role)
     else
+        self:generate_pwd_set_event(0, self.system_id)
+        self:generate_pwd_set_event(1, self.system_id)
         ipmi.ipmi_operation_log(ctx, 'BIOS', 'Change BIOS %s password failed', role)
     end
     return response_ipmi_password(comp_code.Success, '')

@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.70.42] - 2025-05-21
+新加密码重置校验规则
+
 ## [1.70.41] - 2025-05-07
 增强可定位性，读取flash失败情况下打印系统错误码
 
