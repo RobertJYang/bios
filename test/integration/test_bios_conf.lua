@@ -57,13 +57,13 @@ function test_bios_conf.test_reset_pwd(bus)
     local obj = mdb.get_object(bus, BIOS_PATH, BIOS_INTERFACE)
     local ok = pcall(function()
         obj:ChangePassword_PACKED(require'mc.context'.new(),
-        "Admin", "aaa", "bbb")
+        "Admin", "aaa", "Admin@90000")
     end)
     assert(ok == false)
 
     ok = pcall(function()
         obj:ChangePassword_PACKED(require'mc.context'.new(),
-        "Supervisor", "aaa", "bbb")
+        "Supervisor", "aaa", "Admin@90000")
     end)
     assert(ok == true)
 end
@@ -93,7 +93,7 @@ function test_bios_conf.test_ipmi_ack_pwd(bus)
     -- rpc设置普通用户密码
     local obj = mdb.get_object(bus, BIOS_PATH, BIOS_INTERFACE)
     local resp = obj:ChangePassword_PACKED(require'mc.context'.new(),
-        "UserPassword", "aaa", "bbb")
+        "UserPassword", "aaa", "Admin@90000")
     assert(resp.Result == 0)
 
     -- ipmi获取普通用户密码

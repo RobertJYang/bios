@@ -1405,6 +1405,42 @@ local function deal_password_error(err_code, type)
     error(base_messages.InternalError())
 end
 
+-- 是否包含小写字符
+local function isconlows(str)
+    return string.match(str, '%l')
+end
+
+-- 是否包含大写字符
+local function isconsups(str)
+    return string.match(str, '%u')
+end
+
+-- 是否包含数字
+local function iscondigs(str)
+    return string.match(str, '%d')
+end
+
+-- 是否包含特殊字符
+local function isconspcs(str)
+    return string.match(str, '[^%w]')
+end
+
+function bios_service:check_bios_pwd_complexity_suc(pwd)
+    -- 没有包含特殊字符直接返回错误
+    if not isconspcs(pwd) then
+        log:error('[bios]reset_bios_password: The pwd does not contain special characters.')
+        return false
+    end
+
+    -- 任意包含两种 复杂度校验通过 
+    if (isconlows(pwd) and isconsups(pwd)) or (isconsups(pwd) and iscondigs(pwd)) 
+        or (iscondigs(pwd) and isconlows(pwd)) then
+        return true
+    end
+    log:error('[bios]reset_bios_password: The pwd does not contain two or more types of characters.')
+    return false
+end
+
 function bios_service:reset_bios_password(ctx, type, old_pwd, new_pwd, system_id)
     local obj = self:get_obj(system_id)
     if not type or not old_pwd or not new_pwd or not obj then
@@ -1413,15 +1449,28 @@ function bios_service:reset_bios_password(ctx, type, old_pwd, new_pwd, system_id
             'Failed to deliver the request for changing BIOS %s password', type))
         return prop_def.RESPONSE_ERROR
     end
-    if #old_pwd > prop_def.BIOS_PWD_LEN_MAX or #new_pwd > prop_def.BIOS_PWD_LEN_MAX then
+    -- 旧密码保持原有逻辑
+    if #old_pwd > prop_def.BIOS_PWD_LEN_MAX then
         log:error('[bios]reset_bios_password: password len is invalid, system id is %s', system_id)
         bs_util.record_operation(ctx, system_id, string.format(
             'Failed to deliver the request for changing BIOS %s password', type))
         error(custom_messages.InvalidPasswordLength('0', '32'))
     end
+    -- 新密码校验规则
+    if #new_pwd < prop_def.BIOS_PWD_COMPLEXITYLEN_MIN or #new_pwd > prop_def.BIOS_PWD_COMPLEXITYLEN_MAX then
+        log:error('[bios]reset_bios_password: password len is invalid, system id is %s', system_id)
+        bs_util.record_operation(ctx, system_id, string.format(
+            'Failed to deliver the request for changing BIOS %s password', type))
+        error(custom_messages.InvalidPasswordLength('8', '16'))
+    end
+    if not self:check_bios_pwd_complexity_suc(new_pwd) then
+        log:error('[bios]reset_bios_password: password complexity is invalid, system id is %s', system_id)
+        bs_util.record_operation(ctx, system_id, string.format(
+            'Failed to deliver the request for changing BIOS %s password', type))
+        error(custom_messages.PasswordComplexityCheckFail())
+    end
 
     local res = obj:save_encrypt_password(type, old_pwd, new_pwd)
-
     if res == prop_def.RESPONSE_OK then
         bs_util.record_operation(ctx, system_id, string.format(
             'The request for changing BIOS %s password is delivered', type))
