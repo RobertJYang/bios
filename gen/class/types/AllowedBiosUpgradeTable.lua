@@ -23,9 +23,7 @@ local function TAllowedPackageType_from_obj(obj)
 end
 
 function TAllowedPackageType.new(AllowedPackageType)
-    return TAllowedPackageType_from_obj({
-        AllowedPackageType = AllowedPackageType
-    })
+    return TAllowedPackageType_from_obj({AllowedPackageType = AllowedPackageType})
 end
 ---@param obj MAllowedBiosUpgradeTable.AllowedPackageType
 function TAllowedPackageType:init_from_obj(obj)
@@ -42,23 +40,21 @@ TAllowedPackageType.proto_property = {'AllowedPackageType'}
 
 TAllowedPackageType.default = {0}
 
-TAllowedPackageType.struct = {
-    {name = 'AllowedPackageType', is_array = false, struct = nil}
-}
+TAllowedPackageType.struct = {{name = 'AllowedPackageType', is_array = false, struct = nil}}
 
 function TAllowedPackageType:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'AllowedPackageType', self.AllowedPackageType,
-                      "uint8", false, errs, need_convert)
+    validate.Optional(prefix .. 'AllowedPackageType', self.AllowedPackageType, 'uint8', false, errs, need_convert)
 
     TAllowedPackageType:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TAllowedPackageType.proto_property, errs,
-                                 need_convert)
+    validate.CheckUnknowProperty(self, TAllowedPackageType.proto_property, errs, need_convert)
     return self
 end
 
-function TAllowedPackageType:unpack(_) return self.AllowedPackageType end
+function TAllowedPackageType:unpack(_)
+    return self.AllowedPackageType
+end
 
 MAllowedBiosUpgradeTable.AllowedPackageType = TAllowedPackageType
 
@@ -90,23 +86,21 @@ TPackageStatus.proto_property = {'PackageStatus'}
 
 TPackageStatus.default = {0}
 
-TPackageStatus.struct = {
-    {name = 'PackageStatus', is_array = false, struct = nil}
-}
+TPackageStatus.struct = {{name = 'PackageStatus', is_array = false, struct = nil}}
 
 function TPackageStatus:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'PackageStatus', self.PackageStatus, "uint8",
-                      false, errs, need_convert)
+    validate.Optional(prefix .. 'PackageStatus', self.PackageStatus, 'uint8', false, errs, need_convert)
 
     TPackageStatus:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TPackageStatus.proto_property, errs,
-                                 need_convert)
+    validate.CheckUnknowProperty(self, TPackageStatus.proto_property, errs, need_convert)
     return self
 end
 
-function TPackageStatus:unpack(_) return self.PackageStatus end
+function TPackageStatus:unpack(_)
+    return self.PackageStatus
+end
 
 MAllowedBiosUpgradeTable.PackageStatus = TPackageStatus
 
@@ -116,11 +110,17 @@ local TId = {}
 TId.__index = TId
 TId.group = {}
 
-local function TId_from_obj(obj) return setmetatable(obj, TId) end
+local function TId_from_obj(obj)
+    return setmetatable(obj, TId)
+end
 
-function TId.new(Id) return TId_from_obj({Id = Id or 1}) end
+function TId.new(Id)
+    return TId_from_obj({Id = Id or 1})
+end
 ---@param obj MAllowedBiosUpgradeTable.Id
-function TId:init_from_obj(obj) self.Id = obj.Id or 1 end
+function TId:init_from_obj(obj)
+    self.Id = obj.Id or 1
+end
 
 function TId:remove_error_props(errs, obj)
     utils.remove_obj_error_property(obj, errs, TId.group)
@@ -137,15 +137,16 @@ TId.struct = {{name = 'Id', is_array = false, struct = nil}}
 function TId:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Required(prefix .. 'Id', self.Id, "uint8", false, errs,
-                      need_convert)
+    validate.Required(prefix .. 'Id', self.Id, 'uint8', false, errs, need_convert)
 
     TId:remove_error_props(errs, self)
     validate.CheckUnknowProperty(self, TId.proto_property, errs, need_convert)
     return self
 end
 
-function TId:unpack(_) return self.Id end
+function TId:unpack(_)
+    return self.Id
+end
 
 MAllowedBiosUpgradeTable.Id = TId
 

@@ -26,7 +26,9 @@ function TGetAllowedPackageTypeReq.new()
     return TGetAllowedPackageTypeReq_from_obj({})
 end
 ---@param obj BiosIpmiCmds.GetAllowedPackageTypeReq
-function TGetAllowedPackageTypeReq:init_from_obj(obj) end
+function TGetAllowedPackageTypeReq:init_from_obj(obj)
+
+end
 
 function TGetAllowedPackageTypeReq:remove_error_props(errs, obj)
     utils.remove_obj_error_property(obj, errs, TGetAllowedPackageTypeReq.group)
@@ -44,12 +46,12 @@ function TGetAllowedPackageTypeReq:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
     TGetAllowedPackageTypeReq:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TGetAllowedPackageTypeReq.proto_property,
-                                 errs, need_convert)
+    validate.CheckUnknowProperty(self, TGetAllowedPackageTypeReq.proto_property, errs, need_convert)
     return self
 end
 
-function TGetAllowedPackageTypeReq:unpack(_) end
+function TGetAllowedPackageTypeReq:unpack(_)
+end
 
 GetAllowedPackageType.GetAllowedPackageTypeReq = TGetAllowedPackageTypeReq
 
@@ -65,8 +67,7 @@ local function TGetAllowedPackageTypeRsp_from_obj(obj)
     return setmetatable(obj, TGetAllowedPackageTypeRsp)
 end
 
-function TGetAllowedPackageTypeRsp.new(CompletionCode, PackageStatus,
-                                       AllowedPackageType)
+function TGetAllowedPackageTypeRsp.new(CompletionCode, PackageStatus, AllowedPackageType)
     return TGetAllowedPackageTypeRsp_from_obj({
         CompletionCode = CompletionCode,
         PackageStatus = PackageStatus,
@@ -86,31 +87,24 @@ end
 
 TGetAllowedPackageTypeRsp.from_obj = TGetAllowedPackageTypeRsp_from_obj
 
-TGetAllowedPackageTypeRsp.proto_property = {
-    'CompletionCode', 'PackageStatus', 'AllowedPackageType'
-}
+TGetAllowedPackageTypeRsp.proto_property = {'CompletionCode', 'PackageStatus', 'AllowedPackageType'}
 
 TGetAllowedPackageTypeRsp.default = {0, 0, 0}
 
 TGetAllowedPackageTypeRsp.struct = {
-    {name = 'CompletionCode', is_array = false, struct = nil},
-    {name = 'PackageStatus', is_array = false, struct = nil},
+    {name = 'CompletionCode', is_array = false, struct = nil}, {name = 'PackageStatus', is_array = false, struct = nil},
     {name = 'AllowedPackageType', is_array = false, struct = nil}
 }
 
 function TGetAllowedPackageTypeRsp:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'CompletionCode', self.CompletionCode, "uint8",
-                      false, errs, need_convert)
-    validate.Optional(prefix .. 'PackageStatus', self.PackageStatus, "uint8",
-                      false, errs, need_convert)
-    validate.Optional(prefix .. 'AllowedPackageType', self.AllowedPackageType,
-                      "uint8", false, errs, need_convert)
+    validate.Optional(prefix .. 'CompletionCode', self.CompletionCode, 'uint8', false, errs, need_convert)
+    validate.Optional(prefix .. 'PackageStatus', self.PackageStatus, 'uint8', false, errs, need_convert)
+    validate.Optional(prefix .. 'AllowedPackageType', self.AllowedPackageType, 'uint8', false, errs, need_convert)
 
     TGetAllowedPackageTypeRsp:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TGetAllowedPackageTypeRsp.proto_property,
-                                 errs, need_convert)
+    validate.CheckUnknowProperty(self, TGetAllowedPackageTypeRsp.proto_property, errs, need_convert)
     return self
 end
 

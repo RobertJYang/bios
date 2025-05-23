@@ -460,7 +460,7 @@ TChannelType.struct = {{name = 'ChannelType', is_array = false, struct = nil}}
 function TChannelType:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'ChannelType', self.ChannelType, 'uint8', false, errs, need_convert)
+    validate.Optional(prefix .. 'ChannelType', self.ChannelType, 'uint8', true, errs, need_convert)
 
     TChannelType:remove_error_props(errs, self)
     validate.CheckUnknowProperty(self, TChannelType.proto_property, errs, need_convert)
@@ -1133,7 +1133,7 @@ end
 Sms.SetForwardWhiteListReq = TSetForwardWhiteListReq
 
 Sms.interface = mdb.register_interface('bmc.kepler.Systems.Sms', {
-    ChannelType = {'y', nil, false, nil, false},
+    ChannelType = {'y', nil, true, nil, false},
     Id = {'y', {}, true, nil, false},
     Registered = {'b', nil, true, nil, false},
     Name = {'s', nil, true, nil, false},

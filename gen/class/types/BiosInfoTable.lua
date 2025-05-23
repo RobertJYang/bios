@@ -23,9 +23,7 @@ local function TResetBiosToDefaultsPending_from_obj(obj)
 end
 
 function TResetBiosToDefaultsPending.new(ResetBiosToDefaultsPending)
-    return TResetBiosToDefaultsPending_from_obj({
-        ResetBiosToDefaultsPending = ResetBiosToDefaultsPending or false
-    })
+    return TResetBiosToDefaultsPending_from_obj({ResetBiosToDefaultsPending = ResetBiosToDefaultsPending or false})
 end
 ---@param obj MBiosInfoTable.ResetBiosToDefaultsPending
 function TResetBiosToDefaultsPending:init_from_obj(obj)
@@ -42,21 +40,16 @@ TResetBiosToDefaultsPending.proto_property = {'ResetBiosToDefaultsPending'}
 
 TResetBiosToDefaultsPending.default = {false}
 
-TResetBiosToDefaultsPending.struct = {
-    {name = 'ResetBiosToDefaultsPending', is_array = false, struct = nil}
-}
+TResetBiosToDefaultsPending.struct = {{name = 'ResetBiosToDefaultsPending', is_array = false, struct = nil}}
 
 function TResetBiosToDefaultsPending:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'ResetBiosToDefaultsPending',
-                      self.ResetBiosToDefaultsPending, "bool", false, errs,
-                      need_convert)
+    validate.Optional(prefix .. 'ResetBiosToDefaultsPending', self.ResetBiosToDefaultsPending, 'bool', false, errs,
+        need_convert)
 
     TResetBiosToDefaultsPending:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self,
-                                 TResetBiosToDefaultsPending.proto_property,
-                                 errs, need_convert)
+    validate.CheckUnknowProperty(self, TResetBiosToDefaultsPending.proto_property, errs, need_convert)
     return self
 end
 

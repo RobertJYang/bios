@@ -20,9 +20,6 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
-                        },
-                        {
-                            "description": "\u6b63\u5e38\u5347\u7ea7\u5b8c\u6210\u540e,BIOS Flash\u5b8c\u6574\u6027\u6821\u9a8c\u72b6\u6001,\u4e3b\u8981\u7528\u4e8e\u914d\u7f6e\u544a\u8b66"
                         }
                     ]
                 },
@@ -30,9 +27,6 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
-                        },
-                        {
-                            "description": "\u81ea\u6062\u590d\u5b8c\u6210\u540e,BIOS Flash\u5b8c\u6574\u6027\u6821\u9a8c\u72b6\u6001,\u4e3b\u8981\u7528\u4e8e\u914d\u7f6e\u544a\u8b66"
                         }
                     ]
                 },
@@ -186,8 +180,7 @@
                         {
                             "options": {
                                 "emitsChangedSignal": "true"
-                            },
-                            "description": "KBC Controller\u81ea\u68c0\u9519\u8bef"
+                            }
                         }
                     ]
                 },
@@ -199,8 +192,7 @@
                         {
                             "options": {
                                 "emitsChangedSignal": "true"
-                            },
-                            "description": "\u663e\u5361\u82af\u7247\u5f02\u5e38"
+                            }
                         }
                     ]
                 }
@@ -285,9 +277,6 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/Boolean"
-                        },
-                        {
-                            "description": "\u7b7e\u540d\u6821\u9a8c\u5f00\u5173\uff0c\u7528\u6237\u53ef\u901a\u8fc7platform.sr\u914d\u7f6e\u514d\u7b7e\u540d"
                         }
                     ]
                 }
@@ -348,8 +337,7 @@
                         {
                             "options": {
                                 "emitsChangedSignal": "const"
-                            },
-                            "description": "IPMI \u4e8b\u4ef6\u7684\u4f20\u611f\u5668\u7c7b\u578b"
+                            }
                         }
                     ]
                 },
@@ -361,8 +349,7 @@
                         {
                             "options": {
                                 "emitsChangedSignal": "false"
-                            },
-                            "description": "IPMI \u4e8b\u4ef6\u7684\u4e8b\u4ef6\u8bfb\u503c\u7c7b\u578b\uff0c\u590d\u4f4d\u6301\u4e45\u5316\uff0c\u4e8b\u4ef6\u7c7b\u578b\u6765\u81ea\u4e8eHOST\u4fa7\u4e0a\u62a5"
+                            }
                         }
                     ]
                 },
@@ -370,9 +357,6 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U32"
-                        },
-                        {
-                            "description": "IPMI \u4e8b\u4ef6\u7684SEL\u6570\u636e\uff0c\u590d\u4f4d\u6301\u4e45\u5316\uff0c\u4e8b\u4ef6\u6570\u636e\u6765\u81ea\u4e8eHOST\u4fa7\u4e0a\u62a5\u6216\u8005HOST\u4e0a\u4e0b\u7535\u72b6\u6001\u53d8\u5316\u611f\u77e5"
                         }
                     ]
                 },
@@ -380,9 +364,6 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
-                        },
-                        {
-                            "description": "BIOS \u4e0a\u62a5\u4e8b\u4ef6\u7684\u6301\u4e45\u5316\u4e3b\u952e\uff0c\u65e0\u5b9e\u9645\u610f\u4e49"
                         }
                     ]
                 }
@@ -498,6 +479,39 @@
                         },
                         {
                             "readOnly": true
+                        }
+                    ]
+                }
+            }
+        },
+        "Options": {
+            "type": "object",
+            "properties": {
+                "volatile": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Boolean"
+                        }
+                    ]
+                },
+                "deprecated": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Boolean"
+                        }
+                    ]
+                },
+                "explicit": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Boolean"
+                        }
+                    ]
+                },
+                "emitsChangedSignal": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
                         }
                     ]
                 }

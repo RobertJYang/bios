@@ -24,9 +24,7 @@ local function TSetAllowedPackageTypeReq_from_obj(obj)
 end
 
 function TSetAllowedPackageTypeReq.new(AllowedPackageType)
-    return TSetAllowedPackageTypeReq_from_obj({
-        AllowedPackageType = AllowedPackageType
-    })
+    return TSetAllowedPackageTypeReq_from_obj({AllowedPackageType = AllowedPackageType})
 end
 ---@param obj BiosIpmiCmds.SetAllowedPackageTypeReq
 function TSetAllowedPackageTypeReq:init_from_obj(obj)
@@ -43,23 +41,21 @@ TSetAllowedPackageTypeReq.proto_property = {'AllowedPackageType'}
 
 TSetAllowedPackageTypeReq.default = {0}
 
-TSetAllowedPackageTypeReq.struct = {
-    {name = 'AllowedPackageType', is_array = false, struct = nil}
-}
+TSetAllowedPackageTypeReq.struct = {{name = 'AllowedPackageType', is_array = false, struct = nil}}
 
 function TSetAllowedPackageTypeReq:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'AllowedPackageType', self.AllowedPackageType,
-                      "uint8", false, errs, need_convert)
+    validate.Optional(prefix .. 'AllowedPackageType', self.AllowedPackageType, 'uint8', false, errs, need_convert)
 
     TSetAllowedPackageTypeReq:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TSetAllowedPackageTypeReq.proto_property,
-                                 errs, need_convert)
+    validate.CheckUnknowProperty(self, TSetAllowedPackageTypeReq.proto_property, errs, need_convert)
     return self
 end
 
-function TSetAllowedPackageTypeReq:unpack(_) return self.AllowedPackageType end
+function TSetAllowedPackageTypeReq:unpack(_)
+    return self.AllowedPackageType
+end
 
 SetAllowedPackageType.SetAllowedPackageTypeReq = TSetAllowedPackageTypeReq
 
@@ -91,23 +87,21 @@ TSetAllowedPackageTypeRsp.proto_property = {'CompletionCode'}
 
 TSetAllowedPackageTypeRsp.default = {0}
 
-TSetAllowedPackageTypeRsp.struct = {
-    {name = 'CompletionCode', is_array = false, struct = nil}
-}
+TSetAllowedPackageTypeRsp.struct = {{name = 'CompletionCode', is_array = false, struct = nil}}
 
 function TSetAllowedPackageTypeRsp:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'CompletionCode', self.CompletionCode, "uint8",
-                      false, errs, need_convert)
+    validate.Optional(prefix .. 'CompletionCode', self.CompletionCode, 'uint8', false, errs, need_convert)
 
     TSetAllowedPackageTypeRsp:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TSetAllowedPackageTypeRsp.proto_property,
-                                 errs, need_convert)
+    validate.CheckUnknowProperty(self, TSetAllowedPackageTypeRsp.proto_property, errs, need_convert)
     return self
 end
 
-function TSetAllowedPackageTypeRsp:unpack(_) return self.CompletionCode end
+function TSetAllowedPackageTypeRsp:unpack(_)
+    return self.CompletionCode
+end
 
 SetAllowedPackageType.SetAllowedPackageTypeRsp = TSetAllowedPackageTypeRsp
 

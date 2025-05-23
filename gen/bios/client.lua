@@ -15,10 +15,8 @@ local subscribe_signal = require 'mc.mdb.subscribe_signal'
 local org_freedesktop_dbus = require 'sd_bus.org_freedesktop_dbus'
 
 local match_rule = org_freedesktop_dbus.MatchRule
-local get_non_virtual_interface_objects =
-    mdb_service.get_non_virtual_interface_objects
-local foreach_non_virtual_interface_objects =
-    mdb_service.foreach_non_virtual_interface_objects
+local get_non_virtual_interface_objects = mdb_service.get_non_virtual_interface_objects
+local foreach_non_virtual_interface_objects = mdb_service.foreach_non_virtual_interface_objects
 
 local UpdateService = require 'bios.json_types.UpdateService'
 local FirmwareInventory = require 'bios.json_types.FirmwareInventory'
@@ -47,581 +45,457 @@ local Package = require 'bios.json_types.Package'
 local bios_client = class(app_base.Client)
 
 function bios_client:GetDelayedPowerOnPolicyObjects()
-    return get_non_virtual_interface_objects(self:get_bus(),
-                                             'bmc.kepler.Systems.DelayedPowerOnPolicy',
-                                             true)
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.DelayedPowerOnPolicy', true)
 end
 
 function bios_client:ForeachDelayedPowerOnPolicyObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(),
-                                                 'bmc.kepler.Systems.DelayedPowerOnPolicy',
-                                                 cb, true)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.DelayedPowerOnPolicy', cb, true)
 end
 
 function bios_client:GetPowerOnLockObjects()
-    return get_non_virtual_interface_objects(self:get_bus(),
-                                             'bmc.kepler.Systems.PowerOnLock',
-                                             true)
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.PowerOnLock', true)
 end
 
 function bios_client:ForeachPowerOnLockObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(),
-                                                 'bmc.kepler.Systems.PowerOnLock',
-                                                 cb, true)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.PowerOnLock', cb, true)
 end
 
 function bios_client:GetFirmwareVerificationObjects()
-    return get_non_virtual_interface_objects(self:get_bus(),
-                                             'bmc.kepler.Managers.SOC.SecureCore.FirmwareVerification',
-                                             true)
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.SOC.SecureCore.FirmwareVerification',
+        true)
 end
 
 function bios_client:ForeachFirmwareVerificationObjects(cb)
     return foreach_non_virtual_interface_objects(self:get_bus(),
-                                                 'bmc.kepler.Managers.SOC.SecureCore.FirmwareVerification',
-                                                 cb, true)
+        'bmc.kepler.Managers.SOC.SecureCore.FirmwareVerification', cb, true)
 end
 
 function bios_client:GetWatchdog2StatusObjects()
-    return get_non_virtual_interface_objects(self:get_bus(),
-                                             'bmc.kepler.Watchdog2.Status', true)
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Watchdog2.Status', true)
 end
 
 function bios_client:ForeachWatchdog2StatusObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(),
-                                                 'bmc.kepler.Watchdog2.Status',
-                                                 cb, true)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Watchdog2.Status', cb, true)
 end
 
 function bios_client:GetMemoryObjects()
-    return get_non_virtual_interface_objects(self:get_bus(),
-                                             'bmc.kepler.Systems.Memory', true)
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Memory', true)
 end
 
 function bios_client:ForeachMemoryObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(),
-                                                 'bmc.kepler.Systems.Memory',
-                                                 cb, true)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Memory', cb, true)
 end
 
 function bios_client:GetConfigObjects()
-    return get_non_virtual_interface_objects(self:get_bus(),
-                                             'bmc.kepler.Managers.TPCM.Config',
-                                             true)
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.TPCM.Config', true)
 end
 
 function bios_client:ForeachConfigObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(),
-                                                 'bmc.kepler.Managers.TPCM.Config',
-                                                 cb, true)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.TPCM.Config', cb, true)
 end
 
 function bios_client:GetUmsObjects()
-    return get_non_virtual_interface_objects(self:get_bus(),
-                                             'bmc.kepler.Managers.UsbDevice.Ums',
-                                             true)
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.UsbDevice.Ums', true)
 end
 
 function bios_client:ForeachUmsObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(),
-                                                 'bmc.kepler.Managers.UsbDevice.Ums',
-                                                 cb, true)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.UsbDevice.Ums', cb, true)
 end
 
 function bios_client:GetSmsObjects()
-    return get_non_virtual_interface_objects(self:get_bus(),
-                                             'bmc.kepler.Systems.Sms', true)
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Sms', true)
 end
 
 function bios_client:ForeachSmsObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(),
-                                                 'bmc.kepler.Systems.Sms', cb,
-                                                 true)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Sms', cb, true)
 end
 
 function bios_client:GetSmsStatusObjects()
-    return get_non_virtual_interface_objects(self:get_bus(),
-                                             'bmc.kepler.Systems.Sms.SmsStatus',
-                                             true)
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Sms.SmsStatus', true)
 end
 
 function bios_client:ForeachSmsStatusObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(),
-                                                 'bmc.kepler.Systems.Sms.SmsStatus',
-                                                 cb, true)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Sms.SmsStatus', cb, true)
 end
 
 function bios_client:GetMultihostObjects()
-    return get_non_virtual_interface_objects(self:get_bus(),
-                                             'bmc.kepler.Managers.Multihost',
-                                             true)
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Multihost', true)
 end
 
 function bios_client:ForeachMultihostObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(),
-                                                 'bmc.kepler.Managers.Multihost',
-                                                 cb, true)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Multihost', cb, true)
 end
 
 function bios_client:GetComponentObjects()
-    return get_non_virtual_interface_objects(self:get_bus(),
-                                             'bmc.kepler.Systems.Component',
-                                             true)
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Component', true)
 end
 
 function bios_client:ForeachComponentObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(),
-                                                 'bmc.kepler.Systems.Component',
-                                                 cb, true)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Component', cb, true)
 end
 
 function bios_client:GetPackageObjects()
-    return get_non_virtual_interface_objects(self:get_bus(),
-                                             'bmc.kepler.Managers.Package', true)
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Package', true)
 end
 
 function bios_client:ForeachPackageObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(),
-                                                 'bmc.kepler.Managers.Package',
-                                                 cb, true)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Package', cb, true)
 end
 
 function bios_client:GetUpdateServiceUpdateServiceObject()
-    return mdb.try_get_object(self:get_bus(), '/bmc/kepler/UpdateService',
-                              'bmc.kepler.UpdateService')
+    return mdb.try_get_object(self:get_bus(), '/bmc/kepler/UpdateService', 'bmc.kepler.UpdateService')
 end
 
 function bios_client:OnUpdateServiceInterfacesAdded(cb)
     local path_namespace = '/bmc/kepler/UpdateService'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
-                                             'bmc.kepler.UpdateService')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
+        'bmc.kepler.UpdateService')
 end
 
 function bios_client:OnUpdateServiceInterfacesRemoved(cb)
     local path_namespace = '/bmc/kepler/UpdateService'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
-                                               cb, 'bmc.kepler.UpdateService')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.UpdateService')
 end
 
 function bios_client:GetFirmwareInventoryFirmwareInventoryObject()
-    return mdb.try_get_object(self:get_bus(),
-                              '/bmc/kepler/UpdateService/FirmwareInventory',
-                              'bmc.kepler.UpdateService.FirmwareInventory')
+    return mdb.try_get_object(self:get_bus(), '/bmc/kepler/UpdateService/FirmwareInventory',
+        'bmc.kepler.UpdateService.FirmwareInventory')
 end
 
 function bios_client:OnFirmwareInventoryInterfacesAdded(cb)
     local path_namespace = '/bmc/kepler/UpdateService/FirmwareInventory'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
-                                             'bmc.kepler.UpdateService.FirmwareInventory')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
+        'bmc.kepler.UpdateService.FirmwareInventory')
 end
 
 function bios_client:OnFirmwareInventoryInterfacesRemoved(cb)
     local path_namespace = '/bmc/kepler/UpdateService/FirmwareInventory'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
-                                               cb,
-                                               'bmc.kepler.UpdateService.FirmwareInventory')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.UpdateService.FirmwareInventory')
 end
 
 function bios_client:GetFirmwareInfoFirmwareInfoObject(path_params)
-    return mdb.try_get_object(self:get_bus(), path_params and
-                                  ('/bmc/kepler/UpdateService/FirmwareInventory/' ..
-                                      path_params['Id']) or
-                                  '/bmc/kepler/UpdateService/FirmwareInventory/:Id',
-                              'bmc.kepler.UpdateService.FirmwareInfo')
+    return mdb.try_get_object(self:get_bus(),
+        path_params and ('/bmc/kepler/UpdateService/FirmwareInventory/' .. path_params['Id']) or
+            '/bmc/kepler/UpdateService/FirmwareInventory/:Id', 'bmc.kepler.UpdateService.FirmwareInfo')
 end
 
 function bios_client:OnFirmwareInfoInterfacesAdded(cb, path_params)
-    local path_namespace = path_params and
-                               ('/bmc/kepler/UpdateService/FirmwareInventory/' ..
-                                   path_params['Id']) or
+    local path_namespace = path_params and ('/bmc/kepler/UpdateService/FirmwareInventory/' .. path_params['Id']) or
                                '/bmc/kepler/UpdateService/FirmwareInventory'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
-                                             'bmc.kepler.UpdateService.FirmwareInfo')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
+        'bmc.kepler.UpdateService.FirmwareInfo')
 end
 
 function bios_client:OnFirmwareInfoInterfacesRemoved(cb, path_params)
-    local path_namespace = path_params and
-                               ('/bmc/kepler/UpdateService/FirmwareInventory/' ..
-                                   path_params['Id']) or
+    local path_namespace = path_params and ('/bmc/kepler/UpdateService/FirmwareInventory/' .. path_params['Id']) or
                                '/bmc/kepler/UpdateService/FirmwareInventory'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
-                                               cb,
-                                               'bmc.kepler.UpdateService.FirmwareInfo')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.UpdateService.FirmwareInfo')
 end
 
 function bios_client:GetFruCtrlFruCtrlObject(path_params)
-    return mdb.try_get_object(self:get_bus(), path_params and
-                                  ('/bmc/kepler/Systems/' ..
-                                      path_params['SystemId'] .. '/FruCtrl/' ..
-                                      path_params['Id']) or
-                                  '/bmc/kepler/Systems/:SystemId/FruCtrl/:Id',
-                              'bmc.kepler.Systems.FruCtrl')
+    return mdb.try_get_object(self:get_bus(),
+        path_params and ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/FruCtrl/' .. path_params['Id']) or
+            '/bmc/kepler/Systems/:SystemId/FruCtrl/:Id', 'bmc.kepler.Systems.FruCtrl')
 end
 
 function bios_client:OnFruCtrlPropertiesChanged(cb, path_params)
     local path_namespace = path_params and
-                               ('/bmc/kepler/Systems/' ..
-                                   path_params['SystemId'] .. '/FruCtrl/' ..
-                                   path_params['Id']) or '/bmc/kepler/Systems'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_properties_changed(self:get_bus(), path_namespace,
-                                               cb, 'bmc.kepler.Systems.FruCtrl',
-                                               {
-            "PowerState", "SysResetDetected"
-        })
+                               ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/FruCtrl/' .. path_params['Id']) or
+                               '/bmc/kepler/Systems'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_properties_changed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.Systems.FruCtrl', {'PowerState', 'SysResetDetected'})
 end
 
 function bios_client:OnFruCtrlInterfacesAdded(cb, path_params)
     local path_namespace = path_params and
-                               ('/bmc/kepler/Systems/' ..
-                                   path_params['SystemId'] .. '/FruCtrl/' ..
-                                   path_params['Id']) or '/bmc/kepler/Systems'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
-                                             'bmc.kepler.Systems.FruCtrl')
+                               ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/FruCtrl/' .. path_params['Id']) or
+                               '/bmc/kepler/Systems'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
+        'bmc.kepler.Systems.FruCtrl')
 end
 
 function bios_client:OnFruCtrlInterfacesRemoved(cb, path_params)
     local path_namespace = path_params and
-                               ('/bmc/kepler/Systems/' ..
-                                   path_params['SystemId'] .. '/FruCtrl/' ..
-                                   path_params['Id']) or '/bmc/kepler/Systems'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
-                                               cb, 'bmc.kepler.Systems.FruCtrl')
+                               ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/FruCtrl/' .. path_params['Id']) or
+                               '/bmc/kepler/Systems'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.Systems.FruCtrl')
 end
 
 function bios_client:OnDelayedPowerOnPolicyInterfacesAdded(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
-                                             'bmc.kepler.Systems.DelayedPowerOnPolicy')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Systems.DelayedPowerOnPolicy')
 end
 
 function bios_client:OnDelayedPowerOnPolicyInterfacesRemoved(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
-                                               'bmc.kepler.Systems.DelayedPowerOnPolicy')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Systems.DelayedPowerOnPolicy')
 end
 
 function bios_client:OnPowerOnLockInterfacesAdded(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
-                                             'bmc.kepler.Systems.PowerOnLock')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Systems.PowerOnLock')
 end
 
 function bios_client:OnPowerOnLockInterfacesRemoved(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
-                                               'bmc.kepler.Systems.PowerOnLock')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Systems.PowerOnLock')
 end
 
 function bios_client:OnFirmwareVerificationInterfacesAdded(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
-                                             'bmc.kepler.Managers.SOC.SecureCore.FirmwareVerification')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Managers.SOC.SecureCore.FirmwareVerification')
 end
 
 function bios_client:OnFirmwareVerificationInterfacesRemoved(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
-                                               'bmc.kepler.Managers.SOC.SecureCore.FirmwareVerification')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Managers.SOC.SecureCore.FirmwareVerification')
 end
 
 function bios_client:GetAccessorAccessorObject(path_params)
-    return mdb.try_get_object(self:get_bus(),
-                              path_params and
-                                  ('/bmc/kepler/Accessor/' .. path_params['Id']) or
-                                  '/bmc/kepler/Accessor/:Id',
-                              'bmc.kepler.Accessor')
+    return mdb.try_get_object(self:get_bus(), path_params and ('/bmc/kepler/Accessor/' .. path_params['Id']) or
+        '/bmc/kepler/Accessor/:Id', 'bmc.kepler.Accessor')
 end
 
 function bios_client:OnAccessorInterfacesAdded(cb, path_params)
-    local path_namespace = path_params and
-                               ('/bmc/kepler/Accessor/' .. path_params['Id']) or
-                               '/bmc/kepler/Accessor'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
-                                             'bmc.kepler.Accessor')
+    local path_namespace = path_params and ('/bmc/kepler/Accessor/' .. path_params['Id']) or '/bmc/kepler/Accessor'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
+        'bmc.kepler.Accessor')
 end
 
 function bios_client:OnAccessorInterfacesRemoved(cb, path_params)
-    local path_namespace = path_params and
-                               ('/bmc/kepler/Accessor/' .. path_params['Id']) or
-                               '/bmc/kepler/Accessor'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
-                                               cb, 'bmc.kepler.Accessor')
+    local path_namespace = path_params and ('/bmc/kepler/Accessor/' .. path_params['Id']) or '/bmc/kepler/Accessor'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.Accessor')
 end
 
 function bios_client:OnWatchdog2StatusInterfacesAdded(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
-                                             'bmc.kepler.Watchdog2.Status')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Watchdog2.Status')
 end
 
 function bios_client:OnWatchdog2StatusInterfacesRemoved(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
-                                               'bmc.kepler.Watchdog2.Status')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Watchdog2.Status')
 end
 
 function bios_client:GetEventsEventsObject(path_params)
-    return mdb.try_get_object(self:get_bus(), path_params and
-                                  ('/bmc/kepler/Systems/' ..
-                                      path_params['SystemId'] .. '/Events') or
-                                  '/bmc/kepler/Systems/:SystemId/Events',
-                              'bmc.kepler.Systems.Events')
+    return mdb.try_get_object(self:get_bus(),
+        path_params and ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/Events') or
+            '/bmc/kepler/Systems/:SystemId/Events', 'bmc.kepler.Systems.Events')
 end
 
 function bios_client:OnEventsInterfacesAdded(cb, path_params)
-    local path_namespace = path_params and
-                               ('/bmc/kepler/Systems/' ..
-                                   path_params['SystemId'] .. '/Events') or
+    local path_namespace = path_params and ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/Events') or
                                '/bmc/kepler/Systems'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
-                                             'bmc.kepler.Systems.Events')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
+        'bmc.kepler.Systems.Events')
 end
 
 function bios_client:OnEventsInterfacesRemoved(cb, path_params)
-    local path_namespace = path_params and
-                               ('/bmc/kepler/Systems/' ..
-                                   path_params['SystemId'] .. '/Events') or
+    local path_namespace = path_params and ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/Events') or
                                '/bmc/kepler/Systems'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
-                                               cb, 'bmc.kepler.Systems.Events')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.Systems.Events')
 end
 
 function bios_client:OnMemoryInterfacesAdded(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
-                                             'bmc.kepler.Systems.Memory')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Systems.Memory')
 end
 
 function bios_client:OnMemoryInterfacesRemoved(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
-                                               'bmc.kepler.Systems.Memory')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Systems.Memory')
 end
 
 function bios_client:GetDriveAddrInfoObject(path_params)
-    return mdb.try_get_object(self:get_bus(), path_params and
-                                  ('/bmc/kepler/Systems/' ..
-                                      path_params['SystemId'] ..
-                                      '/Storage/Drives/' .. path_params['Id']) or
-                                  '/bmc/kepler/Systems/:SystemId/Storage/Drives/:Id',
-                              'bmc.kepler.Systems.Storage.Drive.AddrInfo')
+    return mdb.try_get_object(self:get_bus(),
+        path_params and ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/Storage/Drives/' .. path_params['Id']) or
+            '/bmc/kepler/Systems/:SystemId/Storage/Drives/:Id', 'bmc.kepler.Systems.Storage.Drive.AddrInfo')
 end
 
 function bios_client:OnAddrInfoInterfacesAdded(cb, path_params)
     local path_namespace = path_params and
-                               ('/bmc/kepler/Systems/' ..
-                                   path_params['SystemId'] .. '/Storage/Drives/' ..
+                               ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/Storage/Drives/' ..
                                    path_params['Id']) or '/bmc/kepler/Systems'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
-                                             'bmc.kepler.Systems.Storage.Drive.AddrInfo')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
+        'bmc.kepler.Systems.Storage.Drive.AddrInfo')
 end
 
 function bios_client:OnAddrInfoInterfacesRemoved(cb, path_params)
     local path_namespace = path_params and
-                               ('/bmc/kepler/Systems/' ..
-                                   path_params['SystemId'] .. '/Storage/Drives/' ..
+                               ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/Storage/Drives/' ..
                                    path_params['Id']) or '/bmc/kepler/Systems'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
-                                               cb,
-                                               'bmc.kepler.Systems.Storage.Drive.AddrInfo')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.Systems.Storage.Drive.AddrInfo')
 end
 
 function bios_client:GetFirmwareActiveFirmwareActiveObject()
-    return mdb.try_get_object(self:get_bus(),
-                              '/bmc/kepler/UpdateService/FirmwareActive',
-                              'bmc.kepler.UpdateService.FirmwareActive')
+    return mdb.try_get_object(self:get_bus(), '/bmc/kepler/UpdateService/FirmwareActive',
+        'bmc.kepler.UpdateService.FirmwareActive')
 end
 
 function bios_client:OnFirmwareActiveInterfacesAdded(cb)
     local path_namespace = '/bmc/kepler/UpdateService/FirmwareActive'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
-                                             'bmc.kepler.UpdateService.FirmwareActive')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
+        'bmc.kepler.UpdateService.FirmwareActive')
 end
 
 function bios_client:OnFirmwareActiveInterfacesRemoved(cb)
     local path_namespace = '/bmc/kepler/UpdateService/FirmwareActive'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
-                                               cb,
-                                               'bmc.kepler.UpdateService.FirmwareActive')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.UpdateService.FirmwareActive')
 end
 
 function bios_client:OnConfigInterfacesAdded(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
-                                             'bmc.kepler.Managers.TPCM.Config')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Managers.TPCM.Config')
 end
 
 function bios_client:OnConfigInterfacesRemoved(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
-                                               'bmc.kepler.Managers.TPCM.Config')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Managers.TPCM.Config')
 end
 
 function bios_client:OnUmsInterfacesAdded(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
-                                             'bmc.kepler.Managers.UsbDevice.Ums')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Managers.UsbDevice.Ums')
 end
 
 function bios_client:OnUmsInterfacesRemoved(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
-                                               'bmc.kepler.Managers.UsbDevice.Ums')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Managers.UsbDevice.Ums')
 end
 
 function bios_client:OnSmsInterfacesAdded(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
-                                             'bmc.kepler.Systems.Sms')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Systems.Sms')
 end
 
 function bios_client:OnSmsInterfacesRemoved(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
-                                               'bmc.kepler.Systems.Sms')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Systems.Sms')
 end
 
 function bios_client:OnSmsStatusInterfacesAdded(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
-                                             'bmc.kepler.Systems.Sms.SmsStatus')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Systems.Sms.SmsStatus')
 end
 
 function bios_client:OnSmsStatusInterfacesRemoved(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
-                                               'bmc.kepler.Systems.Sms.SmsStatus')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Systems.Sms.SmsStatus')
 end
 
 function bios_client:OnMultihostInterfacesAdded(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
-                                             'bmc.kepler.Managers.Multihost')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Managers.Multihost')
 end
 
 function bios_client:OnMultihostInterfacesRemoved(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
-                                               'bmc.kepler.Managers.Multihost')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Managers.Multihost')
 end
 
 function bios_client:OnComponentInterfacesAdded(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
-                                             'bmc.kepler.Systems.Component')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Systems.Component')
 end
 
 function bios_client:OnComponentInterfacesRemoved(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
-                                               'bmc.kepler.Systems.Component')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Systems.Component')
 end
 
 function bios_client:GetFileFileObject(path_params)
-    return mdb.try_get_object(self:get_bus(), path_params and
-                                  ('/bmc/kepler/Managers/' .. path_params['Id'] ..
-                                      '/Security/File') or
-                                  '/bmc/kepler/Managers/:Id/Security/File',
-                              'bmc.kepler.Managers.Security.File')
+    return mdb.try_get_object(self:get_bus(),
+        path_params and ('/bmc/kepler/Managers/' .. path_params['Id'] .. '/Security/File') or
+            '/bmc/kepler/Managers/:Id/Security/File', 'bmc.kepler.Managers.Security.File')
 end
 
 function bios_client:OnFileInterfacesAdded(cb, path_params)
-    local path_namespace = path_params and
-                               ('/bmc/kepler/Managers/' .. path_params['Id'] ..
-                                   '/Security/File') or '/bmc/kepler/Managers'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
-                                             'bmc.kepler.Managers.Security.File')
+    local path_namespace = path_params and ('/bmc/kepler/Managers/' .. path_params['Id'] .. '/Security/File') or
+                               '/bmc/kepler/Managers'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
+        'bmc.kepler.Managers.Security.File')
 end
 
 function bios_client:OnFileInterfacesRemoved(cb, path_params)
-    local path_namespace = path_params and
-                               ('/bmc/kepler/Managers/' .. path_params['Id'] ..
-                                   '/Security/File') or '/bmc/kepler/Managers'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
-                                               cb,
-                                               'bmc.kepler.Managers.Security.File')
+    local path_namespace = path_params and ('/bmc/kepler/Managers/' .. path_params['Id'] .. '/Security/File') or
+                               '/bmc/kepler/Managers'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.Managers.Security.File')
 end
 
 function bios_client:GetProxyDriverObject(path_params)
-    return mdb.try_get_object(self:get_bus(), path_params and
-                                  ('/bmc/kepler/Managers/' .. path_params['Id'] ..
-                                      '/Security/Proxy') or
-                                  '/bmc/kepler/Managers/:Id/Security/Proxy',
-                              'bmc.kepler.Managers.Security.Proxy.Driver')
+    return mdb.try_get_object(self:get_bus(),
+        path_params and ('/bmc/kepler/Managers/' .. path_params['Id'] .. '/Security/Proxy') or
+            '/bmc/kepler/Managers/:Id/Security/Proxy', 'bmc.kepler.Managers.Security.Proxy.Driver')
 end
 
 function bios_client:OnDriverInterfacesAdded(cb, path_params)
-    local path_namespace = path_params and
-                               ('/bmc/kepler/Managers/' .. path_params['Id'] ..
-                                   '/Security/Proxy') or '/bmc/kepler/Managers'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
-                                             'bmc.kepler.Managers.Security.Proxy.Driver')
+    local path_namespace = path_params and ('/bmc/kepler/Managers/' .. path_params['Id'] .. '/Security/Proxy') or
+                               '/bmc/kepler/Managers'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
+        'bmc.kepler.Managers.Security.Proxy.Driver')
 end
 
 function bios_client:OnDriverInterfacesRemoved(cb, path_params)
-    local path_namespace = path_params and
-                               ('/bmc/kepler/Managers/' .. path_params['Id'] ..
-                                   '/Security/Proxy') or '/bmc/kepler/Managers'
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
-                                               cb,
-                                               'bmc.kepler.Managers.Security.Proxy.Driver')
+    local path_namespace = path_params and ('/bmc/kepler/Managers/' .. path_params['Id'] .. '/Security/Proxy') or
+                               '/bmc/kepler/Managers'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.Managers.Security.Proxy.Driver')
 end
 
 function bios_client:OnPackageInterfacesAdded(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
-                                             'bmc.kepler.Managers.Package')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Managers.Package')
 end
 
 function bios_client:OnPackageInterfacesRemoved(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
-                                               'bmc.kepler.Managers.Package')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Managers.Package')
 end
 
 ---@param FilePath string
 ---@param AdditionalOptions UpdateService.Object
 ---@return UpdateService.StartUpgradeRsp
-function bios_client:UpdateServiceUpdateServiceStartUpgrade(ctx, FilePath,
-                                                            AdditionalOptions)
-    local req =
-        UpdateService.StartUpgradeReq.new(FilePath, AdditionalOptions):validate()
+function bios_client:UpdateServiceUpdateServiceStartUpgrade(ctx, FilePath, AdditionalOptions)
+    local req = UpdateService.StartUpgradeReq.new(FilePath, AdditionalOptions):validate()
     local obj = self:GetUpdateServiceUpdateServiceObject()
 
-    return UpdateService.StartUpgradeRsp.new(
-               obj:StartUpgrade(ctx, req:unpack(true)))
+    return UpdateService.StartUpgradeRsp.new(obj:StartUpgrade(ctx, req:unpack(true)))
 end
 
-function bios_client:PUpdateServiceUpdateServiceStartUpgrade(ctx, FilePath,
-                                                             AdditionalOptions)
+function bios_client:PUpdateServiceUpdateServiceStartUpgrade(ctx, FilePath, AdditionalOptions)
     return pcall(function()
-        local req = UpdateService.StartUpgradeReq.new(FilePath,
-                                                      AdditionalOptions):validate()
+        local req = UpdateService.StartUpgradeReq.new(FilePath, AdditionalOptions):validate()
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
-        return UpdateService.StartUpgradeRsp.new(
-                   obj:StartUpgrade(ctx, req:unpack(true)))
+        return UpdateService.StartUpgradeRsp.new(obj:StartUpgrade(ctx, req:unpack(true)))
+    end)
+end
+
+---@param UpgradeOptions UpdateService.Object
+---@param Packages UpdateService.ParallelUpgradePackages[]
+---@return UpdateService.ParallelUpdateRsp
+function bios_client:UpdateServiceUpdateServiceParallelUpdate(ctx, UpgradeOptions, Packages)
+    local req = UpdateService.ParallelUpdateReq.new(UpgradeOptions, Packages):validate()
+    local obj = self:GetUpdateServiceUpdateServiceObject()
+
+    return UpdateService.ParallelUpdateRsp.new(obj:ParallelUpdate(ctx, req:unpack(true)))
+end
+
+function bios_client:PUpdateServiceUpdateServiceParallelUpdate(ctx, UpgradeOptions, Packages)
+    return pcall(function()
+        local req = UpdateService.ParallelUpdateReq.new(UpgradeOptions, Packages):validate()
+        local obj = self:GetUpdateServiceUpdateServiceObject()
+
+        return UpdateService.ParallelUpdateRsp.new(obj:ParallelUpdate(ctx, req:unpack(true)))
     end)
 end
 
@@ -631,33 +505,23 @@ end
 ---@param PrepareResult integer
 ---@param AdditionalOptions UpdateService.Object
 ---@return UpdateService.PrepareReplyRsp
-function bios_client:UpdateServiceUpdateServicePrepareReply(ctx, SystemId,
-                                                            FirmwareType,
-                                                            VersionStr,
-                                                            PrepareResult,
-                                                            AdditionalOptions)
-    local req = UpdateService.PrepareReplyReq.new(SystemId, FirmwareType,
-                                                  VersionStr, PrepareResult,
-                                                  AdditionalOptions):validate()
+function bios_client:UpdateServiceUpdateServicePrepareReply(ctx, SystemId, FirmwareType, VersionStr, PrepareResult,
+    AdditionalOptions)
+    local req =
+        UpdateService.PrepareReplyReq.new(SystemId, FirmwareType, VersionStr, PrepareResult, AdditionalOptions):validate()
     local obj = self:GetUpdateServiceUpdateServiceObject()
 
-    return UpdateService.PrepareReplyRsp.new(
-               obj:PrepareReply(ctx, req:unpack(true)))
+    return UpdateService.PrepareReplyRsp.new(obj:PrepareReply(ctx, req:unpack(true)))
 end
 
-function bios_client:PUpdateServiceUpdateServicePrepareReply(ctx, SystemId,
-                                                             FirmwareType,
-                                                             VersionStr,
-                                                             PrepareResult,
-                                                             AdditionalOptions)
+function bios_client:PUpdateServiceUpdateServicePrepareReply(ctx, SystemId, FirmwareType, VersionStr, PrepareResult,
+    AdditionalOptions)
     return pcall(function()
-        local req = UpdateService.PrepareReplyReq.new(SystemId, FirmwareType,
-                                                      VersionStr, PrepareResult,
-                                                      AdditionalOptions):validate()
+        local req = UpdateService.PrepareReplyReq.new(SystemId, FirmwareType, VersionStr, PrepareResult,
+            AdditionalOptions):validate()
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
-        return UpdateService.PrepareReplyRsp.new(
-                   obj:PrepareReply(ctx, req:unpack(true)))
+        return UpdateService.PrepareReplyRsp.new(obj:PrepareReply(ctx, req:unpack(true)))
     end)
 end
 
@@ -666,31 +530,22 @@ end
 ---@param ProcessResult integer
 ---@param AdditionalOptions UpdateService.Object
 ---@return UpdateService.ProcessReplyRsp
-function bios_client:UpdateServiceUpdateServiceProcessReply(ctx, SystemId,
-                                                            FirmwareType,
-                                                            ProcessResult,
-                                                            AdditionalOptions)
-    local req = UpdateService.ProcessReplyReq.new(SystemId, FirmwareType,
-                                                  ProcessResult,
-                                                  AdditionalOptions):validate()
+function bios_client:UpdateServiceUpdateServiceProcessReply(ctx, SystemId, FirmwareType, ProcessResult,
+    AdditionalOptions)
+    local req = UpdateService.ProcessReplyReq.new(SystemId, FirmwareType, ProcessResult, AdditionalOptions):validate()
     local obj = self:GetUpdateServiceUpdateServiceObject()
 
-    return UpdateService.ProcessReplyRsp.new(
-               obj:ProcessReply(ctx, req:unpack(true)))
+    return UpdateService.ProcessReplyRsp.new(obj:ProcessReply(ctx, req:unpack(true)))
 end
 
-function bios_client:PUpdateServiceUpdateServiceProcessReply(ctx, SystemId,
-                                                             FirmwareType,
-                                                             ProcessResult,
-                                                             AdditionalOptions)
+function bios_client:PUpdateServiceUpdateServiceProcessReply(ctx, SystemId, FirmwareType, ProcessResult,
+    AdditionalOptions)
     return pcall(function()
-        local req = UpdateService.ProcessReplyReq.new(SystemId, FirmwareType,
-                                                      ProcessResult,
-                                                      AdditionalOptions):validate()
+        local req =
+            UpdateService.ProcessReplyReq.new(SystemId, FirmwareType, ProcessResult, AdditionalOptions):validate()
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
-        return UpdateService.ProcessReplyRsp.new(
-                   obj:ProcessReply(ctx, req:unpack(true)))
+        return UpdateService.ProcessReplyRsp.new(obj:ProcessReply(ctx, req:unpack(true)))
     end)
 end
 
@@ -699,30 +554,19 @@ end
 ---@param FinishResult integer
 ---@param AdditionalOptions UpdateService.Object
 ---@return UpdateService.FinishReplyRsp
-function bios_client:UpdateServiceUpdateServiceFinishReply(ctx, SystemId,
-                                                           FirmwareType,
-                                                           FinishResult,
-                                                           AdditionalOptions)
-    local req = UpdateService.FinishReplyReq.new(SystemId, FirmwareType,
-                                                 FinishResult, AdditionalOptions):validate()
+function bios_client:UpdateServiceUpdateServiceFinishReply(ctx, SystemId, FirmwareType, FinishResult, AdditionalOptions)
+    local req = UpdateService.FinishReplyReq.new(SystemId, FirmwareType, FinishResult, AdditionalOptions):validate()
     local obj = self:GetUpdateServiceUpdateServiceObject()
 
-    return UpdateService.FinishReplyRsp.new(
-               obj:FinishReply(ctx, req:unpack(true)))
+    return UpdateService.FinishReplyRsp.new(obj:FinishReply(ctx, req:unpack(true)))
 end
 
-function bios_client:PUpdateServiceUpdateServiceFinishReply(ctx, SystemId,
-                                                            FirmwareType,
-                                                            FinishResult,
-                                                            AdditionalOptions)
+function bios_client:PUpdateServiceUpdateServiceFinishReply(ctx, SystemId, FirmwareType, FinishResult, AdditionalOptions)
     return pcall(function()
-        local req = UpdateService.FinishReplyReq.new(SystemId, FirmwareType,
-                                                     FinishResult,
-                                                     AdditionalOptions):validate()
+        local req = UpdateService.FinishReplyReq.new(SystemId, FirmwareType, FinishResult, AdditionalOptions):validate()
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
-        return UpdateService.FinishReplyRsp.new(
-                   obj:FinishReply(ctx, req:unpack(true)))
+        return UpdateService.FinishReplyRsp.new(obj:FinishReply(ctx, req:unpack(true)))
     end)
 end
 
@@ -733,41 +577,23 @@ end
 ---@param ResultDetail string
 ---@param AdditionalOptions UpdateService.Object
 ---@return UpdateService.UpdateUpgradeStatusRsp
-function bios_client:UpdateServiceUpdateServiceUpdateUpgradeStatus(ctx,
-                                                                   SystemId,
-                                                                   FirmwareType,
-                                                                   ResultCode,
-                                                                   Progress,
-                                                                   ResultDetail,
-                                                                   AdditionalOptions)
-    local req = UpdateService.UpdateUpgradeStatusReq.new(SystemId, FirmwareType,
-                                                         ResultCode, Progress,
-                                                         ResultDetail,
-                                                         AdditionalOptions):validate()
+function bios_client:UpdateServiceUpdateServiceUpdateUpgradeStatus(ctx, SystemId, FirmwareType, ResultCode, Progress,
+    ResultDetail, AdditionalOptions)
+    local req = UpdateService.UpdateUpgradeStatusReq.new(SystemId, FirmwareType, ResultCode, Progress, ResultDetail,
+        AdditionalOptions):validate()
     local obj = self:GetUpdateServiceUpdateServiceObject()
 
-    return UpdateService.UpdateUpgradeStatusRsp.new(
-               obj:UpdateUpgradeStatus(ctx, req:unpack(true)))
+    return UpdateService.UpdateUpgradeStatusRsp.new(obj:UpdateUpgradeStatus(ctx, req:unpack(true)))
 end
 
-function bios_client:PUpdateServiceUpdateServiceUpdateUpgradeStatus(ctx,
-                                                                    SystemId,
-                                                                    FirmwareType,
-                                                                    ResultCode,
-                                                                    Progress,
-                                                                    ResultDetail,
-                                                                    AdditionalOptions)
+function bios_client:PUpdateServiceUpdateServiceUpdateUpgradeStatus(ctx, SystemId, FirmwareType, ResultCode, Progress,
+    ResultDetail, AdditionalOptions)
     return pcall(function()
-        local req = UpdateService.UpdateUpgradeStatusReq.new(SystemId,
-                                                             FirmwareType,
-                                                             ResultCode,
-                                                             Progress,
-                                                             ResultDetail,
-                                                             AdditionalOptions):validate()
+        local req = UpdateService.UpdateUpgradeStatusReq.new(SystemId, FirmwareType, ResultCode, Progress, ResultDetail,
+            AdditionalOptions):validate()
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
-        return UpdateService.UpdateUpgradeStatusRsp.new(
-                   obj:UpdateUpgradeStatus(ctx, req:unpack(true)))
+        return UpdateService.UpdateUpgradeStatusRsp.new(obj:UpdateUpgradeStatus(ctx, req:unpack(true)))
     end)
 end
 
@@ -777,8 +603,7 @@ function bios_client:UpdateServiceUpdateServiceGetUpgradeStatus(ctx, TaskId)
     local req = UpdateService.GetUpgradeStatusReq.new(TaskId):validate()
     local obj = self:GetUpdateServiceUpdateServiceObject()
 
-    return UpdateService.GetUpgradeStatusRsp.new(
-               obj:GetUpgradeStatus(ctx, req:unpack(true)))
+    return UpdateService.GetUpgradeStatusRsp.new(obj:GetUpgradeStatus(ctx, req:unpack(true)))
 end
 
 function bios_client:PUpdateServiceUpdateServiceGetUpgradeStatus(ctx, TaskId)
@@ -786,8 +611,7 @@ function bios_client:PUpdateServiceUpdateServiceGetUpgradeStatus(ctx, TaskId)
         local req = UpdateService.GetUpgradeStatusReq.new(TaskId):validate()
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
-        return UpdateService.GetUpgradeStatusRsp.new(
-                   obj:GetUpgradeStatus(ctx, req:unpack(true)))
+        return UpdateService.GetUpgradeStatusRsp.new(obj:GetUpgradeStatus(ctx, req:unpack(true)))
     end)
 end
 
@@ -806,8 +630,7 @@ function bios_client:PUpdateServiceUpdateServiceRollback(ctx, SystemId, Id)
         local req = UpdateService.RollbackReq.new(SystemId, Id):validate()
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
-        return UpdateService.RollbackRsp
-                   .new(obj:Rollback(ctx, req:unpack(true)))
+        return UpdateService.RollbackRsp.new(obj:Rollback(ctx, req:unpack(true)))
     end)
 end
 
@@ -833,48 +656,37 @@ end
 ---@param FilePath string
 ---@param FirmwareType string
 ---@return UpdateService.CheckFirmwareTypeRsp
-function bios_client:UpdateServiceUpdateServiceCheckFirmwareType(ctx, FilePath,
-                                                                 FirmwareType)
-    local req =
-        UpdateService.CheckFirmwareTypeReq.new(FilePath, FirmwareType):validate()
+function bios_client:UpdateServiceUpdateServiceCheckFirmwareType(ctx, FilePath, FirmwareType)
+    local req = UpdateService.CheckFirmwareTypeReq.new(FilePath, FirmwareType):validate()
     local obj = self:GetUpdateServiceUpdateServiceObject()
 
-    return UpdateService.CheckFirmwareTypeRsp.new(
-               obj:CheckFirmwareType(ctx, req:unpack(true)))
+    return UpdateService.CheckFirmwareTypeRsp.new(obj:CheckFirmwareType(ctx, req:unpack(true)))
 end
 
-function bios_client:PUpdateServiceUpdateServiceCheckFirmwareType(ctx, FilePath,
-                                                                  FirmwareType)
+function bios_client:PUpdateServiceUpdateServiceCheckFirmwareType(ctx, FilePath, FirmwareType)
     return pcall(function()
-        local req = UpdateService.CheckFirmwareTypeReq.new(FilePath,
-                                                           FirmwareType):validate()
+        local req = UpdateService.CheckFirmwareTypeReq.new(FilePath, FirmwareType):validate()
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
-        return UpdateService.CheckFirmwareTypeRsp.new(
-                   obj:CheckFirmwareType(ctx, req:unpack(true)))
+        return UpdateService.CheckFirmwareTypeRsp.new(obj:CheckFirmwareType(ctx, req:unpack(true)))
     end)
 end
 
 ---@param FilePath string
 ---@return UpdateService.ParseFirmwarePackageRsp
-function bios_client:UpdateServiceUpdateServiceParseFirmwarePackage(ctx,
-                                                                    FilePath)
+function bios_client:UpdateServiceUpdateServiceParseFirmwarePackage(ctx, FilePath)
     local req = UpdateService.ParseFirmwarePackageReq.new(FilePath):validate()
     local obj = self:GetUpdateServiceUpdateServiceObject()
 
-    return UpdateService.ParseFirmwarePackageRsp.new(
-               obj:ParseFirmwarePackage(ctx, req:unpack(true)))
+    return UpdateService.ParseFirmwarePackageRsp.new(obj:ParseFirmwarePackage(ctx, req:unpack(true)))
 end
 
-function bios_client:PUpdateServiceUpdateServiceParseFirmwarePackage(ctx,
-                                                                     FilePath)
+function bios_client:PUpdateServiceUpdateServiceParseFirmwarePackage(ctx, FilePath)
     return pcall(function()
-        local req =
-            UpdateService.ParseFirmwarePackageReq.new(FilePath):validate()
+        local req = UpdateService.ParseFirmwarePackageReq.new(FilePath):validate()
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
-        return UpdateService.ParseFirmwarePackageRsp.new(
-                   obj:ParseFirmwarePackage(ctx, req:unpack(true)))
+        return UpdateService.ParseFirmwarePackageRsp.new(obj:ParseFirmwarePackage(ctx, req:unpack(true)))
     end)
 end
 
@@ -883,26 +695,19 @@ end
 ---@param Capability integer
 ---@param MaxPackageSizeMiB integer
 ---@return FirmwareInventory.AddRsp
-function bios_client:FirmwareInventoryFirmwareInventoryAdd(ctx,
-                                                           FirmwareInfoTable,
-                                                           Updateable,
-                                                           Capability,
-                                                           MaxPackageSizeMiB)
-    local req = FirmwareInventory.AddReq.new(FirmwareInfoTable, Updateable,
-                                             Capability, MaxPackageSizeMiB):validate()
+function bios_client:FirmwareInventoryFirmwareInventoryAdd(ctx, FirmwareInfoTable, Updateable, Capability,
+    MaxPackageSizeMiB)
+    local req = FirmwareInventory.AddReq.new(FirmwareInfoTable, Updateable, Capability, MaxPackageSizeMiB):validate()
     local obj = self:GetFirmwareInventoryFirmwareInventoryObject()
 
     return FirmwareInventory.AddRsp.new(obj:Add(ctx, req:unpack(true)))
 end
 
-function bios_client:PFirmwareInventoryFirmwareInventoryAdd(ctx,
-                                                            FirmwareInfoTable,
-                                                            Updateable,
-                                                            Capability,
-                                                            MaxPackageSizeMiB)
+function bios_client:PFirmwareInventoryFirmwareInventoryAdd(ctx, FirmwareInfoTable, Updateable, Capability,
+    MaxPackageSizeMiB)
     return pcall(function()
-        local req = FirmwareInventory.AddReq.new(FirmwareInfoTable, Updateable,
-                                                 Capability, MaxPackageSizeMiB):validate()
+        local req =
+            FirmwareInventory.AddReq.new(FirmwareInfoTable, Updateable, Capability, MaxPackageSizeMiB):validate()
         local obj = self:GetFirmwareInventoryFirmwareInventoryObject()
 
         return FirmwareInventory.AddRsp.new(obj:Add(ctx, req:unpack(true)))
@@ -923,27 +728,23 @@ function bios_client:PFirmwareInventoryFirmwareInventoryDelete(ctx, Id)
         local req = FirmwareInventory.DeleteReq.new(Id):validate()
         local obj = self:GetFirmwareInventoryFirmwareInventoryObject()
 
-        return FirmwareInventory.DeleteRsp
-                   .new(obj:Delete(ctx, req:unpack(true)))
+        return FirmwareInventory.DeleteRsp.new(obj:Delete(ctx, req:unpack(true)))
     end)
 end
 
 ---@param PowerCtrlType string
 ---@param RestartCause string
 ---@return FruCtrl.PowerCtrlRsp
-function bios_client:FruCtrlFruCtrlPowerCtrl(ctx, path_params, PowerCtrlType,
-                                             RestartCause)
+function bios_client:FruCtrlFruCtrlPowerCtrl(ctx, path_params, PowerCtrlType, RestartCause)
     local req = FruCtrl.PowerCtrlReq.new(PowerCtrlType, RestartCause):validate()
     local obj = self:GetFruCtrlFruCtrlObject(path_params)
 
     return FruCtrl.PowerCtrlRsp.new(obj:PowerCtrl(ctx, req:unpack(true)))
 end
 
-function bios_client:PFruCtrlFruCtrlPowerCtrl(ctx, path_params, PowerCtrlType,
-                                              RestartCause)
+function bios_client:PFruCtrlFruCtrlPowerCtrl(ctx, path_params, PowerCtrlType, RestartCause)
     return pcall(function()
-        local req =
-            FruCtrl.PowerCtrlReq.new(PowerCtrlType, RestartCause):validate()
+        local req = FruCtrl.PowerCtrlReq.new(PowerCtrlType, RestartCause):validate()
         local obj = self:GetFruCtrlFruCtrlObject(path_params)
 
         return FruCtrl.PowerCtrlRsp.new(obj:PowerCtrl(ctx, req:unpack(true)))
@@ -955,34 +756,21 @@ end
 ---@param EffectivePeriod string
 ---@param Priority integer
 ---@return FruCtrl.SetPowerOnStrategyExceptionsRsp
-function bios_client:FruCtrlFruCtrlSetPowerOnStrategyExceptions(ctx,
-                                                                path_params,
-                                                                Reason, Execute,
-                                                                EffectivePeriod,
-                                                                Priority)
-    local req = FruCtrl.SetPowerOnStrategyExceptionsReq.new(Reason, Execute,
-                                                            EffectivePeriod,
-                                                            Priority):validate()
+function bios_client:FruCtrlFruCtrlSetPowerOnStrategyExceptions(ctx, path_params, Reason, Execute, EffectivePeriod,
+    Priority)
+    local req = FruCtrl.SetPowerOnStrategyExceptionsReq.new(Reason, Execute, EffectivePeriod, Priority):validate()
     local obj = self:GetFruCtrlFruCtrlObject(path_params)
 
-    return FruCtrl.SetPowerOnStrategyExceptionsRsp.new(
-               obj:SetPowerOnStrategyExceptions(ctx, req:unpack(true)))
+    return FruCtrl.SetPowerOnStrategyExceptionsRsp.new(obj:SetPowerOnStrategyExceptions(ctx, req:unpack(true)))
 end
 
-function bios_client:PFruCtrlFruCtrlSetPowerOnStrategyExceptions(ctx,
-                                                                 path_params,
-                                                                 Reason,
-                                                                 Execute,
-                                                                 EffectivePeriod,
-                                                                 Priority)
+function bios_client:PFruCtrlFruCtrlSetPowerOnStrategyExceptions(ctx, path_params, Reason, Execute, EffectivePeriod,
+    Priority)
     return pcall(function()
-        local req = FruCtrl.SetPowerOnStrategyExceptionsReq.new(Reason, Execute,
-                                                                EffectivePeriod,
-                                                                Priority):validate()
+        local req = FruCtrl.SetPowerOnStrategyExceptionsReq.new(Reason, Execute, EffectivePeriod, Priority):validate()
         local obj = self:GetFruCtrlFruCtrlObject(path_params)
 
-        return FruCtrl.SetPowerOnStrategyExceptionsRsp.new(
-                   obj:SetPowerOnStrategyExceptions(ctx, req:unpack(true)))
+        return FruCtrl.SetPowerOnStrategyExceptionsRsp.new(obj:SetPowerOnStrategyExceptions(ctx, req:unpack(true)))
     end)
 end
 
@@ -1008,25 +796,19 @@ end
 ---@param RestartCause string
 ---@param FruID integer
 ---@return FruCtrl.FruPowerCtrlRsp
-function bios_client:FruCtrlFruCtrlFruPowerCtrl(ctx, path_params, PowerCtrlType,
-                                                RestartCause, FruID)
-    local req =
-        FruCtrl.FruPowerCtrlReq.new(PowerCtrlType, RestartCause, FruID):validate()
+function bios_client:FruCtrlFruCtrlFruPowerCtrl(ctx, path_params, PowerCtrlType, RestartCause, FruID)
+    local req = FruCtrl.FruPowerCtrlReq.new(PowerCtrlType, RestartCause, FruID):validate()
     local obj = self:GetFruCtrlFruCtrlObject(path_params)
 
     return FruCtrl.FruPowerCtrlRsp.new(obj:FruPowerCtrl(ctx, req:unpack(true)))
 end
 
-function bios_client:PFruCtrlFruCtrlFruPowerCtrl(ctx, path_params,
-                                                 PowerCtrlType, RestartCause,
-                                                 FruID)
+function bios_client:PFruCtrlFruCtrlFruPowerCtrl(ctx, path_params, PowerCtrlType, RestartCause, FruID)
     return pcall(function()
-        local req = FruCtrl.FruPowerCtrlReq.new(PowerCtrlType, RestartCause,
-                                                FruID):validate()
+        local req = FruCtrl.FruPowerCtrlReq.new(PowerCtrlType, RestartCause, FruID):validate()
         local obj = self:GetFruCtrlFruCtrlObject(path_params)
 
-        return FruCtrl.FruPowerCtrlRsp.new(
-                   obj:FruPowerCtrl(ctx, req:unpack(true)))
+        return FruCtrl.FruPowerCtrlRsp.new(obj:FruPowerCtrl(ctx, req:unpack(true)))
     end)
 end
 
@@ -1035,20 +817,16 @@ end
 ---@param ObjectIndex integer
 ---@param MockState integer
 ---@return Events.MockEventRsp
-function bios_client:EventsEventsMockEvent(ctx, path_params, EventCode, Enabled,
-                                           ObjectIndex, MockState)
-    local req = Events.MockEventReq.new(EventCode, Enabled, ObjectIndex,
-                                        MockState):validate()
+function bios_client:EventsEventsMockEvent(ctx, path_params, EventCode, Enabled, ObjectIndex, MockState)
+    local req = Events.MockEventReq.new(EventCode, Enabled, ObjectIndex, MockState):validate()
     local obj = self:GetEventsEventsObject(path_params)
 
     return Events.MockEventRsp.new(obj:MockEvent(ctx, req:unpack(true)))
 end
 
-function bios_client:PEventsEventsMockEvent(ctx, path_params, EventCode,
-                                            Enabled, ObjectIndex, MockState)
+function bios_client:PEventsEventsMockEvent(ctx, path_params, EventCode, Enabled, ObjectIndex, MockState)
     return pcall(function()
-        local req = Events.MockEventReq.new(EventCode, Enabled, ObjectIndex,
-                                            MockState):validate()
+        local req = Events.MockEventReq.new(EventCode, Enabled, ObjectIndex, MockState):validate()
         local obj = self:GetEventsEventsObject(path_params)
 
         return Events.MockEventRsp.new(obj:MockEvent(ctx, req:unpack(true)))
@@ -1059,24 +837,19 @@ end
 ---@param Count integer
 ---@param QueryParameters Events.KeyValueTable[]
 ---@return Events.GetAlarmListRsp
-function bios_client:EventsEventsGetAlarmList(ctx, path_params, StartId, Count,
-                                              QueryParameters)
-    local req =
-        Events.GetAlarmListReq.new(StartId, Count, QueryParameters):validate()
+function bios_client:EventsEventsGetAlarmList(ctx, path_params, StartId, Count, QueryParameters)
+    local req = Events.GetAlarmListReq.new(StartId, Count, QueryParameters):validate()
     local obj = self:GetEventsEventsObject(path_params)
 
     return Events.GetAlarmListRsp.new(obj:GetAlarmList(ctx, req:unpack(true)))
 end
 
-function bios_client:PEventsEventsGetAlarmList(ctx, path_params, StartId, Count,
-                                               QueryParameters)
+function bios_client:PEventsEventsGetAlarmList(ctx, path_params, StartId, Count, QueryParameters)
     return pcall(function()
-        local req =
-            Events.GetAlarmListReq.new(StartId, Count, QueryParameters):validate()
+        local req = Events.GetAlarmListReq.new(StartId, Count, QueryParameters):validate()
         local obj = self:GetEventsEventsObject(path_params)
 
-        return Events.GetAlarmListRsp.new(
-                   obj:GetAlarmList(ctx, req:unpack(true)))
+        return Events.GetAlarmListRsp.new(obj:GetAlarmList(ctx, req:unpack(true)))
     end)
 end
 
@@ -1084,24 +857,19 @@ end
 ---@param Count integer
 ---@param QueryParameters Events.KeyValueTable[]
 ---@return Events.GetEventListRsp
-function bios_client:EventsEventsGetEventList(ctx, path_params, StartId, Count,
-                                              QueryParameters)
-    local req =
-        Events.GetEventListReq.new(StartId, Count, QueryParameters):validate()
+function bios_client:EventsEventsGetEventList(ctx, path_params, StartId, Count, QueryParameters)
+    local req = Events.GetEventListReq.new(StartId, Count, QueryParameters):validate()
     local obj = self:GetEventsEventsObject(path_params)
 
     return Events.GetEventListRsp.new(obj:GetEventList(ctx, req:unpack(true)))
 end
 
-function bios_client:PEventsEventsGetEventList(ctx, path_params, StartId, Count,
-                                               QueryParameters)
+function bios_client:PEventsEventsGetEventList(ctx, path_params, StartId, Count, QueryParameters)
     return pcall(function()
-        local req =
-            Events.GetEventListReq.new(StartId, Count, QueryParameters):validate()
+        local req = Events.GetEventListReq.new(StartId, Count, QueryParameters):validate()
         local obj = self:GetEventsEventsObject(path_params)
 
-        return Events.GetEventListRsp.new(
-                   obj:GetEventList(ctx, req:unpack(true)))
+        return Events.GetEventListRsp.new(obj:GetEventList(ctx, req:unpack(true)))
     end)
 end
 
@@ -1139,19 +907,16 @@ end
 ---@param MaskState integer
 ---@param Mode integer
 ---@return Events.MaskEventRsp
-function bios_client:EventsEventsMaskEvent(ctx, path_params, EventCode,
-                                           MaskState, Mode)
+function bios_client:EventsEventsMaskEvent(ctx, path_params, EventCode, MaskState, Mode)
     local req = Events.MaskEventReq.new(EventCode, MaskState, Mode):validate()
     local obj = self:GetEventsEventsObject(path_params)
 
     return Events.MaskEventRsp.new(obj:MaskEvent(ctx, req:unpack(true)))
 end
 
-function bios_client:PEventsEventsMaskEvent(ctx, path_params, EventCode,
-                                            MaskState, Mode)
+function bios_client:PEventsEventsMaskEvent(ctx, path_params, EventCode, MaskState, Mode)
     return pcall(function()
-        local req =
-            Events.MaskEventReq.new(EventCode, MaskState, Mode):validate()
+        local req = Events.MaskEventReq.new(EventCode, MaskState, Mode):validate()
         local obj = self:GetEventsEventsObject(path_params)
 
         return Events.MaskEventRsp.new(obj:MaskEvent(ctx, req:unpack(true)))
@@ -1215,8 +980,7 @@ function bios_client:EventsEventsCheckEventName(ctx, path_params, EventName)
     local req = Events.CheckEventNameReq.new(EventName):validate()
     local obj = self:GetEventsEventsObject(path_params)
 
-    return Events.CheckEventNameRsp.new(
-               obj:CheckEventName(ctx, req:unpack(true)))
+    return Events.CheckEventNameRsp.new(obj:CheckEventName(ctx, req:unpack(true)))
 end
 
 function bios_client:PEventsEventsCheckEventName(ctx, path_params, EventName)
@@ -1224,8 +988,7 @@ function bios_client:PEventsEventsCheckEventName(ctx, path_params, EventName)
         local req = Events.CheckEventNameReq.new(EventName):validate()
         local obj = self:GetEventsEventsObject(path_params)
 
-        return Events.CheckEventNameRsp.new(
-                   obj:CheckEventName(ctx, req:unpack(true)))
+        return Events.CheckEventNameRsp.new(obj:CheckEventName(ctx, req:unpack(true)))
     end)
 end
 
@@ -1243,55 +1006,45 @@ function bios_client:PEventsEventsSetAlarmName(ctx, path_params, AlarmName)
         local req = Events.SetAlarmNameReq.new(AlarmName):validate()
         local obj = self:GetEventsEventsObject(path_params)
 
-        return Events.SetAlarmNameRsp.new(
-                   obj:SetAlarmName(ctx, req:unpack(true)))
+        return Events.SetAlarmNameRsp.new(obj:SetAlarmName(ctx, req:unpack(true)))
     end)
 end
 
 ---@param EventCode string
 ---@param Severity integer
 ---@return Events.SetEventSeverityRsp
-function bios_client:EventsEventsSetEventSeverity(ctx, path_params, EventCode,
-                                                  Severity)
+function bios_client:EventsEventsSetEventSeverity(ctx, path_params, EventCode, Severity)
     local req = Events.SetEventSeverityReq.new(EventCode, Severity):validate()
     local obj = self:GetEventsEventsObject(path_params)
 
-    return Events.SetEventSeverityRsp.new(
-               obj:SetEventSeverity(ctx, req:unpack(true)))
+    return Events.SetEventSeverityRsp.new(obj:SetEventSeverity(ctx, req:unpack(true)))
 end
 
-function bios_client:PEventsEventsSetEventSeverity(ctx, path_params, EventCode,
-                                                   Severity)
+function bios_client:PEventsEventsSetEventSeverity(ctx, path_params, EventCode, Severity)
     return pcall(function()
-        local req =
-            Events.SetEventSeverityReq.new(EventCode, Severity):validate()
+        local req = Events.SetEventSeverityReq.new(EventCode, Severity):validate()
         local obj = self:GetEventsEventsObject(path_params)
 
-        return Events.SetEventSeverityRsp.new(
-                   obj:SetEventSeverity(ctx, req:unpack(true)))
+        return Events.SetEventSeverityRsp.new(obj:SetEventSeverity(ctx, req:unpack(true)))
     end)
 end
 
 ---@param EventKeyId string
 ---@param Action integer
 ---@return Events.SetEventActionRsp
-function bios_client:EventsEventsSetEventAction(ctx, path_params, EventKeyId,
-                                                Action)
+function bios_client:EventsEventsSetEventAction(ctx, path_params, EventKeyId, Action)
     local req = Events.SetEventActionReq.new(EventKeyId, Action):validate()
     local obj = self:GetEventsEventsObject(path_params)
 
-    return Events.SetEventActionRsp.new(
-               obj:SetEventAction(ctx, req:unpack(true)))
+    return Events.SetEventActionRsp.new(obj:SetEventAction(ctx, req:unpack(true)))
 end
 
-function bios_client:PEventsEventsSetEventAction(ctx, path_params, EventKeyId,
-                                                 Action)
+function bios_client:PEventsEventsSetEventAction(ctx, path_params, EventKeyId, Action)
     return pcall(function()
         local req = Events.SetEventActionReq.new(EventKeyId, Action):validate()
         local obj = self:GetEventsEventsObject(path_params)
 
-        return Events.SetEventActionRsp.new(
-                   obj:SetEventAction(ctx, req:unpack(true)))
+        return Events.SetEventActionRsp.new(obj:SetEventAction(ctx, req:unpack(true)))
     end)
 end
 
@@ -1319,8 +1072,7 @@ function bios_client:FirmwareActiveFirmwareActiveStartActive(ctx, SystemId)
     local req = FirmwareActive.StartActiveReq.new(SystemId):validate()
     local obj = self:GetFirmwareActiveFirmwareActiveObject()
 
-    return FirmwareActive.StartActiveRsp.new(
-               obj:StartActive(ctx, req:unpack(true)))
+    return FirmwareActive.StartActiveRsp.new(obj:StartActive(ctx, req:unpack(true)))
 end
 
 function bios_client:PFirmwareActiveFirmwareActiveStartActive(ctx, SystemId)
@@ -1328,56 +1080,43 @@ function bios_client:PFirmwareActiveFirmwareActiveStartActive(ctx, SystemId)
         local req = FirmwareActive.StartActiveReq.new(SystemId):validate()
         local obj = self:GetFirmwareActiveFirmwareActiveObject()
 
-        return FirmwareActive.StartActiveRsp.new(
-                   obj:StartActive(ctx, req:unpack(true)))
+        return FirmwareActive.StartActiveRsp.new(obj:StartActive(ctx, req:unpack(true)))
     end)
 end
 
 ---@param ActiveAction FirmwareActive.KeyValueTable[]
 ---@return FirmwareActive.RegisterActiveActionRsp
-function bios_client:FirmwareActiveFirmwareActiveRegisterActiveAction(ctx,
-                                                                      ActiveAction)
-    local req =
-        FirmwareActive.RegisterActiveActionReq.new(ActiveAction):validate()
+function bios_client:FirmwareActiveFirmwareActiveRegisterActiveAction(ctx, ActiveAction)
+    local req = FirmwareActive.RegisterActiveActionReq.new(ActiveAction):validate()
     local obj = self:GetFirmwareActiveFirmwareActiveObject()
 
-    return FirmwareActive.RegisterActiveActionRsp.new(
-               obj:RegisterActiveAction(ctx, req:unpack(true)))
+    return FirmwareActive.RegisterActiveActionRsp.new(obj:RegisterActiveAction(ctx, req:unpack(true)))
 end
 
-function bios_client:PFirmwareActiveFirmwareActiveRegisterActiveAction(ctx,
-                                                                       ActiveAction)
+function bios_client:PFirmwareActiveFirmwareActiveRegisterActiveAction(ctx, ActiveAction)
     return pcall(function()
-        local req =
-            FirmwareActive.RegisterActiveActionReq.new(ActiveAction):validate()
+        local req = FirmwareActive.RegisterActiveActionReq.new(ActiveAction):validate()
         local obj = self:GetFirmwareActiveFirmwareActiveObject()
 
-        return FirmwareActive.RegisterActiveActionRsp.new(
-                   obj:RegisterActiveAction(ctx, req:unpack(true)))
+        return FirmwareActive.RegisterActiveActionRsp.new(obj:RegisterActiveAction(ctx, req:unpack(true)))
     end)
 end
 
 ---@param ActiveStatus FirmwareActive.KeyValueTable[]
 ---@return FirmwareActive.UpdateActiveStatusRsp
-function bios_client:FirmwareActiveFirmwareActiveUpdateActiveStatus(ctx,
-                                                                    ActiveStatus)
-    local req =
-        FirmwareActive.UpdateActiveStatusReq.new(ActiveStatus):validate()
+function bios_client:FirmwareActiveFirmwareActiveUpdateActiveStatus(ctx, ActiveStatus)
+    local req = FirmwareActive.UpdateActiveStatusReq.new(ActiveStatus):validate()
     local obj = self:GetFirmwareActiveFirmwareActiveObject()
 
-    return FirmwareActive.UpdateActiveStatusRsp.new(
-               obj:UpdateActiveStatus(ctx, req:unpack(true)))
+    return FirmwareActive.UpdateActiveStatusRsp.new(obj:UpdateActiveStatus(ctx, req:unpack(true)))
 end
 
-function bios_client:PFirmwareActiveFirmwareActiveUpdateActiveStatus(ctx,
-                                                                     ActiveStatus)
+function bios_client:PFirmwareActiveFirmwareActiveUpdateActiveStatus(ctx, ActiveStatus)
     return pcall(function()
-        local req =
-            FirmwareActive.UpdateActiveStatusReq.new(ActiveStatus):validate()
+        local req = FirmwareActive.UpdateActiveStatusReq.new(ActiveStatus):validate()
         local obj = self:GetFirmwareActiveFirmwareActiveObject()
 
-        return FirmwareActive.UpdateActiveStatusRsp.new(
-                   obj:UpdateActiveStatus(ctx, req:unpack(true)))
+        return FirmwareActive.UpdateActiveStatusRsp.new(obj:UpdateActiveStatus(ctx, req:unpack(true)))
     end)
 end
 
@@ -1385,30 +1124,19 @@ end
 ---@param FirmwareType string
 ---@param ProcessResult integer
 ---@return FirmwareActive.ActiveProcessReplyRsp
-function bios_client:FirmwareActiveFirmwareActiveActiveProcessReply(ctx,
-                                                                    SystemId,
-                                                                    FirmwareType,
-                                                                    ProcessResult)
-    local req = FirmwareActive.ActiveProcessReplyReq.new(SystemId, FirmwareType,
-                                                         ProcessResult):validate()
+function bios_client:FirmwareActiveFirmwareActiveActiveProcessReply(ctx, SystemId, FirmwareType, ProcessResult)
+    local req = FirmwareActive.ActiveProcessReplyReq.new(SystemId, FirmwareType, ProcessResult):validate()
     local obj = self:GetFirmwareActiveFirmwareActiveObject()
 
-    return FirmwareActive.ActiveProcessReplyRsp.new(
-               obj:ActiveProcessReply(ctx, req:unpack(true)))
+    return FirmwareActive.ActiveProcessReplyRsp.new(obj:ActiveProcessReply(ctx, req:unpack(true)))
 end
 
-function bios_client:PFirmwareActiveFirmwareActiveActiveProcessReply(ctx,
-                                                                     SystemId,
-                                                                     FirmwareType,
-                                                                     ProcessResult)
+function bios_client:PFirmwareActiveFirmwareActiveActiveProcessReply(ctx, SystemId, FirmwareType, ProcessResult)
     return pcall(function()
-        local req = FirmwareActive.ActiveProcessReplyReq.new(SystemId,
-                                                             FirmwareType,
-                                                             ProcessResult):validate()
+        local req = FirmwareActive.ActiveProcessReplyReq.new(SystemId, FirmwareType, ProcessResult):validate()
         local obj = self:GetFirmwareActiveFirmwareActiveObject()
 
-        return FirmwareActive.ActiveProcessReplyRsp.new(
-                   obj:ActiveProcessReply(ctx, req:unpack(true)))
+        return FirmwareActive.ActiveProcessReplyRsp.new(obj:ActiveProcessReply(ctx, req:unpack(true)))
     end)
 end
 
@@ -1517,20 +1245,16 @@ end
 ---@param Uid integer
 ---@param Gid integer
 ---@return File.CreateRsp
-function bios_client:FileFileCreate(ctx, path_params, DstFile, OpenMode,
-                                    FileMode, Uid, Gid)
-    local req =
-        File.CreateReq.new(DstFile, OpenMode, FileMode, Uid, Gid):validate()
+function bios_client:FileFileCreate(ctx, path_params, DstFile, OpenMode, FileMode, Uid, Gid)
+    local req = File.CreateReq.new(DstFile, OpenMode, FileMode, Uid, Gid):validate()
     local obj = self:GetFileFileObject(path_params)
 
     return File.CreateRsp.new(obj:Create(ctx, req:unpack(true)))
 end
 
-function bios_client:PFileFileCreate(ctx, path_params, DstFile, OpenMode,
-                                     FileMode, Uid, Gid)
+function bios_client:PFileFileCreate(ctx, path_params, DstFile, OpenMode, FileMode, Uid, Gid)
     return pcall(function()
-        local req =
-            File.CreateReq.new(DstFile, OpenMode, FileMode, Uid, Gid):validate()
+        local req = File.CreateReq.new(DstFile, OpenMode, FileMode, Uid, Gid):validate()
         local obj = self:GetFileFileObject(path_params)
 
         return File.CreateRsp.new(obj:Create(ctx, req:unpack(true)))
@@ -1577,16 +1301,14 @@ end
 ---@param ModulePath string
 ---@param ExtendParams Driver.ExtendParams
 ---@return Driver.InsmodRsp
-function bios_client:ProxyDriverInsmod(ctx, path_params, ModulePath,
-                                       ExtendParams)
+function bios_client:ProxyDriverInsmod(ctx, path_params, ModulePath, ExtendParams)
     local req = Driver.InsmodReq.new(ModulePath, ExtendParams):validate()
     local obj = self:GetProxyDriverObject(path_params)
 
     return Driver.InsmodRsp.new(obj:Insmod(ctx, req:unpack(true)))
 end
 
-function bios_client:PProxyDriverInsmod(ctx, path_params, ModulePath,
-                                        ExtendParams)
+function bios_client:PProxyDriverInsmod(ctx, path_params, ModulePath, ExtendParams)
     return pcall(function()
         local req = Driver.InsmodReq.new(ModulePath, ExtendParams):validate()
         local obj = self:GetProxyDriverObject(path_params)
@@ -1605,8 +1327,7 @@ function bios_client:ProxyDriverRmmod(ctx, path_params, ModulePath, ExtendParams
     return Driver.RmmodRsp.new(obj:Rmmod(ctx, req:unpack(true)))
 end
 
-function bios_client:PProxyDriverRmmod(ctx, path_params, ModulePath,
-                                       ExtendParams)
+function bios_client:PProxyDriverRmmod(ctx, path_params, ModulePath, ExtendParams)
     return pcall(function()
         local req = Driver.RmmodReq.new(ModulePath, ExtendParams):validate()
         local obj = self:GetProxyDriverObject(path_params)
@@ -1616,62 +1337,62 @@ function bios_client:PProxyDriverRmmod(ctx, path_params, ModulePath,
 end
 
 function bios_client:SubscribeUpdateServiceUpdateServiceUpgradePrepareSignal(cb)
-    local sig = match_rule.signal('UpgradePrepareSignal',
-                                  'bmc.kepler.UpdateService'):with_path(
-                    "/bmc/kepler/UpdateService")
-    self.signal_slots[#self.signal_slots + 1] =
-        self:get_bus():match(sig, function(msg) cb(msg:read()) end)
+    local sig = match_rule.signal('UpgradePrepareSignal', 'bmc.kepler.UpdateService'):with_path(
+        '/bmc/kepler/UpdateService')
+    self.signal_slots[#self.signal_slots + 1] = self:get_bus():match(sig, function(msg)
+        cb(msg:read())
+    end)
 end
 
 function bios_client:SubscribeUpdateServiceUpdateServiceUpgradeProcessSignal(cb)
-    local sig = match_rule.signal('UpgradeProcessSignal',
-                                  'bmc.kepler.UpdateService'):with_path(
-                    "/bmc/kepler/UpdateService")
-    self.signal_slots[#self.signal_slots + 1] =
-        self:get_bus():match(sig, function(msg) cb(msg:read()) end)
+    local sig = match_rule.signal('UpgradeProcessSignal', 'bmc.kepler.UpdateService'):with_path(
+        '/bmc/kepler/UpdateService')
+    self.signal_slots[#self.signal_slots + 1] = self:get_bus():match(sig, function(msg)
+        cb(msg:read())
+    end)
 end
 
 function bios_client:SubscribeUpdateServiceUpdateServiceUpgradeFinishSignal(cb)
-    local sig = match_rule.signal('UpgradeFinishSignal',
-                                  'bmc.kepler.UpdateService'):with_path(
-                    "/bmc/kepler/UpdateService")
-    self.signal_slots[#self.signal_slots + 1] =
-        self:get_bus():match(sig, function(msg) cb(msg:read()) end)
+    local sig = match_rule.signal('UpgradeFinishSignal', 'bmc.kepler.UpdateService'):with_path(
+        '/bmc/kepler/UpdateService')
+    self.signal_slots[#self.signal_slots + 1] = self:get_bus():match(sig, function(msg)
+        cb(msg:read())
+    end)
 end
 
 function bios_client:SubscribeUpdateServiceUpdateServiceRollbackSignal(cb)
-    local sig =
-        match_rule.signal('RollbackSignal', 'bmc.kepler.UpdateService'):with_path(
-            "/bmc/kepler/UpdateService")
-    self.signal_slots[#self.signal_slots + 1] =
-        self:get_bus():match(sig, function(msg) cb(msg:read()) end)
+    local sig = match_rule.signal('RollbackSignal', 'bmc.kepler.UpdateService'):with_path('/bmc/kepler/UpdateService')
+    self.signal_slots[#self.signal_slots + 1] = self:get_bus():match(sig, function(msg)
+        cb(msg:read())
+    end)
 end
 
 function bios_client:SubscribeUpdateServiceUpdateServiceExportSignal(cb)
-    local sig =
-        match_rule.signal('ExportSignal', 'bmc.kepler.UpdateService'):with_path(
-            "/bmc/kepler/UpdateService")
-    self.signal_slots[#self.signal_slots + 1] =
-        self:get_bus():match(sig, function(msg) cb(msg:read()) end)
+    local sig = match_rule.signal('ExportSignal', 'bmc.kepler.UpdateService'):with_path('/bmc/kepler/UpdateService')
+    self.signal_slots[#self.signal_slots + 1] = self:get_bus():match(sig, function(msg)
+        cb(msg:read())
+    end)
 end
 
 function bios_client:SubscribeFruCtrlFruCtrlBeforePowerOnSignal(cb)
-    local sig = match_rule.signal('BeforePowerOnSignal',
-                                  'bmc.kepler.Systems.FruCtrl'):with_path(
-                    "/bmc/kepler/Systems/:SystemId/FruCtrl/:Id")
-    self.signal_slots[#self.signal_slots + 1] =
-        self:get_bus():match(sig, function(msg) cb(msg:read()) end)
+    local sig = match_rule.signal('BeforePowerOnSignal', 'bmc.kepler.Systems.FruCtrl'):with_path(
+        '/bmc/kepler/Systems/:SystemId/FruCtrl/:Id')
+    self.signal_slots[#self.signal_slots + 1] = self:get_bus():match(sig, function(msg)
+        cb(msg:read())
+    end)
 end
 
 function bios_client:SubscribeFirmwareActiveFirmwareActiveActiveProcessSignal(cb)
-    local sig = match_rule.signal('ActiveProcessSignal',
-                                  'bmc.kepler.UpdateService.FirmwareActive'):with_path(
-                    "/bmc/kepler/UpdateService/FirmwareActive")
-    self.signal_slots[#self.signal_slots + 1] =
-        self:get_bus():match(sig, function(msg) cb(msg:read()) end)
+    local sig = match_rule.signal('ActiveProcessSignal', 'bmc.kepler.UpdateService.FirmwareActive'):with_path(
+        '/bmc/kepler/UpdateService/FirmwareActive')
+    self.signal_slots[#self.signal_slots + 1] = self:get_bus():match(sig, function(msg)
+        cb(msg:read())
+    end)
 end
 
-function bios_client:ctor() self.signal_slots = {} end
+function bios_client:ctor()
+    self.signal_slots = {}
+end
 
 ---@type bios_client
 return bios_client.new('bios')
