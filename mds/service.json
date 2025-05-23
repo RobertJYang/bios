@@ -1,13 +1,13 @@
 {
     "name": "bios",
-    "version": "1.70.42",
+    "version": "1.70.43",
     "type": "application",
     "deployConfig": "hardware.service",
     "author": "Huawei",
     "license": "Mulan PSL v2",
     "description": "bios management component",
     "codegen_policy":{
-        "version": "8"
+        "version": "18"
     },
     "options": {
         "chipv2_enable":{
