@@ -10,8 +10,6 @@
 local Databases = require 'database'
 local Col = require 'database.column'
 
-local Properties = require 'bios.json_types.Properties'
-
 ---@class BiosFwInfoTableTable: Table
 ---@field Id FieldBase
 ---@field Name FieldBase
@@ -128,9 +126,6 @@ local Properties = require 'bios.json_types.Properties'
 ---@field SensorType FieldBase
 ---@field ReadingType FieldBase
 ---@field EventData FieldBase
----@field ClassName FieldBase
----@field ObjectName FieldBase
----@field ObjectIdentifier FieldBase
 ---@field Id FieldBase
 
 ---@class BiosDBDatabase
@@ -273,12 +268,8 @@ function BiosDBDatabase.new(path, datas)
     obj.BaseOSBoot = db:Table('t_base_os_boot', {
         SensorType = Col.IntegerField():cid(1):null():max_length(8):default(31),
         ReadingType = Col.IntegerField():cid(2):persistence_key('protect_reset'):null():max_length(8):default(111),
-        EventData = Col.IntegerField():cid(3):persistence_key('protect_reset'):null()
-            :max_length(32):default(4294967295),
-        ClassName = Col.TextField():cid(4):null(),
-        ObjectName = Col.TextField():cid(5):null(),
-        ObjectIdentifier = Col.JsonField():cid(6):null(),
-        Id = Col.IntegerField():cid(7):primary_key():max_length(8):default(1)
+        EventData = Col.IntegerField():cid(3):persistence_key('protect_reset'):null():max_length(32):default(4294967295),
+        Id = Col.IntegerField():cid(4):primary_key():max_length(8):default(1)
     }):create_if_not_exist(datas and datas['t_base_os_boot'])
 
     obj.tables = db.tables

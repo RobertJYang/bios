@@ -13,6 +13,52 @@ local mdb = require 'mc.mdb'
 
 local Memory = {}
 
+---@class Memory.ErrorCorrection
+---@field ErrorCorrection string
+local TErrorCorrection = {}
+TErrorCorrection.__index = TErrorCorrection
+TErrorCorrection.group = {}
+
+local function TErrorCorrection_from_obj(obj)
+    return setmetatable(obj, TErrorCorrection)
+end
+
+function TErrorCorrection.new(ErrorCorrection)
+    return TErrorCorrection_from_obj({ErrorCorrection = ErrorCorrection})
+end
+---@param obj Memory.ErrorCorrection
+function TErrorCorrection:init_from_obj(obj)
+    self.ErrorCorrection = obj.ErrorCorrection
+end
+
+function TErrorCorrection:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TErrorCorrection.group)
+end
+
+TErrorCorrection.from_obj = TErrorCorrection_from_obj
+
+TErrorCorrection.proto_property = {'ErrorCorrection'}
+
+TErrorCorrection.default = {''}
+
+TErrorCorrection.struct = {{name = 'ErrorCorrection', is_array = false, struct = nil}}
+
+function TErrorCorrection:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'ErrorCorrection', self.ErrorCorrection, 'string', true, errs, need_convert)
+
+    TErrorCorrection:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TErrorCorrection.proto_property, errs, need_convert)
+    return self
+end
+
+function TErrorCorrection:unpack(_)
+    return self.ErrorCorrection
+end
+
+Memory.ErrorCorrection = TErrorCorrection
+
 ---@class Memory.SilkText
 ---@field SilkText string
 local TSilkText = {}
@@ -1809,7 +1855,8 @@ Memory.interface = mdb.register_interface('bmc.kepler.Systems.Memory', {
     ManufacturingLocation = {'s', {'EMIT_CHANGE'}, true, nil, false},
     ChipBitWidth = {'s', nil, true, nil, false},
     TemperatureCelsius = {'d', {'VOLATILE', 'EMIT_CHANGE'}, true, nil, false},
-    SilkText = {'s', {}, true, nil, false}
+    SilkText = {'s', {}, true, nil, false},
+    ErrorCorrection = {'s', {}, true, nil, false}
 }, {}, {})
 
 return Memory

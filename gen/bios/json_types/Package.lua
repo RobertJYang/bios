@@ -19,13 +19,17 @@ local TProvider = {}
 TProvider.__index = TProvider
 TProvider.group = {}
 
-local function TProvider_from_obj(obj) return setmetatable(obj, TProvider) end
+local function TProvider_from_obj(obj)
+    return setmetatable(obj, TProvider)
+end
 
 function TProvider.new(Provider)
     return TProvider_from_obj({Provider = Provider or [=[]=]})
 end
 ---@param obj Package.Provider
-function TProvider:init_from_obj(obj) self.Provider = obj.Provider or [=[]=] end
+function TProvider:init_from_obj(obj)
+    self.Provider = obj.Provider or [=[]=]
+end
 
 function TProvider:remove_error_props(errs, obj)
     utils.remove_obj_error_property(obj, errs, TProvider.group)
@@ -42,16 +46,16 @@ TProvider.struct = {{name = 'Provider', is_array = false, struct = nil}}
 function TProvider:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'Provider', self.Provider, "string", false,
-                      errs, need_convert)
+    validate.Optional(prefix .. 'Provider', self.Provider, 'string', false, errs, need_convert)
 
     TProvider:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TProvider.proto_property, errs,
-                                 need_convert)
+    validate.CheckUnknowProperty(self, TProvider.proto_property, errs, need_convert)
     return self
 end
 
-function TProvider:unpack(_) return self.Provider end
+function TProvider:unpack(_)
+    return self.Provider
+end
 
 Package.Provider = TProvider
 
@@ -61,13 +65,17 @@ local TVersion = {}
 TVersion.__index = TVersion
 TVersion.group = {}
 
-local function TVersion_from_obj(obj) return setmetatable(obj, TVersion) end
+local function TVersion_from_obj(obj)
+    return setmetatable(obj, TVersion)
+end
 
 function TVersion.new(Version)
     return TVersion_from_obj({Version = Version or [=[]=]})
 end
 ---@param obj Package.Version
-function TVersion:init_from_obj(obj) self.Version = obj.Version or [=[]=] end
+function TVersion:init_from_obj(obj)
+    self.Version = obj.Version or [=[]=]
+end
 
 function TVersion:remove_error_props(errs, obj)
     utils.remove_obj_error_property(obj, errs, TVersion.group)
@@ -84,16 +92,16 @@ TVersion.struct = {{name = 'Version', is_array = false, struct = nil}}
 function TVersion:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'Version', self.Version, "string", false, errs,
-                      need_convert)
+    validate.Optional(prefix .. 'Version', self.Version, 'string', false, errs, need_convert)
 
     TVersion:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TVersion.proto_property, errs,
-                                 need_convert)
+    validate.CheckUnknowProperty(self, TVersion.proto_property, errs, need_convert)
     return self
 end
 
-function TVersion:unpack(_) return self.Version end
+function TVersion:unpack(_)
+    return self.Version
+end
 
 Package.Version = TVersion
 
@@ -103,13 +111,17 @@ local TCustomer = {}
 TCustomer.__index = TCustomer
 TCustomer.group = {}
 
-local function TCustomer_from_obj(obj) return setmetatable(obj, TCustomer) end
+local function TCustomer_from_obj(obj)
+    return setmetatable(obj, TCustomer)
+end
 
 function TCustomer.new(Customer)
     return TCustomer_from_obj({Customer = Customer or [=[]=]})
 end
 ---@param obj Package.Customer
-function TCustomer:init_from_obj(obj) self.Customer = obj.Customer or [=[]=] end
+function TCustomer:init_from_obj(obj)
+    self.Customer = obj.Customer or [=[]=]
+end
 
 function TCustomer:remove_error_props(errs, obj)
     utils.remove_obj_error_property(obj, errs, TCustomer.group)
@@ -126,23 +138,16 @@ TCustomer.struct = {{name = 'Customer', is_array = false, struct = nil}}
 function TCustomer:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'Customer', self.Customer, "string", false,
-                      errs, need_convert)
-
-    if self.Customer ~= nil then
-        validate.Enum(prefix .. 'Customer', self.Customer, '', {
-            "JD", "ByteDance", "Kwai", "Baidu", "Meituan", "Tencent", "Alibaba",
-            "CMCC", "CUCC", "CTCC", ""
-        }, errs, need_convert)
-    end
+    validate.Optional(prefix .. 'Customer', self.Customer, 'string', false, errs, need_convert)
 
     TCustomer:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TCustomer.proto_property, errs,
-                                 need_convert)
+    validate.CheckUnknowProperty(self, TCustomer.proto_property, errs, need_convert)
     return self
 end
 
-function TCustomer:unpack(_) return self.Customer end
+function TCustomer:unpack(_)
+    return self.Customer
+end
 
 Package.Customer = TCustomer
 

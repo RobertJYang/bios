@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.70.44] - 2025-05-24
+支持system info获取
+
 ## [1.70.43] - 2025-05-23
 支持bios满足资源协作接口关键字规范要求
 

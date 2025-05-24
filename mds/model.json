@@ -1275,5 +1275,38 @@
                 "description": "BIOS 上报事件的持久化主键，无实际意义"
             }
         }
+    },
+    "SystemInfoTable":{
+        "tableName": "t_system_info",
+        "tableLocation": "Local",
+        "tableType": "PoweroffPer",
+        "privilege": ["ConfigureSelf"],
+        "properties": {
+            "SystemId": {
+                "baseType": "U8",
+                "primaryKey": true
+            },
+            "SystemFirmwareVersion": {
+                "baseType": "String"
+            },
+            "SystemName": {
+                "baseType": "String"
+            },
+            "PrimaryOperatingSystemName": {
+                "baseType": "String"
+            },
+            "OperatingSystemName": {
+                "baseType": "String"
+            },
+            "PresentOSVersionNumber": {
+                "baseType": "String"
+            },
+            "BMCUrl": {
+                "baseType": "String"
+            },
+            "BaseOsUrlForManageability": {
+                "baseType": "String"
+            }
+        }
     }
 }

@@ -152,6 +152,94 @@ end
 
 Config.TrustedCenterServerAddr = TTrustedCenterServerAddr
 
+---@class Config.RefreshComponentStandardDigestRsp
+local TRefreshComponentStandardDigestRsp = {}
+TRefreshComponentStandardDigestRsp.__index = TRefreshComponentStandardDigestRsp
+TRefreshComponentStandardDigestRsp.group = {}
+
+local function TRefreshComponentStandardDigestRsp_from_obj(obj)
+    return setmetatable(obj, TRefreshComponentStandardDigestRsp)
+end
+
+function TRefreshComponentStandardDigestRsp.new()
+    return TRefreshComponentStandardDigestRsp_from_obj({})
+end
+---@param obj Config.RefreshComponentStandardDigestRsp
+function TRefreshComponentStandardDigestRsp:init_from_obj(obj)
+
+end
+
+function TRefreshComponentStandardDigestRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TRefreshComponentStandardDigestRsp.group)
+end
+
+TRefreshComponentStandardDigestRsp.from_obj = TRefreshComponentStandardDigestRsp_from_obj
+
+TRefreshComponentStandardDigestRsp.proto_property = {}
+
+TRefreshComponentStandardDigestRsp.default = {}
+
+TRefreshComponentStandardDigestRsp.struct = {}
+
+function TRefreshComponentStandardDigestRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    TRefreshComponentStandardDigestRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TRefreshComponentStandardDigestRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TRefreshComponentStandardDigestRsp:unpack(_)
+end
+
+Config.RefreshComponentStandardDigestRsp = TRefreshComponentStandardDigestRsp
+
+---@class Config.RefreshComponentStandardDigestReq
+---@field SystemId integer
+local TRefreshComponentStandardDigestReq = {}
+TRefreshComponentStandardDigestReq.__index = TRefreshComponentStandardDigestReq
+TRefreshComponentStandardDigestReq.group = {}
+
+local function TRefreshComponentStandardDigestReq_from_obj(obj)
+    return setmetatable(obj, TRefreshComponentStandardDigestReq)
+end
+
+function TRefreshComponentStandardDigestReq.new(SystemId)
+    return TRefreshComponentStandardDigestReq_from_obj({SystemId = SystemId})
+end
+---@param obj Config.RefreshComponentStandardDigestReq
+function TRefreshComponentStandardDigestReq:init_from_obj(obj)
+    self.SystemId = obj.SystemId
+end
+
+function TRefreshComponentStandardDigestReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TRefreshComponentStandardDigestReq.group)
+end
+
+TRefreshComponentStandardDigestReq.from_obj = TRefreshComponentStandardDigestReq_from_obj
+
+TRefreshComponentStandardDigestReq.proto_property = {'SystemId'}
+
+TRefreshComponentStandardDigestReq.default = {0}
+
+TRefreshComponentStandardDigestReq.struct = {{name = 'SystemId', is_array = false, struct = nil}}
+
+function TRefreshComponentStandardDigestReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'SystemId', self.SystemId, 'uint8', false, errs, need_convert)
+
+    TRefreshComponentStandardDigestReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TRefreshComponentStandardDigestReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TRefreshComponentStandardDigestReq:unpack(_)
+    return self.SystemId
+end
+
+Config.RefreshComponentStandardDigestReq = TRefreshComponentStandardDigestReq
+
 ---@class Config.GetTsbLicenseRsp
 ---@field LicenseType integer
 ---@field ExpiredTime string
@@ -339,7 +427,10 @@ Config.interface = mdb.register_interface('bmc.kepler.Managers.TPCM.Config', {
     MeasureControlPolicy = {'b', {'EMIT_CHANGE'}, false, nil, false}
 }, {
     RefreshBIOSDigest = {'a{ss}', 'y', TRefreshBIOSDigestReq, TRefreshBIOSDigestRsp},
-    GetTsbLicense = {'a{ss}', 'us', TGetTsbLicenseReq, TGetTsbLicenseRsp}
+    GetTsbLicense = {'a{ss}', 'us', TGetTsbLicenseReq, TGetTsbLicenseRsp},
+    RefreshComponentStandardDigest = {
+        'a{ss}y', '', TRefreshComponentStandardDigestReq, TRefreshComponentStandardDigestRsp
+    }
 }, {})
 
 return Config

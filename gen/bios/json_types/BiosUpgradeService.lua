@@ -115,94 +115,6 @@ end
 
 BiosUpgradeService.ActivatedStatus = TActivatedStatus
 
----@class BiosUpgradeService.ExportBiosFirmwareRsp
----@field TaskId integer
-local TExportBiosFirmwareRsp = {}
-TExportBiosFirmwareRsp.__index = TExportBiosFirmwareRsp
-TExportBiosFirmwareRsp.group = {}
-
-local function TExportBiosFirmwareRsp_from_obj(obj)
-    return setmetatable(obj, TExportBiosFirmwareRsp)
-end
-
-function TExportBiosFirmwareRsp.new(TaskId)
-    return TExportBiosFirmwareRsp_from_obj({TaskId = TaskId})
-end
----@param obj BiosUpgradeService.ExportBiosFirmwareRsp
-function TExportBiosFirmwareRsp:init_from_obj(obj)
-    self.TaskId = obj.TaskId
-end
-
-function TExportBiosFirmwareRsp:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TExportBiosFirmwareRsp.group)
-end
-
-TExportBiosFirmwareRsp.from_obj = TExportBiosFirmwareRsp_from_obj
-
-TExportBiosFirmwareRsp.proto_property = {'TaskId'}
-
-TExportBiosFirmwareRsp.default = {0}
-
-TExportBiosFirmwareRsp.struct = {{name = 'TaskId', is_array = false, struct = nil}}
-
-function TExportBiosFirmwareRsp:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    validate.Optional(prefix .. 'TaskId', self.TaskId, 'uint32', false, errs, need_convert)
-
-    TExportBiosFirmwareRsp:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TExportBiosFirmwareRsp.proto_property, errs, need_convert)
-    return self
-end
-
-function TExportBiosFirmwareRsp:unpack(_)
-    return self.TaskId
-end
-
-BiosUpgradeService.ExportBiosFirmwareRsp = TExportBiosFirmwareRsp
-
----@class BiosUpgradeService.ExportBiosFirmwareReq
-local TExportBiosFirmwareReq = {}
-TExportBiosFirmwareReq.__index = TExportBiosFirmwareReq
-TExportBiosFirmwareReq.group = {}
-
-local function TExportBiosFirmwareReq_from_obj(obj)
-    return setmetatable(obj, TExportBiosFirmwareReq)
-end
-
-function TExportBiosFirmwareReq.new()
-    return TExportBiosFirmwareReq_from_obj({})
-end
----@param obj BiosUpgradeService.ExportBiosFirmwareReq
-function TExportBiosFirmwareReq:init_from_obj(obj)
-
-end
-
-function TExportBiosFirmwareReq:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TExportBiosFirmwareReq.group)
-end
-
-TExportBiosFirmwareReq.from_obj = TExportBiosFirmwareReq_from_obj
-
-TExportBiosFirmwareReq.proto_property = {}
-
-TExportBiosFirmwareReq.default = {}
-
-TExportBiosFirmwareReq.struct = {}
-
-function TExportBiosFirmwareReq:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    TExportBiosFirmwareReq:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TExportBiosFirmwareReq.proto_property, errs, need_convert)
-    return self
-end
-
-function TExportBiosFirmwareReq:unpack(_)
-end
-
-BiosUpgradeService.ExportBiosFirmwareReq = TExportBiosFirmwareReq
-
 ---@class BiosUpgradeService.GetFirmwareInfoRsp
 ---@field FirmwareInfo string
 local TGetFirmwareInfoRsp = {}
@@ -290,6 +202,94 @@ function TGetFirmwareInfoReq:unpack(_)
 end
 
 BiosUpgradeService.GetFirmwareInfoReq = TGetFirmwareInfoReq
+
+---@class BiosUpgradeService.ExportBiosFirmwareRsp
+---@field TaskId integer
+local TExportBiosFirmwareRsp = {}
+TExportBiosFirmwareRsp.__index = TExportBiosFirmwareRsp
+TExportBiosFirmwareRsp.group = {}
+
+local function TExportBiosFirmwareRsp_from_obj(obj)
+    return setmetatable(obj, TExportBiosFirmwareRsp)
+end
+
+function TExportBiosFirmwareRsp.new(TaskId)
+    return TExportBiosFirmwareRsp_from_obj({TaskId = TaskId})
+end
+---@param obj BiosUpgradeService.ExportBiosFirmwareRsp
+function TExportBiosFirmwareRsp:init_from_obj(obj)
+    self.TaskId = obj.TaskId
+end
+
+function TExportBiosFirmwareRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TExportBiosFirmwareRsp.group)
+end
+
+TExportBiosFirmwareRsp.from_obj = TExportBiosFirmwareRsp_from_obj
+
+TExportBiosFirmwareRsp.proto_property = {'TaskId'}
+
+TExportBiosFirmwareRsp.default = {0}
+
+TExportBiosFirmwareRsp.struct = {{name = 'TaskId', is_array = false, struct = nil}}
+
+function TExportBiosFirmwareRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'TaskId', self.TaskId, 'uint32', false, errs, need_convert)
+
+    TExportBiosFirmwareRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TExportBiosFirmwareRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TExportBiosFirmwareRsp:unpack(_)
+    return self.TaskId
+end
+
+BiosUpgradeService.ExportBiosFirmwareRsp = TExportBiosFirmwareRsp
+
+---@class BiosUpgradeService.ExportBiosFirmwareReq
+local TExportBiosFirmwareReq = {}
+TExportBiosFirmwareReq.__index = TExportBiosFirmwareReq
+TExportBiosFirmwareReq.group = {}
+
+local function TExportBiosFirmwareReq_from_obj(obj)
+    return setmetatable(obj, TExportBiosFirmwareReq)
+end
+
+function TExportBiosFirmwareReq.new()
+    return TExportBiosFirmwareReq_from_obj({})
+end
+---@param obj BiosUpgradeService.ExportBiosFirmwareReq
+function TExportBiosFirmwareReq:init_from_obj(obj)
+
+end
+
+function TExportBiosFirmwareReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TExportBiosFirmwareReq.group)
+end
+
+TExportBiosFirmwareReq.from_obj = TExportBiosFirmwareReq_from_obj
+
+TExportBiosFirmwareReq.proto_property = {}
+
+TExportBiosFirmwareReq.default = {}
+
+TExportBiosFirmwareReq.struct = {}
+
+function TExportBiosFirmwareReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    TExportBiosFirmwareReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TExportBiosFirmwareReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TExportBiosFirmwareReq:unpack(_)
+end
+
+BiosUpgradeService.ExportBiosFirmwareReq = TExportBiosFirmwareReq
 
 ---@class BiosUpgradeService.ActivateFirmwareRsp
 local TActivateFirmwareRsp = {}
@@ -384,8 +384,8 @@ BiosUpgradeService.interface = mdb.register_interface('bmc.kepler.Systems.BiosUp
     FirmwareEffectiveStatus = {'y', {}, true, 3, false}
 }, {
     ActivateFirmware = {'a{ss}as', '', TActivateFirmwareReq, TActivateFirmwareRsp},
-    GetFirmwareInfo = {'a{ss}', 's', TGetFirmwareInfoReq, TGetFirmwareInfoRsp},
-    ExportBiosFirmware = {'a{ss}', 'u', TExportBiosFirmwareReq, TExportBiosFirmwareRsp}
+    ExportBiosFirmware = {'a{ss}', 'u', TExportBiosFirmwareReq, TExportBiosFirmwareRsp},
+    GetFirmwareInfo = {'a{ss}', 's', TGetFirmwareInfoReq, TGetFirmwareInfoRsp}
 }, {})
 
 return BiosUpgradeService

@@ -722,6 +722,52 @@ end
 
 FruCtrl.RestartCauseRecords = TRestartCauseRecords
 
+---@class FruCtrl.CurrentRestartType
+---@field CurrentRestartType integer
+local TCurrentRestartType = {}
+TCurrentRestartType.__index = TCurrentRestartType
+TCurrentRestartType.group = {}
+
+local function TCurrentRestartType_from_obj(obj)
+    return setmetatable(obj, TCurrentRestartType)
+end
+
+function TCurrentRestartType.new(CurrentRestartType)
+    return TCurrentRestartType_from_obj({CurrentRestartType = CurrentRestartType})
+end
+---@param obj FruCtrl.CurrentRestartType
+function TCurrentRestartType:init_from_obj(obj)
+    self.CurrentRestartType = obj.CurrentRestartType
+end
+
+function TCurrentRestartType:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TCurrentRestartType.group)
+end
+
+TCurrentRestartType.from_obj = TCurrentRestartType_from_obj
+
+TCurrentRestartType.proto_property = {'CurrentRestartType'}
+
+TCurrentRestartType.default = {0}
+
+TCurrentRestartType.struct = {{name = 'CurrentRestartType', is_array = false, struct = nil}}
+
+function TCurrentRestartType:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'CurrentRestartType', self.CurrentRestartType, 'uint8', true, errs, need_convert)
+
+    TCurrentRestartType:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TCurrentRestartType.proto_property, errs, need_convert)
+    return self
+end
+
+function TCurrentRestartType:unpack(_)
+    return self.CurrentRestartType
+end
+
+FruCtrl.CurrentRestartType = TCurrentRestartType
+
 ---@class FruCtrl.CurrentRestartCauseId
 ---@field CurrentRestartCauseId integer
 local TCurrentRestartCauseId = {}
@@ -997,6 +1043,107 @@ function TBeforePowerOnSignalSignature:unpack(_)
 end
 
 FruCtrl.BeforePowerOnSignalSignature = TBeforePowerOnSignalSignature
+
+---@class FruCtrl.FruPowerCtrlRsp
+---@field CmdResult integer
+local TFruPowerCtrlRsp = {}
+TFruPowerCtrlRsp.__index = TFruPowerCtrlRsp
+TFruPowerCtrlRsp.group = {}
+
+local function TFruPowerCtrlRsp_from_obj(obj)
+    return setmetatable(obj, TFruPowerCtrlRsp)
+end
+
+function TFruPowerCtrlRsp.new(CmdResult)
+    return TFruPowerCtrlRsp_from_obj({CmdResult = CmdResult})
+end
+---@param obj FruCtrl.FruPowerCtrlRsp
+function TFruPowerCtrlRsp:init_from_obj(obj)
+    self.CmdResult = obj.CmdResult
+end
+
+function TFruPowerCtrlRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TFruPowerCtrlRsp.group)
+end
+
+TFruPowerCtrlRsp.from_obj = TFruPowerCtrlRsp_from_obj
+
+TFruPowerCtrlRsp.proto_property = {'CmdResult'}
+
+TFruPowerCtrlRsp.default = {0}
+
+TFruPowerCtrlRsp.struct = {{name = 'CmdResult', is_array = false, struct = nil}}
+
+function TFruPowerCtrlRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'CmdResult', self.CmdResult, 'int32', false, errs, need_convert)
+
+    TFruPowerCtrlRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TFruPowerCtrlRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TFruPowerCtrlRsp:unpack(_)
+    return self.CmdResult
+end
+
+FruCtrl.FruPowerCtrlRsp = TFruPowerCtrlRsp
+
+---@class FruCtrl.FruPowerCtrlReq
+---@field PowerCtrlType string
+---@field RestartCause string
+---@field FruID integer
+local TFruPowerCtrlReq = {}
+TFruPowerCtrlReq.__index = TFruPowerCtrlReq
+TFruPowerCtrlReq.group = {}
+
+local function TFruPowerCtrlReq_from_obj(obj)
+    return setmetatable(obj, TFruPowerCtrlReq)
+end
+
+function TFruPowerCtrlReq.new(PowerCtrlType, RestartCause, FruID)
+    return TFruPowerCtrlReq_from_obj({PowerCtrlType = PowerCtrlType, RestartCause = RestartCause, FruID = FruID})
+end
+---@param obj FruCtrl.FruPowerCtrlReq
+function TFruPowerCtrlReq:init_from_obj(obj)
+    self.PowerCtrlType = obj.PowerCtrlType
+    self.RestartCause = obj.RestartCause
+    self.FruID = obj.FruID
+end
+
+function TFruPowerCtrlReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TFruPowerCtrlReq.group)
+end
+
+TFruPowerCtrlReq.from_obj = TFruPowerCtrlReq_from_obj
+
+TFruPowerCtrlReq.proto_property = {'PowerCtrlType', 'RestartCause', 'FruID'}
+
+TFruPowerCtrlReq.default = {'', '', 0}
+
+TFruPowerCtrlReq.struct = {
+    {name = 'PowerCtrlType', is_array = false, struct = nil}, {name = 'RestartCause', is_array = false, struct = nil},
+    {name = 'FruID', is_array = false, struct = nil}
+}
+
+function TFruPowerCtrlReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'PowerCtrlType', self.PowerCtrlType, 'string', false, errs, need_convert)
+    validate.Optional(prefix .. 'RestartCause', self.RestartCause, 'string', false, errs, need_convert)
+    validate.Optional(prefix .. 'FruID', self.FruID, 'uint8', false, errs, need_convert)
+
+    TFruPowerCtrlReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TFruPowerCtrlReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TFruPowerCtrlReq:unpack(_)
+    return self.PowerCtrlType, self.RestartCause, self.FruID
+end
+
+FruCtrl.FruPowerCtrlReq = TFruPowerCtrlReq
 
 ---@class FruCtrl.SetACLostRsp
 ---@field CmdResult integer
@@ -1306,6 +1453,7 @@ FruCtrl.interface = mdb.register_interface('bmc.kepler.Systems.FruCtrl', {
     FruType = {'s', nil, true, nil, false},
     CurrentRestartCause = {'s', nil, true, nil, false},
     CurrentRestartCauseId = {'y', {}, true, nil, false},
+    CurrentRestartType = {'y', nil, true, nil, false},
     RestartCauseRecords = {'as', {}, true, nil, false},
     RestartCount = {'y', {}, true, nil, false},
     PowerOnStrategy = {'s', nil, false, nil, false},
@@ -1326,7 +1474,8 @@ FruCtrl.interface = mdb.register_interface('bmc.kepler.Systems.FruCtrl', {
     SetPowerOnStrategyExceptions = {
         'a{ss}sssy', 'u', TSetPowerOnStrategyExceptionsReq, TSetPowerOnStrategyExceptionsRsp
     },
-    SetACLost = {'a{ss}y', 'u', TSetACLostReq, TSetACLostRsp}
+    SetACLost = {'a{ss}y', 'u', TSetACLostReq, TSetACLostRsp},
+    FruPowerCtrl = {'a{ss}ssy', 'i', TFruPowerCtrlReq, TFruPowerCtrlRsp}
 }, {BeforePowerOnSignal = 'a{ss}y'})
 
 return FruCtrl

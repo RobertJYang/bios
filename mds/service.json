@@ -1,6 +1,6 @@
 {
     "name": "bios",
-    "version": "1.70.43",
+    "version": "1.70.44",
     "type": "application",
     "deployConfig": "hardware.service",
     "author": "Huawei",
@@ -174,6 +174,11 @@
         {
             "path": "/bmc/kepler/Managers/${Id}/Security/Proxy",
             "interface": "bmc.kepler.Managers.Security.Proxy.Driver",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Managers.Package",
             "properties": {}
         }
     ]

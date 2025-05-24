@@ -24,12 +24,23 @@ local db_selector = {}
 ---@field NodeId FieldBase
 ---@field SubjectType FieldBase
 
+---@class SystemInfoTableTable: Table
+---@field SystemId FieldBase
+---@field SystemFirmwareVersion FieldBase
+---@field SystemName FieldBase
+---@field PrimaryOperatingSystemName FieldBase
+---@field OperatingSystemName FieldBase
+---@field PresentOSVersionNumber FieldBase
+---@field BMCUrl FieldBase
+---@field BaseOsUrlForManageability FieldBase
+
 ---@class BiosDBDatabasePoweroff
 ---@field db DataBase
 ---@field select fun(db:DataBase, table: any, ...): SelectStatement
 ---@field update fun(db:DataBase, table: any, ...): UpdateStatement
 ---@field insert fun(db:DataBase, table: any, ...): InsertStatement
 ---@field EventMsg EventMsgTable
+---@field SystemInfoTable SystemInfoTableTable
 
 local BiosDBDatabasePoweroff = {}
 BiosDBDatabasePoweroff.__index = BiosDBDatabasePoweroff
@@ -50,6 +61,16 @@ function BiosDBDatabasePoweroff.new(path, datas)
         NodeId = Col.TextField():cid(9),
         SubjectType = Col.TextField():cid(10)
     }):create_if_not_exist(datas and datas['t_event_msg'])
+    obj.SystemInfoTable = db:Table('t_system_info', {
+        SystemId = Col.IntegerField():cid(1):primary_key():max_length(8),
+        SystemFirmwareVersion = Col.TextField():cid(2):null(),
+        SystemName = Col.TextField():cid(3):null(),
+        PrimaryOperatingSystemName = Col.TextField():cid(4):null(),
+        OperatingSystemName = Col.TextField():cid(5):null(),
+        PresentOSVersionNumber = Col.TextField():cid(6):null(),
+        BMCUrl = Col.TextField():cid(7):null(),
+        BaseOsUrlForManageability = Col.TextField():cid(8):null()
+    }):create_if_not_exist(datas and datas['t_system_info'])
 
     obj.tables = db.tables
     return setmetatable(obj, BiosDBDatabasePoweroff)
