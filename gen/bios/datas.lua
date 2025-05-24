@@ -51,7 +51,8 @@ M.t_bios_boot_info = {
         BootSourceOverrideTarget = [=[None]=],
         BootModeSupport = true,
         BootModeIpmiSettable = true,
-        BootOrder = [=[/HardDiskDrive/PXE/DVDROMDrive/Others]=]
+        BootOrder = [=[/HardDiskDrive/PXE/DVDROMDrive/Others]=],
+        PreviousBootSourceOverrideTarget = [=[]=]
     }
 }
 M.t_bios_info = {

@@ -29,6 +29,9 @@ local lu = require 'luaunit'
 local boot_options_object = require 'pojo.boot_options_object'
 local utils = require 'mc.utils'
 local open_db = require 'bios.db'
+local enums = require 'ipmi.enums'
+local CT = enums.ChannelId
+local context = require 'mc.context'
 
 local test_common = require 'test_common.utils'
 local bus = test_common.dbus_launch('../.dbus', nil, true)
@@ -462,4 +465,102 @@ function test_ipmi_option:test_boot_initiator_mailbox()
     for i = 1, #flag_data do
         lu.assertEquals(flag_data[i], i)
     end
+end
+
+function test_ipmi_option:test_receive_from_bios()
+    local boot_option_ser = boot_option_service.get_instance()
+    local system_id = 1
+    local ctx = {
+        chan_num = CT.CT_SYS:value()
+    }
+    local is_receive_from_bios = boot_option_ser:receive_from_bios(ctx, system_id)
+    lu.assertEquals(is_receive_from_bios, true)
+    ctx = {
+        chan_num = 0
+    }
+    is_receive_from_bios = boot_option_ser:receive_from_bios(ctx, system_id)
+    lu.assertEquals(is_receive_from_bios, false)
+end
+
+function test_ipmi_option:test_boot_option_policy()
+    local boot_option_ser = boot_option_service.get_instance()
+    local boot_ser = bios_factory.get_service('boot_service')
+    local boot_option_policy = boot_option_ser:is_boot_option_policy()
+    lu.assertEquals(boot_option_policy, false)
+    boot_ser:set_prop("BootOptionPolicy", 1, 1)
+    boot_option_policy = boot_option_ser:is_boot_option_policy()
+    lu.assertEquals(boot_option_policy, true)
+    boot_ser:set_prop("BootOptionPolicy", 0, 1)
+end
+
+function test_ipmi_option:test_get_start_option_flag()
+    local boot_option_ser = boot_option_service.get_instance()
+    local boot_ser = bios_factory.get_service('boot_service')
+    boot_ser:set_prop("BootSourceOverrideEnabled", 'Continuous', 1)
+    local option_flag = boot_option_ser:get_start_option_flag()
+    lu.assertEquals(option_flag, 'Continuous')
+end
+
+function test_ipmi_option:test_get_start_option()
+    local boot_option_ser = boot_option_service.get_instance()
+    local boot_ser = bios_factory.get_service('boot_service')
+    boot_ser:set_prop("BootSourceOverrideTarget", 'Cd', 1)
+    local boot_option = boot_option_ser:get_start_option()
+    lu.assertEquals(boot_option, 'Cd')
+end
+
+function test_ipmi_option:test_get_boot_order()
+    local boot_option_ser = boot_option_service.get_instance()
+    local boot_ser = bios_factory.get_service('boot_service')
+    local order_table = {"HardDiskDrive", "PXE", "DVDROMDrive", "Others"}
+    boot_ser:set_prop("BootSourceOverrideTarget", order_table, 1)
+    local boot_order = boot_option_ser:get_boot_order()
+    lu.assertEquals(boot_order, order_table)
+end
+
+function test_ipmi_option:test_set_boot_type_order_1st()
+    local boot_option_ser = boot_option_service.get_instance()
+    local boot_ser = bios_factory.get_service('boot_service')
+    local order_table = {"HardDiskDrive", "PXE", "DVDROMDrive", "Others"}
+    boot_ser:set_prop("BootOrder", order_table, 1)
+    boot_option_ser:set_boot_type_order_1st(context.new(), 'Pxe', 1)
+    local order_table_after = {"PXE", "HardDiskDrive", "DVDROMDrive", "Others"}
+    lu.assertEquals(boot_option_ser:get_boot_order(), order_table_after)
+    local ok = pcall(function (...)
+        boot_option_ser:set_boot_type_order_1st(context.new(), nil, 1)
+    end)
+    lu.assertEquals(ok, false)
+end
+
+function test_ipmi_option:test_is_option_vaild()
+    local boot_flag_cfg = self.boot_flag_cfg
+    local start_option = 'Cd'
+    local result = boot_flag_cfg:is_option_vaild(start_option)
+    lu.assertEquals(result, true)
+    start_option = ''
+    result = boot_flag_cfg:is_option_vaild(start_option)
+    lu.assertEquals(result, false)
+end
+
+
+function test_ipmi_option:test_policy_ipmi_option()
+    local boot_flag_cfg = self.boot_flag_cfg
+    local boot_ser = bios_factory.get_service('boot_service')
+    local boot_flag_valid_cfg = self.boot_flag_valid_cfg
+    local ctx = {['ChanType'] = 1}
+    
+    -- auto clear valid 设置1关闭
+    boot_flag_valid_cfg:set_info('\x08', ctx)
+    boot_ser:set_prop("BootOptionPolicy", 1, 1)
+
+    local res = boot_flag_cfg:set_info(construct_flag_bin(0x20, 0x00), ctx)
+    valid_effet_data(res, boot_flag_cfg, 0x20, 0x00, 'Disabled')
+
+    res = boot_flag_cfg:set_info(construct_flag_bin(0xA0, 0x00), ctx)
+    valid_effet_data(res, boot_flag_cfg, 0xa0, 0x00, 'Once')
+
+    res = boot_flag_cfg:set_info(construct_flag_bin(0xE0, 0x00), ctx)
+    valid_effet_data(res, boot_flag_cfg, 0xe0, 0x00, 'Disabled')
+
+    boot_ser:set_prop("BootOptionPolicy", 0, 1)
 end

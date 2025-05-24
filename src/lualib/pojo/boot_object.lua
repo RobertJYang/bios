@@ -53,7 +53,8 @@ local function get_boot_info_tbl(db, system_id)
         BootSourceOverrideTarget = 'Hdd',
         BootModeSupport = true,
         BootModeIpmiSettable = true,
-        BootOrder = '/HardDiskDrive/PXE/DVDROMDrive/Others'})
+        BootOrder = '/HardDiskDrive/PXE/DVDROMDrive/Others',
+        PreviousBootSourceOverrideTarget = ''})
     new_db_info:save()
     return new_db_info
 end
@@ -69,6 +70,7 @@ function boot_object:ctor(obj, db, system_id)
     obj.BootOrder = db_util.decode_db_info(db_obj.BootOrder, 1, true)
     obj.BootModeSupport = db_obj.BootModeSupport
     obj.BootModeIpmiSettable = db_obj.BootModeIpmiSettable
+    obj.PreviousBootSourceOverrideTarget = db_obj.PreviousBootSourceOverrideTarget
 
     self.obj = obj
     self.system_id = system_id

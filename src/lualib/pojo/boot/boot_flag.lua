@@ -21,6 +21,7 @@ local obj_def = require 'macros.object_def'
 local ipmi = require 'ipmi'
 local boot_config_activate_service = require 'service.boot_config_activate_service'
 local pro_global = require 'macros.property_global'
+local context = require 'mc.context'
 
 local boot_flag = class(abstract_cfg)
 
@@ -203,9 +204,18 @@ function boot_flag:validate_boot_mode(params_info)
     return true
 end
 
-function boot_flag:update_boot_info(params_info)
+function boot_flag:is_option_vaild(start_option)
+    if not boot_def.start_option_to_order[start_option] then
+        return false
+    else
+        return true
+    end
+end
+
+function boot_flag:update_boot_info(params_info, ctx)
     local boot_ser = bios_factory.get_service('boot_service')
-    if not boot_ser then
+    local boot_options_ser = bios_factory.get_service('boot_options_service')
+    if not boot_ser or not boot_options_ser then
         log:error("update_boot_info: boot_ser is null.")
         return false
     end
@@ -218,6 +228,12 @@ function boot_flag:update_boot_info(params_info)
     elseif boot_eft == 0 then
         effective_tims = boot_def.EFFECTIVE_ONCE
     end
+    local pre_forever_option = boot_ser:get_prop("PreviousBootSourceOverrideTarget", self.system_id)
+    if boot_options_ser:is_boot_option_policy(self.system_id) and
+        boot_options_ser:receive_from_bios(ctx, self.system_id) and self:is_option_vaild(pre_forever_option) then
+        effective_tims = boot_def.EFFECTIVE_FOREVER
+        params_info[1].boot_dev = boot_def.start_option_tbl[pre_forever_option]
+    end
     boot_ser:set_start_option_flag(effective_tims, self.system_id)
     local boot_dev = params_info[1].boot_dev
     local start_option_string = boot_def.start_option_string_tbl[boot_dev]
@@ -226,6 +242,18 @@ function boot_flag:update_boot_info(params_info)
     end
     -- 设置启动项
     boot_ser:set_boot_prop(obj_def.BOOT_SOURCE_OVERRIDE_TARGET, start_option_string, self.system_id)
+
+    if boot_options_ser:is_boot_option_policy(self.system_id) and effective_tims == boot_def.EFFECTIVE_FOREVER and not
+        boot_options_ser:receive_from_bios(ctx, self.system_id) then
+        log:notice('[bios] start option policy, update_boot_option %s EFFECTIVE_FOREVER', start_option_string)
+        boot_options_ser:set_boot_type_order_1st(context.new(), start_option_string, self.system_id)
+    end
+
+    local ok, err = pcall(boot_ser.clear_forever_option, boot_ser, context.new(), self.system_id)
+    if not ok then
+        log:error('[bios] clear forever option failed, err : %s', err)
+    end
+
     log:notice('[bios]update_boot_info, system(%s) set start option to %s', self.system_id, start_option_string)
     return true
 end
@@ -314,7 +342,7 @@ function boot_flag:operate_info(config_data, ctx)
         end
         log:notice('auto clear valid is false, save config')
         -- 根据ipmi的数据更新启动项、启动生效次数
-        ok = self:update_boot_info(params_info)
+        ok = self:update_boot_info(params_info, ctx)
         if not ok then
             log:error("set_boot_info: update_boot_info fail.")
             return boot_def.COMP_CODE_UNKNOWN

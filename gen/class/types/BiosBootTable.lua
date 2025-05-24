@@ -12,6 +12,113 @@ local utils = require 'mc.utils'
 
 local MBiosBootTable = {}
 
+---@class MBiosBootTable.PreviousBootSourceOverrideTarget
+---@field PreviousBootSourceOverrideTarget string
+local TPreviousBootSourceOverrideTarget = {}
+TPreviousBootSourceOverrideTarget.__index = TPreviousBootSourceOverrideTarget
+TPreviousBootSourceOverrideTarget.group = {}
+
+local function TPreviousBootSourceOverrideTarget_from_obj(obj)
+    return setmetatable(obj, TPreviousBootSourceOverrideTarget)
+end
+
+function TPreviousBootSourceOverrideTarget.new(PreviousBootSourceOverrideTarget)
+    return TPreviousBootSourceOverrideTarget_from_obj({
+        PreviousBootSourceOverrideTarget = PreviousBootSourceOverrideTarget
+    })
+end
+---@param obj MBiosBootTable.PreviousBootSourceOverrideTarget
+function TPreviousBootSourceOverrideTarget:init_from_obj(obj)
+    self.PreviousBootSourceOverrideTarget = obj.PreviousBootSourceOverrideTarget
+end
+
+function TPreviousBootSourceOverrideTarget:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs,
+                                    TPreviousBootSourceOverrideTarget.group)
+end
+
+TPreviousBootSourceOverrideTarget.from_obj =
+    TPreviousBootSourceOverrideTarget_from_obj
+
+TPreviousBootSourceOverrideTarget.proto_property = {
+    'PreviousBootSourceOverrideTarget'
+}
+
+TPreviousBootSourceOverrideTarget.default = {''}
+
+TPreviousBootSourceOverrideTarget.struct = {
+    {name = 'PreviousBootSourceOverrideTarget', is_array = false, struct = nil}
+}
+
+function TPreviousBootSourceOverrideTarget:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'PreviousBootSourceOverrideTarget',
+                      self.PreviousBootSourceOverrideTarget, "string", false,
+                      errs, need_convert)
+
+    TPreviousBootSourceOverrideTarget:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self,
+                                 TPreviousBootSourceOverrideTarget.proto_property,
+                                 errs, need_convert)
+    return self
+end
+
+function TPreviousBootSourceOverrideTarget:unpack(_)
+    return self.PreviousBootSourceOverrideTarget
+end
+
+MBiosBootTable.PreviousBootSourceOverrideTarget =
+    TPreviousBootSourceOverrideTarget
+
+---@class MBiosBootTable.BootOptionPolicy
+---@field BootOptionPolicy integer
+local TBootOptionPolicy = {}
+TBootOptionPolicy.__index = TBootOptionPolicy
+TBootOptionPolicy.group = {}
+
+local function TBootOptionPolicy_from_obj(obj)
+    return setmetatable(obj, TBootOptionPolicy)
+end
+
+function TBootOptionPolicy.new(BootOptionPolicy)
+    return TBootOptionPolicy_from_obj({BootOptionPolicy = BootOptionPolicy})
+end
+---@param obj MBiosBootTable.BootOptionPolicy
+function TBootOptionPolicy:init_from_obj(obj)
+    self.BootOptionPolicy = obj.BootOptionPolicy
+end
+
+function TBootOptionPolicy:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TBootOptionPolicy.group)
+end
+
+TBootOptionPolicy.from_obj = TBootOptionPolicy_from_obj
+
+TBootOptionPolicy.proto_property = {'BootOptionPolicy'}
+
+TBootOptionPolicy.default = {0}
+
+TBootOptionPolicy.struct = {
+    {name = 'BootOptionPolicy', is_array = false, struct = nil}
+}
+
+function TBootOptionPolicy:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'BootOptionPolicy', self.BootOptionPolicy,
+                      "uint8", false, errs, need_convert)
+
+    TBootOptionPolicy:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TBootOptionPolicy.proto_property, errs,
+                                 need_convert)
+    return self
+end
+
+function TBootOptionPolicy:unpack(_) return self.BootOptionPolicy end
+
+MBiosBootTable.BootOptionPolicy = TBootOptionPolicy
+
 ---@class MBiosBootTable.BootOrder
 ---@field BootOrder string
 local TBootOrder = {}

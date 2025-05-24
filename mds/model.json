@@ -617,6 +617,16 @@
                 "usage": [
                     "PoweroffPer"
                 ]
+            },
+            "BootOptionPolicy": {
+                "baseType": "U8",
+                "usage": []
+            },
+            "PreviousBootSourceOverrideTarget": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
             }
         }
     },

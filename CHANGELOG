@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.70.45] - 2025-05-26
+支持BIOS启动项设置策略定制
+
 ## [1.70.44] - 2025-05-24
 支持system info获取
 
