@@ -30,6 +30,7 @@ local error_code = bios_def.err_code
 local regist_prop_err = bios_def.regist_prop_err
 local import_export_eng = require 'handler.export_import_engine'
 local prop_global = require 'macros.property_global'
+local context = require 'mc.context'
 
 local boot_service = class()
 
@@ -151,10 +152,36 @@ local function set_boot_priority_error_info(ctx, error_info)
     bs_util.record_operation(ctx, system_id, "Failed to issue BIOS Setup configuration")
 end
 
+function boot_service:clear_forever_option(ctx, system_id)
+    local boot_options_ser = bios_factory.get_service('boot_options_service')
+    if not boot_options_ser then
+        return
+    end
+    local order_table = self:get_prop("BootOrder", system_id)
+    if not order_table or not next(order_table) then
+        return
+    end
+    local boot_order_first = order_table[1]
+    local start_option_flag = self:get_prop("BootSourceOverrideEnabled", system_id)
+    local start_option = self:get_prop("BootSourceOverrideTarget", system_id)
+    local start_option_order = boot_def.start_option_to_order[start_option]
+    local boot_option_policy = self:get_prop("BootOptionPolicy")
+    if boot_option_policy == 1 and start_option_flag == 'Continuous' and
+        start_option_order ~= boot_order_first then
+        self:set_prop("PreviousBootSourceOverrideTarget", '', system_id)
+        boot_options_ser:set_start_option_ext(ctx, "None", system_id)
+        boot_options_ser:set_start_option_flag_ext(ctx, "Disabled", system_id)
+    end
+end
+
 function boot_service:update_order_from_file(system_id)
     local boot_obj = self:get_obj(system_id)
     if boot_obj then
         boot_obj:update_order_from_file()
+    end
+    local ok, err = pcall(self.clear_forever_option, self, context.new(), system_id)
+    if not ok then
+        log:error('[bios] clear forever option failed, err : %s', err)
     end
 end
 

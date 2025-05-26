@@ -108,6 +108,29 @@ local function transform_effective_times_to_string(effective_times)
     return times_str
 end
 
+function boot_options_service:receive_from_bios(ctx, system_id)
+    local bios_ser = bios_factory.get_service('bios_service')
+    if not bios_ser then
+        return false
+    end
+    local bios_startup_state = bios_ser:get_prop(prop_def.SYSTEM_STARTUP_STATE, system_id)
+    if ctx.chan_num == CT.CT_SYS:value() and bios_startup_state > prop_def.BIOS_STARTUP_STATE_OFF and
+        bios_startup_state < prop_def.BIOS_STARTUP_POST_STAGE_FINISH then
+        return true
+    end
+    return false
+end
+
+function boot_options_service:is_boot_option_policy(system_id)
+    local boot_ser = bios_factory.get_service('boot_service')
+    if not boot_ser then
+        log:error('get boot option policy failed, boot_ser is nil')
+        return
+    end
+    local boot_option_policy = boot_ser:get_prop("BootOptionPolicy", system_id)
+    return boot_option_policy == 1
+end
+
 function boot_options_service:set_start_option_flag_ext(ctx, effective_times_str, system_id)
     local effective_times = boot_def.start_option_flag_tbl[effective_times_str]
     if not effective_times then
@@ -115,7 +138,16 @@ function boot_options_service:set_start_option_flag_ext(ctx, effective_times_str
         bs_util.record_operation(ctx, system_id, "Set boot device effective mode (unspecified) failed")
         error(base_messages.PropertyValueNotInList(effective_times_str, "Boot/BootSourceOverrideEnabled"))
     end
-    return self:set_start_option_flag(ctx, effective_times, system_id)
+    local ret = self:set_start_option_flag(ctx, effective_times, system_id)
+    if ret ~= prop_def.RESPONSE_OK then
+        return ret
+    end
+    if self:is_boot_option_policy(system_id) and effective_times_str == "Continuous" then
+        log:notice("[bios] start option policy, set boot type order")
+        local start_option = self:get_start_option(system_id)
+        self:set_boot_type_order_1st(ctx, start_option, system_id)
+    end
+    return ret
 end
 
 -- 设置启动项生效次数:[0：Disabled; 1：Once; 2；Continuous]
@@ -269,7 +301,15 @@ function boot_options_service:set_start_option_ext(ctx, start_option_str, system
         bs_util.record_operation(ctx, system_id, "Set boot device failed")
         error(base_messages.PropertyValueNotInList(start_option_str, "Boot/BootSourceOverrideTarget"))
     end
-    return self:set_start_option(ctx, start_option, system_id)
+    local ret = self:set_start_option(ctx, start_option, system_id)
+    if ret ~= prop_def.RESPONSE_OK then
+        return ret
+    end
+    if self:is_boot_option_policy(system_id) then
+        log:notice("[bios] option policy: set start option flag once")
+        self:set_start_option_flag_ext(ctx, "Once", system_id)
+    end
+    return ret
 end
 
 function boot_options_service:set_start_option(ctx, start_option, system_id)
@@ -963,6 +1003,50 @@ function boot_options_service:times_clear_task()
         self.times_count_down_task:cancel()
         self.times_count_down_task = nil
     end
+end
+
+function boot_options_service:get_start_option_flag(system_id)
+    local boot_ser = bios_factory.get_service('boot_service')
+    return boot_ser:get_prop("BootSourceOverrideEnabled", system_id)
+end
+
+function boot_options_service:get_start_option(system_id)
+    local boot_ser = bios_factory.get_service('boot_service')
+    return boot_ser:get_prop("BootSourceOverrideTarget", system_id)
+end
+
+function boot_options_service:get_boot_order(system_id)
+    local boot_ser = bios_factory.get_service('boot_service')
+    return boot_ser:get_prop("BootOrder", system_id)
+end
+
+function boot_options_service:set_boot_type_order_1st(ctx, boot_order_option, system_id)
+    local boot_ser = bios_factory.get_service('boot_service')
+    boot_ser:set_prop("PreviousBootSourceOverrideTarget", boot_order_option, system_id)
+
+    local order_table = self:get_boot_order(system_id)
+    local boot_order1 = boot_def.start_option_to_order[boot_order_option]
+    local boot_order_json = self:modify_start_order(order_table, boot_order1)
+    boot_ser:set_boot_priority(ctx, boot_order_json, system_id)
+end
+
+function boot_options_service:modify_start_order(order_table, boot_order1)
+    if #order_table == 0 or not boot_order1 then
+        log:error("boot_options_service: the length of order_table is (%s) and boot_order1 is (%s)", #order_table, boot_order1)
+        error(base_messages.InternalError())
+    end
+
+    for i = 1, #order_table do
+        if boot_order1 == order_table[i] then
+            order_table[1], order_table[i] = boot_order1, order_table[1]
+        end
+    end
+
+    local boot_order_tbl = {}
+    for i = 1, #order_table do
+        boot_order_tbl[string.format('BootTypeOrder%s', i - 1)] = order_table[i]
+    end
+    return json.encode(boot_order_tbl)
 end
 
 function boot_options_service:get_customer()

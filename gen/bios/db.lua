@@ -48,6 +48,8 @@ local Col = require 'database.column'
 ---@field BootSourceOverrideEnabled FieldBase
 ---@field BootSourceOverrideTarget FieldBase
 ---@field BootOrder FieldBase
+---@field BootOptionPolicy FieldBase
+---@field PreviousBootSourceOverrideTarget FieldBase
 
 ---@class BiosInfoTableTable: Table
 ---@field Id FieldBase
@@ -183,13 +185,23 @@ function BiosDBDatabase.new(path, datas)
         WriteProtect = Col.TextField():cid(11):persistence_key('protect_power_off'):null()
     }):create_if_not_exist(datas and datas['t_bios_boot_option_info'])
     obj.BiosBootTable = db:Table('t_bios_boot_info', {
-        Id = Col.TextField():cid(1):primary_key():persistence_key('protect_power_off'),
-        BootModeSupport = Col.BooleandField():cid(2):persistence_key('protect_power_off'):null(),
-        BootModeIpmiSettable = Col.BooleandField():cid(3):persistence_key('protect_power_off'):null(),
-        BootSourceOverrideMode = Col.TextField():cid(4):persistence_key('protect_power_off'):null(),
-        BootSourceOverrideEnabled = Col.TextField():cid(5):persistence_key('protect_power_off'):null(),
-        BootSourceOverrideTarget = Col.TextField():cid(6):persistence_key('protect_power_off'):null(),
-        BootOrder = Col.TextField():cid(7):persistence_key('protect_power_off'):null()
+        Id = Col.TextField():cid(1):primary_key():persistence_key(
+            "protect_power_off"),
+        BootModeSupport = Col.BooleandField():cid(2):persistence_key(
+            "protect_power_off"):null(),
+        BootModeIpmiSettable = Col.BooleandField():cid(3):persistence_key(
+            "protect_power_off"):null(),
+        BootSourceOverrideMode = Col.TextField():cid(4):persistence_key(
+            "protect_power_off"):null(),
+        BootSourceOverrideEnabled = Col.TextField():cid(5):persistence_key(
+            "protect_power_off"):null(),
+        BootSourceOverrideTarget = Col.TextField():cid(6):persistence_key(
+            "protect_power_off"):null(),
+        BootOrder = Col.TextField():cid(7):persistence_key("protect_power_off")
+            :null(),
+        BootOptionPolicy = Col.IntegerField():cid(8):null():max_length(8),
+        PreviousBootSourceOverrideTarget = Col.TextField():cid(9)
+            :persistence_key("protect_power_off"):null()
     }):create_if_not_exist(datas and datas['t_bios_boot_info'])
     obj.BiosInfoTable = db:Table('t_bios_info', {
         Id = Col.TextField():cid(1):primary_key():persistence_key('protect_power_off'),

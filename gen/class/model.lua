@@ -721,6 +721,20 @@ local BootOptions = {
                 ['default'] = true,
                 ['description'] = 'BIOS启动模式是否支持通过IPMI设置',
                 ['validator'] = boot_options_intf_types.BootModeIpmiSettable
+            },
+            ['BootOptionPolicy'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = false,
+                ['default'] = 0,
+                ['description'] = '是否使用定制化启动项策略',
+                ['validator'] = boot_options_intf_types.BootOptionPolicy
+            },
+            ['PreviousBootSourceOverrideTarget'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['default'] = '',
+                ['description'] = '上次设置的永久启动项类型',
+                ['validator'] = boot_options_intf_types.PreviousBootSourceOverrideTarget
             }
         },
         ['bmc.kepler.Object.Properties'] = {
@@ -891,7 +905,9 @@ local BootOptions = {
                 ['BootOptionReference'] = boot_options_intf_types.BootOptionReference.default[1],
                 ['BootOrder'] = boot_options_intf_types.BootOrder.default[1],
                 ['BootModeSupport'] = true,
-                ['BootModeIpmiSettable'] = true
+                ['BootModeIpmiSettable'] = true,
+                ['BootOptionPolicy'] = 0,
+                ['PreviousBootSourceOverrideTarget'] = ''
             },
             ['privileges'] = {
                 ['path'] = privilege.ConfigureSelf,
@@ -1277,16 +1293,35 @@ local BiosBootTable = {
             ['baseType'] = 'String',
             ['usage'] = {'PoweroffPer'},
             ['validator'] = bios_boot_table_class_types.BootOrder
+        },
+        ['BootOptionPolicy'] = {
+            ['baseType'] = 'U8',
+            ['usage'] = {},
+            ['validator'] = bios_boot_table_class_types.BootOptionPolicy
+        },
+        ['PreviousBootSourceOverrideTarget'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['validator'] = bios_boot_table_class_types.PreviousBootSourceOverrideTarget
         }
     },
     ['default_props'] = {
         ['Id'] = bios_boot_table_class_types.Id.default[1],
-        ['BootModeSupport'] = bios_boot_table_class_types.BootModeSupport.default[1],
-        ['BootModeIpmiSettable'] = bios_boot_table_class_types.BootModeIpmiSettable.default[1],
-        ['BootSourceOverrideMode'] = bios_boot_table_class_types.BootSourceOverrideMode.default[1],
-        ['BootSourceOverrideEnabled'] = bios_boot_table_class_types.BootSourceOverrideEnabled.default[1],
-        ['BootSourceOverrideTarget'] = bios_boot_table_class_types.BootSourceOverrideTarget.default[1],
-        ['BootOrder'] = bios_boot_table_class_types.BootOrder.default[1]
+        ['BootModeSupport'] = bios_boot_table_class_types.BootModeSupport
+            .default[1],
+        ['BootModeIpmiSettable'] = bios_boot_table_class_types.BootModeIpmiSettable
+            .default[1],
+        ['BootSourceOverrideMode'] = bios_boot_table_class_types.BootSourceOverrideMode
+            .default[1],
+        ['BootSourceOverrideEnabled'] = bios_boot_table_class_types.BootSourceOverrideEnabled
+            .default[1],
+        ['BootSourceOverrideTarget'] = bios_boot_table_class_types.BootSourceOverrideTarget
+            .default[1],
+        ['BootOrder'] = bios_boot_table_class_types.BootOrder.default[1],
+        ['BootOptionPolicy'] = bios_boot_table_class_types.BootOptionPolicy
+            .default[1],
+        ['PreviousBootSourceOverrideTarget'] = bios_boot_table_class_types.PreviousBootSourceOverrideTarget
+            .default[1]
     }
 }
 

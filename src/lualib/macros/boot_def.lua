@@ -157,6 +157,15 @@ boot_def.start_option_string_tbl = {
     [boot_def.FORCE_FLOPPY_REMOVABLE_MEDIA] = "Floppy"
 }
 
+boot_def.start_option_to_order = {
+    ["Pxe"] = "PXE",
+    ["Hdd"] = "HardDiskDrive",
+    ["Cd"] = "DVDROMDrive",
+    ["None"] = "",
+    ["BiosSetup"] = "Others",
+    ["Floppy"] = "Others"
+}
+
 boot_def.start_option_tbl = {
     ["None"] = boot_def.NO_OVERRIDE,
     ["Pxe"] = boot_def.FORCE_PEX,
