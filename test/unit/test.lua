@@ -49,4 +49,5 @@ require 'test_smbios_decoder'
 require 'test_dump_info'
 require 'test_multihost_card_config'
 require 'test_config_check'
+require 'test_system_info'
 os.exit(lu.LuaUnit.run())
