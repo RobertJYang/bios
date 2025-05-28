@@ -9,6 +9,7 @@
 -- See the Mulan PSL v2 for more details.
 local ipmi = require 'ipmi'
 local mdb = require 'mc.mdb'
+local skynet = require 'skynet'
 local class = require 'mc.class'
 local open_db = require 'bios.db'
 local app_base = require 'mc.service_app_base'
@@ -324,7 +325,18 @@ function bios_service:ctor()
     self.signal_slots = {}
     self.name = self.name or bios_service.package
     self.db = open_db(':memory:', datas)
-    self.local_db = open_local_db(app_base.Service:get_local_db_path(self.name) .. '/bios.db', datas, 'poweroff')
+    self.local_db = open_local_db(
+                        app_base.Service:get_local_db_path(self.name) ..
+                            '/bios.db', datas, 'poweroff')
+    if skynet.getenv('TEST_DATA_DIR') then
+        self.reset_local_db = open_local_db(
+                                  skynet.getenv('TEST_DATA_DIR') ..
+                                      '/bios_reset.db', datas, "reset")
+    else
+        self.reset_local_db = open_local_db(
+                                  '/opt/bmc/pram/persistence.local/bios.db',
+                                  datas, "reset")
+    end
 
     orm_classes.init(self.db)
     self.bus:request_name(app_base.Service.get_service_name(self.name))

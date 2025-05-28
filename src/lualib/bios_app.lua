@@ -51,6 +51,7 @@ local app_bios = class(mod_service)
 local c_multihost_card_config = require 'pojo.multihost_card_config'
 local defs = require 'domain.alarm.defs'
 local boot_def = require "macros.boot_def"
+local system_info_def = require 'domain.system_info.defs'
 
 function app_bios:add_manual_obj(object)
     local system_id = object:get_system_id()
@@ -289,7 +290,7 @@ function app_bios:init_service()
     self.bios_service = bios_service.new(self.bus, self.db)
     self.boot_options_service = boot_options_service.new(self.db)
     self.secure_boot_options_service = secure_boot_options_service.new(self.db)
-    self.boot_service = boot_service.new(self.db)
+    self.boot_service = boot_service.new(self.db, self.reset_local_db)
     self.smbios_service = smbios_service.new(self.db)
     self.peripherals_device = peripherals_device.new(self.bus)
 
@@ -355,28 +356,28 @@ function app_bios:register_ipmi()
     self:register_ipmi_cmd(ipmi_req.UpdateBiosStatus, app_bios.update_bios_status)
     self:register_ipmi_cmd(ipmi_req.GetBiosGoldValid, app_bios.get_bios_gold_valid)
     -- 启动信息ipmi获取命令
-    self:register_ipmi_cmd(ipmi_req.GetProgressSystemInfo, app_bios.ipmi_get_system_info_parameters)
+    self:register_ipmi_cmd(ipmi_req.GetProgressSystemInfo, app_bios.ipmi_get_progress_system_info)
     self:register_ipmi_cmd(ipmi_req.GetSystemFirmwareVersion,
         app_bios.ipmi_get_system_firware_version)
-    self:register_ipmi_cmd(ipmi_req.GetSystemName, app_bios.ipmi_get_system_info_parameters)
+    self:register_ipmi_cmd(ipmi_req.GetSystemName, app_bios.ipmi_get_system_name)
     self:register_ipmi_cmd(ipmi_req.GetPrimaryOperatingSystemName,
-        app_bios.ipmi_get_system_info_parameters)
-    self:register_ipmi_cmd(ipmi_req.GetOperatingSystemName, app_bios.ipmi_get_system_info_parameters)
-    self:register_ipmi_cmd(ipmi_req.GetChannelInfo, app_bios.ipmi_get_system_info_parameters)
-    self:register_ipmi_cmd(ipmi_req.GetBridgeSystemInfo, app_bios.ipmi_get_system_info_parameters)
-    self:register_ipmi_cmd(ipmi_req.GetDeviceSystemInfo, app_bios.ipmi_get_system_info_parameters)
+        app_bios.ipmi_get_primary_oprating_system_name)
+    self:register_ipmi_cmd(ipmi_req.GetOperatingSystemName, app_bios.ipmi_get_operating_system_name)
+    self:register_ipmi_cmd(ipmi_req.GetChannelInfo, app_bios.ipmi_get_channel_info)
+    self:register_ipmi_cmd(ipmi_req.GetBridgeSystemInfo, app_bios.ipmi_get_bridge_system_info)
+    self:register_ipmi_cmd(ipmi_req.GetDeviceSystemInfo, app_bios.ipmi_get_device_systeminfo)
 
     -- 启动信息ipmi设置命令
-    self:register_ipmi_cmd(ipmi_req.SetProgressSystemInfo, app_bios.ipmi_set_system_info_parameters)
+    self:register_ipmi_cmd(ipmi_req.SetProgressSystemInfo, app_bios.ipmi_set_progress_system_info)
     self:register_ipmi_cmd(ipmi_req.SetSystemFirmwareVersion,
-        app_bios.ipmi_set_system_info_parameters)
-    self:register_ipmi_cmd(ipmi_req.SetSystemName, app_bios.ipmi_set_system_info_parameters)
+        app_bios.ipmi_set_system_firware_version)
+    self:register_ipmi_cmd(ipmi_req.SetSystemName, app_bios.ipmi_set_system_name)
     self:register_ipmi_cmd(ipmi_req.SetPrimaryOperatingSystemName,
-        app_bios.ipmi_set_system_info_parameters)
-    self:register_ipmi_cmd(ipmi_req.SetOperatingSystemName, app_bios.ipmi_set_system_info_parameters)
-    self:register_ipmi_cmd(ipmi_req.SetChannelInfo, app_bios.ipmi_set_system_info_parameters)
-    self:register_ipmi_cmd(ipmi_req.SetBridgeSystemInfo, app_bios.ipmi_set_system_info_parameters)
-    self:register_ipmi_cmd(ipmi_req.SetDeviceSystemInfo, app_bios.ipmi_set_system_info_parameters)
+        app_bios.ipmi_set_primary_oprating_system_name)
+    self:register_ipmi_cmd(ipmi_req.SetOperatingSystemName, app_bios.ipmi_set_operating_system_name)
+    self:register_ipmi_cmd(ipmi_req.SetChannelInfo, app_bios.ipmi_set_channel_info)
+    self:register_ipmi_cmd(ipmi_req.SetBridgeSystemInfo, app_bios.ipmi_set_bridge_system_info)
+    self:register_ipmi_cmd(ipmi_req.SetDeviceSystemInfo, app_bios.ipmi_set_device_system_info)
 
     self:register_ipmi_cmd(ipmi_req.UpdatePostStatus, app_bios.update_post_status)
     self:register_ipmi_cmd(ipmi_req.SetFileChanged, app_bios.bios_set_file_changed)
@@ -708,22 +709,102 @@ function app_bios.get_bios_gold_valid(req, ctx)
     return pfr_ser:get_bios_gold_valid(req, ctx)
 end
 
+function app_bios.ipmi_get_progress_system_info(req, ctx)
+    return app_bios.ipmi_get_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.SetProgressSystemInfo)
+end
+
 function app_bios.ipmi_get_system_firware_version(req, ctx)
-    local bios_ser = bios_factory.get_service('bios_service')
-    if not bios_ser then
-        log:error('bios_service is nil')
-        return
+    return app_bios.ipmi_get_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.SystemFirmwareVersion)
+end
+
+function app_bios.ipmi_get_system_name(req, ctx)
+    return app_bios.ipmi_get_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.SystemName)
+end
+
+function app_bios.ipmi_get_primary_oprating_system_name(req, ctx)
+    return app_bios.ipmi_get_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.PrimaryOperatingSystemName)
+end
+
+function app_bios.ipmi_get_operating_system_name(req, ctx)
+    return app_bios.ipmi_get_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.OperatingSystemName)
+end
+
+function app_bios.ipmi_get_channel_info(req, ctx)
+    return app_bios.ipmi_get_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.PresentOSVersionNumber)
+end
+
+function app_bios.ipmi_get_bridge_system_info(req, ctx)
+    return app_bios.ipmi_get_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.BMCUrl)
+end
+
+function app_bios.ipmi_get_device_systeminfo(req, ctx)
+    return app_bios.ipmi_get_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.BaseOsUrlForManageability)
+end
+
+function app_bios.ipmi_get_system_info_parameters(req, ctx, para_selector)
+    local boot_ser = bios_factory.get_service('boot_service')
+    if not boot_ser then
+        log:error('[bios]get system info: boot_service is nil')
+        return comp_code.DataNotAvailable, prop_def.ParameterRevision, ''
     end
-
-    return bios_ser:get_system_firware_version(req, ctx)
+    return boot_ser:get_system_info_parameters(req, ctx, para_selector)
 end
 
-function app_bios.ipmi_get_system_info_parameters(req, ctx)
-    return comp_code.DataNotAvailable, prop_def.ParameterRevision, ''
+function app_bios.ipmi_set_progress_system_info(req, ctx)
+    return app_bios.ipmi_set_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.SetProgressSystemInfo)
 end
 
-function app_bios.ipmi_set_system_info_parameters(req, ctx)
-    return comp_code.DataNotAvailable
+function app_bios.ipmi_set_system_firware_version(req, ctx)
+    return app_bios.ipmi_set_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.SystemFirmwareVersion)
+end
+
+function app_bios.ipmi_set_system_name(req, ctx)
+    return app_bios.ipmi_set_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.SystemName)
+end
+
+function app_bios.ipmi_set_primary_oprating_system_name(req, ctx)
+    return app_bios.ipmi_set_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.PrimaryOperatingSystemName)
+end
+
+function app_bios.ipmi_set_operating_system_name(req, ctx)
+    return app_bios.ipmi_set_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.OperatingSystemName)
+end
+
+function app_bios.ipmi_set_channel_info(req, ctx)
+    return app_bios.ipmi_set_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.PresentOSVersionNumber)
+end
+
+function app_bios.ipmi_set_bridge_system_info(req, ctx)
+    return app_bios.ipmi_set_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.BMCUrl)
+end
+
+function app_bios.ipmi_set_device_system_info(req, ctx)
+    return app_bios.ipmi_set_system_info_parameters(req, ctx,
+        system_info_def.ParameterSelectorToCmd.BaseOsUrlForManageability)
+end
+
+function app_bios.ipmi_set_system_info_parameters(req, ctx, para_selector)
+    local boot_ser = bios_factory.get_service('boot_service')
+    if not boot_ser then
+        log:error('[bios]set system info: boot_service is nil')
+        return comp_code.DataNotAvailable
+    end
+    return boot_ser:set_system_info_parameters(req, ctx, para_selector)
 end
 
 function app_bios.update_post_status(req, ctx)

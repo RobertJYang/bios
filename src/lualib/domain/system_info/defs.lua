@@ -15,4 +15,46 @@ defs.Type = {
     Character = 2
 }
 
+defs.ParameterSelector = {
+    [0] = 'SetProgressSystemInfo',
+    [1] = 'SystemFirmwareVersion',
+    [2] = 'SystemName',
+    [3] = 'PrimaryOperatingSystemName',
+    [4] = 'OperatingSystemName',
+    [5] = 'PresentOSVersionNumber',
+    [6] = 'BMCUrl',
+    [7] = 'BaseOsUrlForManageability'
+}
+
+defs.ParameterSelectorToCmd = {
+    SetProgressSystemInfo = 0,
+    SystemFirmwareVersion = 1,
+    SystemName = 2,
+    PrimaryOperatingSystemName = 3,
+    OperatingSystemName = 4,
+    PresentOSVersionNumber = 5,
+    BMCUrl = 6,
+    BaseOsUrlForManageability = 7
+}
+
+defs.ParameterSelectorType = {
+    SystemFirmwareVersion = defs.Type.Block,
+    SystemName = defs.Type.Block,
+    PrimaryOperatingSystemName = defs.Type.Block,
+    OperatingSystemName = defs.Type.Block,
+    PresentOSVersionNumber = defs.Type.Block,
+    BMCUrl = defs.Type.Character,
+    BaseOsUrlForManageability = defs.Type.Character
+}
+
+defs.ParameterSelectorVolidate = {
+    SystemFirmwareVersion = false,
+    SystemName = false,
+    PrimaryOperatingSystemName = true,
+    OperatingSystemName = true,
+    PresentOSVersionNumber = false,
+    BMCUrl = false,
+    BaseOsUrlForManageability = false
+}
+
 return defs
