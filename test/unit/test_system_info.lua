@@ -9,15 +9,26 @@
 
 local class = require 'mc.class'
 local lu = require 'luaunit'
-local ipmi = require 'ipmi'
-local comp_code = ipmi.types.Cc
 local block_info = require 'domain.system_info.block_info'
 local character_info = require 'domain.system_info.character_info'
 local open_db = require 'bios.db'
 local ipmi = require 'ipmi'
 local cc = ipmi.types.Cc
+local boot_service = require 'service.boot_service'
+local system_info_object = require 'pojo.system_info_object'
+local s_pack = string.pack
 
 TestSystemInfo = {}
+
+local function construct_db()
+    local ok, datas = pcall(require, 'bios.datas')
+    if not ok then
+        -- 如果没有datas配置，证明当前组件不需要datas，仅打开数据库
+        datas = nil
+    end
+    local db = open_db(':memory:', datas)
+    return db
+end
 
 function TestSystemInfo:test_decode_encode()
     character_info.new({})
@@ -38,7 +49,10 @@ end
 function TestSystemInfo:test_one_block()
     local block_instance = block_info.new({
         db = {
-            FirmwareVersion = '/6/0/3/4/5/6'
+            FirmwareVersion = '/6/0/3/4/5/6',
+            save = function ()
+                return true
+            end
         },
         prop = 'FirmwareVersion',
         system_id = 1,
@@ -62,7 +76,10 @@ end
 function TestSystemInfo:test_full_one_block()
     local block_instance = block_info.new({
         db = {
-            FirmwareVersion = '/16/0/3/4/5/6'
+            FirmwareVersion = '/16/0/3/4/5/6',
+            save = function ()
+                return true
+            end
         },
         prop = 'FirmwareVersion',
         system_id = 1,
@@ -86,7 +103,10 @@ end
 function TestSystemInfo:test_two_block()
     local block_instance = block_info.new({
         db = {
-            FirmwareVersion = '/31/1/3/4/5/6'
+            FirmwareVersion = '/31/1/3/4/5/6',
+            save = function ()
+                return true
+            end
         },
         prop = 'FirmwareVersion',
         system_id = 1,
@@ -110,7 +130,10 @@ end
 function TestSystemInfo:test_full_two_block()
     local block_instance = block_info.new({
         db = {
-            FirmwareVersion = '/32/0/3/4/5/6'
+            FirmwareVersion = '/32/0/3/4/5/6',
+            save = function ()
+                return true
+            end
         },
         prop = 'FirmwareVersion',
         system_id = 1,
@@ -180,6 +203,9 @@ function TestSystemInfo:test_reallocate()
     local block_instance = block_info.new({
         db = {
             FirmwareVersion = '/31/1/3/4/5/6',
+            save = function ()
+                return true
+            end
         },
         prop = 'FirmwareVersion',
         system_id = 1,
@@ -226,6 +252,9 @@ function TestSystemInfo:test_validate_first_block()
     local block_instance = block_info.new({
         db = {
             FirmwareVersion = '/36/1/3/4/5/6',
+            save = function ()
+                return true
+            end
         },
         prop = 'FirmwareVersion',
         system_id = 1,
@@ -268,6 +297,9 @@ function TestSystemInfo:test_validate()
     local block_instance = block_info.new({
         db = {
             FirmwareVersion = '/36/1/3/4/5/6',
+            save = function ()
+                return true
+            end
         },
         prop = 'FirmwareVersion',
         system_id = 1,
@@ -312,6 +344,9 @@ function TestSystemInfo:test_fill_data()
     local block_instance = block_info.new({
         db = {
             FirmwareVersion = '/31/0/3/4/5/6',
+            save = function ()
+                return true
+            end
         },
         prop = 'FirmwareVersion',
         system_id = 1,
@@ -333,6 +368,9 @@ function TestSystemInfo:test_fill_last_seg_data()
     local block_instance = block_info.new({
         db = {
             FirmwareVersion = '/6/0/3/4/5/6',
+            save = function ()
+                return true
+            end
         },
         prop = 'FirmwareVersion',
         system_id = 1,
@@ -353,6 +391,9 @@ function TestSystemInfo:test_set_firtst_block_info()
     local block_instance = block_info.new({
         db = {
             FirmwareVersion = '/6/0/3/4/5/6',
+            save = function ()
+                return true
+            end
         },
         prop = 'FirmwareVersion',
         system_id = 1,
@@ -386,6 +427,9 @@ function TestSystemInfo:test_set_first_info_multi_frame()
     local block_instance = block_info.new({
         db = {
             FirmwareVersion = '/6/0/3/4/5/6',
+            save = function ()
+                return true
+            end
         },
         prop = 'FirmwareVersion',
         system_id = 1,
@@ -436,6 +480,9 @@ function TestSystemInfo:test_set_first_info_multi_frame()
     local block_instance = block_info.new({
         db = {
             FirmwareVersion = '/6/0/3/4/5/6',
+            save = function ()
+                return true
+            end
         },
         prop = 'FirmwareVersion',
         system_id = 1,
@@ -471,39 +518,156 @@ function TestSystemInfo:test_get_info()
     local block_instance = block_info.new({
         db = {
             FirmwareVersion = '/31/0/3/4/5/6',
+            save = function ()
+                return true
+            end
         },
         prop = 'FirmwareVersion',
         system_id = 1,
     })
     local res, data
-    res = block_instance:get_info()
-    lu.assertEquals(res, cc.ReqDataLenInvalid)
 
-    res = block_instance:get_info('\x03\x02')
+    res = block_instance:get_info(3)
     lu.assertEquals(res, cc.InvalidFieldRequest)
 
-    res, data = block_instance:get_info('\x01\x02')
+    res, _, data = block_instance:get_info(1)
     lu.assertEquals(res, cc.Success)
-    lu.assertEquals(data, '\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00')
+    lu.assertEquals(data, '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00')
 
     -- 先设置第一帧：长度为31，第一帧16字节
     res = block_instance:set_info('\x00\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e')
     lu.assertEquals(res, cc.Success)
-    res, data = block_instance:get_info('\x00\x02')
+    res, _, data = block_instance:get_info(0)
     lu.assertEquals(res, cc.Success)
-    lu.assertEquals(data, '\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e')
+    lu.assertEquals(data, '\x00\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e')
 
     -- 再设置第二帧：长度为31，第二帧16字节
     res = block_instance:set_info('\x01\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0f')
     lu.assertEquals(res, cc.Success)
-    res, data = block_instance:get_info('\x01\x02')
+    res, _, data = block_instance:get_info(1)
     lu.assertEquals(res, cc.Success)
-    lu.assertEquals(data, '\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0f')
+    lu.assertEquals(data, '\x01\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0f')
 
     -- 再设置第三帧：数据长度1
     res = block_instance:set_info('\x02\x06\xff')
     lu.assertEquals(res, cc.Success)
-    res, data = block_instance:get_info('\x02\x02')
+    res, _, data = block_instance:get_info(2)
     lu.assertEquals(res, cc.Success)
-    lu.assertEquals(data, '\x06\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00')
+    lu.assertEquals(data, '\02\x06\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00')
+end
+
+function TestSystemInfo:test_chara_get_info()
+    local character_instance = character_info.new({
+        db = {
+            BMCUrl = '',
+            save = function ()
+                return true
+            end
+        },
+        prop = 'BMCUrl',
+        system_id = 1,
+    })
+    local res, data
+
+    res = character_instance:get_info()
+    lu.assertEquals(res, cc.InvalidFieldRequest)
+
+    res = character_instance:set_info('\x00\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e')
+    lu.assertEquals(res, cc.Success)
+
+    res, _, data = character_instance:get_info()
+    lu.assertEquals(res, cc.Success)
+    lu.assertEquals(data, '\x00\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e')
+end
+
+function TestSystemInfo:test_service_set_get_info()
+    local boot_ser = boot_service.new(construct_db())
+    local req = {
+        GetOption = 0,
+        SetSelector = 0,
+        BlockSelector = 0
+    }
+    local res = boot_ser:get_system_info_parameters(req, {}, 1)
+    lu.assertEquals(res, cc.DataNotAvailable)
+
+    req = {}
+    res = boot_ser:get_system_info_parameters(req, nil, 1)
+    lu.assertEquals(res, cc.ReqDataLenInvalid)
+
+    res = boot_ser:set_system_info_parameters(req, {}, 1)
+    lu.assertEquals(res, cc.ReqDataLenInvalid)
+
+    req = {
+        Info = '\x00\x00\x04\x41\x42\x43\x44'
+    }
+    res = boot_ser:set_system_info_parameters(req, {}, 1)
+    lu.assertEquals(res, cc.DataNotAvailable)
+
+    res = boot_ser:clear_system_info()
+    lu.assertEquals(res, nil)
+
+    res = boot_ser:validate_system_info_selector(4)
+    lu.assertEquals(res, true)
+    res = boot_ser:validate_system_info_selector(9)
+    lu.assertEquals(res, false)
+end
+
+function TestSystemInfo:test_obj_set_get_info()
+    local get_boot_info_tbl = system_info_object.get_boot_info_tbl
+    system_info_object.get_boot_info_tbl = function (db, system_id)
+        local db_obj = {
+            SystemId = system_id,
+            SystemFirmwareVersion = '',
+            SystemName = '',
+            PrimaryOperatingSystemName = '',
+            OperatingSystemName = '',
+            PresentOSVersionNumber = '',
+            BMCUrl = '',
+            BaseOsUrlForManageability = '',
+            save = function ()
+                return true
+            end
+        }
+        return db_obj
+    end
+    local system_info_obj = system_info_object.new({}, 1)
+
+    local res, _, data = system_info_obj:get_info(0, 0)
+    lu.assertEquals(res, cc.Success)
+    lu.assertEquals(data, s_pack('I1', 0))
+
+    res = system_info_obj:get_info(1, 0)
+    lu.assertEquals(res, cc.InvalidFieldRequest)
+
+    local info = ''
+    res = system_info_obj:set_info(1, info)
+    lu.assertEquals(res, cc.ReqDataLenInvalid)
+
+    info = '\x00\x00\x04\x41\x42\x43\x44'
+
+    res = system_info_obj:set_info(1, info)
+    lu.assertEquals(res, cc.Success)
+
+    res, _, data = system_info_obj:get_info(1, 0)
+    lu.assertEquals(res, cc.Success)
+    lu.assertEquals(data, '\x00\x00\x04\x41\x42\x43\x44\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00')
+
+    res = system_info_obj:set_info(0, '\x01')
+    lu.assertEquals(res, cc.Success)
+
+    res = system_info_obj:set_info(0, '\x30\x31')
+    lu.assertEquals(res, cc.ReqDataLenInvalid)
+
+    res = system_info_obj:set_info(0, '\x33')
+    lu.assertEquals(res, cc.InvalidFieldRequest)
+
+    res = system_info_obj:set_info(0, '\x01')
+    lu.assertEquals(res, 0x81)
+
+    local ok = pcall(function (...)
+        system_info_obj:clear_system_info()
+    end)
+    lu.assertEquals(ok, true)
+
+    system_info_object.get_boot_info_tbl = get_boot_info_tbl
 end

@@ -293,6 +293,15 @@ local function get_system_id(path)
     return tonumber(string.match(path, '/bmc/kepler/Systems/(%d+)'))
 end
 
+local function clear_system_info(system_id)
+    local boot_ser = bios_factory.get_service('boot_service')
+    if not boot_ser then
+        log:error('clear system info failed, boot_service is nil')
+        return
+    end
+    boot_ser:clear_system_info(system_id)
+end
+
 local function init_status(system_id)
     log:notice('[bios]init system(%s) status', system_id)
     local smbios_ser = bios_factory.get_service('smbios_service')
@@ -315,6 +324,7 @@ local function init_status(system_id)
     -- 清除告警
     local alarm_mgr = alarm_manager.get_instance()
     alarm_mgr:recover()
+    clear_system_info(system_id)
 end
 
 local function check_secure_boot_verify()

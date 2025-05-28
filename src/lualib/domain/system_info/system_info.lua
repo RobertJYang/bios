@@ -21,7 +21,7 @@ function SystemInfo:init()
     self.db_obj = cfg.db
     self.prop = cfg.prop
     self.system_id = cfg.system_id
-    self.type = cfg.type or def.Type.StringArray
+    self.type = cfg.type or def.Type.Character
     self.volidate = cfg.volidate or false
 end
 

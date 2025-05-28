@@ -31,20 +31,38 @@ local regist_prop_err = bios_def.regist_prop_err
 local import_export_eng = require 'handler.export_import_engine'
 local prop_global = require 'macros.property_global'
 local context = require 'mc.context'
+local system_info_object = require 'pojo.system_info_object'
+local ipmi = require 'ipmi'
+local comp_code = ipmi.types.Cc
+local defs = require 'domain.system_info.defs'
 
 local boot_service = class()
 
-function boot_service:ctor(db)
+function boot_service:ctor(db, local_db)
     self.db = db
+    self.local_db = local_db
     self.boot_object_collection = {}
     self.export_data_collection = {}
+    self.system_info_collection = {}
 end
 
 function boot_service:add_object(system_id, obj)
+    pcall(self.add_system_info_object, self, system_id)
     if self.boot_object_collection[system_id] then
         return
     end
     self.boot_object_collection[system_id] = boot_object.new(obj, self.db, system_id)
+end
+
+function boot_service:add_system_info_object(system_id)
+    if self.system_info_collection[system_id] then
+        return
+    end
+    self.system_info_collection[system_id] = system_info_object.new(self.local_db, system_id)
+end
+
+function boot_service:get_system_info_obj(system_id)
+    return self.system_info_collection[system_id or 1]
 end
 
 function boot_service:set_boot_prop(prop, value, system_id)
@@ -372,6 +390,71 @@ function boot_service:import(ctx, obj, system_id)
         return
     end
     import_export_eng.import_sevice_cfg(ctx, obj, self, "BootOption", prop_map, system_id)
+end
+
+function boot_service:get_system_id(ctx)
+    if not ctx then
+        return 1
+    end
+    return ctx.HostId or 1
+end
+
+function boot_service:clear_system_info(system_id)
+    local system_info_obj = self:get_system_info_obj(system_id)
+    if not system_info_obj then
+        log:error('boot_service: system_info_object is nil, system id is: %s', system_id)
+        return
+    end
+    system_info_obj:clear_system_info()
+end
+
+function boot_service:validate_system_info_selector(para_selector)
+    if not defs.ParameterSelector[para_selector] then
+        return false
+    else
+        return true
+    end
+end
+
+function boot_service:get_system_info_parameters(req, ctx, para_selector)
+    local system_id = self:get_system_id(ctx)
+    local set_selector = req.SetSelector
+    local block_selector = req.BlockSelector
+    if not set_selector or not block_selector then
+        log:error('boot_service: selector is nil, system id is: %s', system_id)
+        return comp_code.ReqDataLenInvalid, prop_def.ParameterRevision, ''
+    end
+    local system_info_obj = self:get_system_info_obj(system_id)
+    if not system_info_obj then
+        log:error('boot_service: system_info_object is nil, system id is: %s', system_id)
+        return comp_code.DataNotAvailable, prop_def.ParameterRevision, ''
+    end
+    if not self:validate_system_info_selector(para_selector) then
+        log:error('boot_service: para_selector is invalid, para_selector: %s' ..
+            ', system id is: %s', para_selector, system_id)
+        return comp_code.InvalidCommand, prop_def.ParameterRevision, ''
+    end
+    return system_info_obj:get_info(para_selector, set_selector)
+end
+
+function boot_service:set_system_info_parameters(req, ctx, para_selector)
+    local system_id = self:get_system_id(ctx)
+    local info = req.Info
+    if not info then
+        log:error('boot_service: selector is nil, system id is: %s', system_id)
+        return comp_code.ReqDataLenInvalid
+    end
+    local system_info_obj = self:get_system_info_obj(system_id)
+    if not system_info_obj then
+        log:error('boot_service: system_info_object is nil, system id is: %s', system_id)
+        return comp_code.DataNotAvailable
+    end
+    if not self:validate_system_info_selector(para_selector) then
+        log:error('boot_service: para_selector is invalid, para_selector: %s' ..
+            ', system id is: %s', para_selector, system_id)
+        return comp_code.InvalidCommand
+    end
+    return system_info_obj:set_info(para_selector, info)
 end
 
 return singleton(boot_service)

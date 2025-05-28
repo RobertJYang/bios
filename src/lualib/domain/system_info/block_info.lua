@@ -15,8 +15,8 @@ local skynet = require 'skynet'
 local def = require 'domain.system_info.defs'
 local system_info = require 'domain.system_info.system_info'
 local bs_util = require 'util.base_util'
+local prop_def = require 'macros.property_def'
 local s_pack = string.pack
-local ipmi = require 'ipmi'
 local cc = ipmi.types.Cc
 local FIRSTBLOCK<const> = 0
 local INFOLEN<const> = 4
@@ -185,7 +185,7 @@ function BlockInfo:validate(seg_selector, data_length)
             seg_selector, self.current_seg_num, self.seg_num)
         return cc.InvalidFieldRequest
     end
-    
+
     self.last_seg = ((seg_selector + 1) == self.seg_num)
     if self.last_seg then
         if data_length < self.last_seg_length then
@@ -249,6 +249,9 @@ function BlockInfo:set_firtst_block_info(config_data)
     -- 需要包含前两个字节
     self:reallocate(length + DATAINDEX)
     self:fill_data(seg_selector, data)
+    if not self:save() then
+        return cc.InvalidFieldRequest
+    end
     return cc.Success
 end
 
@@ -266,6 +269,9 @@ function BlockInfo:set_other_block_info(config_data)
         return res
     end
     self:fill_data(seg_selector, data)
+    if not self:save() then
+        return cc.InvalidFieldRequest
+    end
     return cc.Success
 end
 
@@ -282,32 +288,26 @@ function BlockInfo:set_info(config_data)
     end
 end
 
-local function unit_arr_to_bin(arr_data)
+local function unit_arr_to_bin(arr_data, seg_selector)
     if not arr_data then
         return ''
     end
 
     local text = {}
+    text[1] = s_pack('I1', seg_selector)
     local len = #arr_data
     for i = 1, len do
         local bin = s_pack('I1', arr_data[i])
-        text[i] = bin
+        text[i + 1] = bin
     end
 
     return table.concat(text)
 end
 
-function BlockInfo:get_info(config_data)
-    if not config_data or #config_data < DATALEN then
-        log:error('[BlockInfo]get config data invalid length')
-        return cc.ReqDataLenInvalid
-    end
-
-    local seg_selector = get_byte(config_data, 1)
-
+function BlockInfo:get_info(seg_selector)
     if seg_selector + 1 > self.seg_num then
         log:error('[BlockInfo]get config data seg %s invalid, seg num is %s', seg_selector, self.seg_num)
-        return cc.InvalidFieldRequest
+        return cc.InvalidFieldRequest, prop_def.ParameterRevision, ''
     end
 
     local option_data = {}
@@ -315,7 +315,7 @@ function BlockInfo:get_info(config_data)
     for i = 1, BLOCKLENGTH do
         option_data[i] = self.data[start_index + i] or 0
     end
-    return cc.Success, unit_arr_to_bin(option_data)
+    return cc.Success, prop_def.ParameterRevision, unit_arr_to_bin(option_data, seg_selector)
 end
 
 return BlockInfo

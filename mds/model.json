@@ -1289,7 +1289,7 @@
     "SystemInfoTable":{
         "tableName": "t_system_info",
         "tableLocation": "Local",
-        "tableType": "PoweroffPer",
+        "tableType": "ResetPer",
         "privilege": ["ConfigureSelf"],
         "properties": {
             "SystemId": {
