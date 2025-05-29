@@ -41,6 +41,7 @@ local CACHED_BIOS_UPGRADE_MODE_MAX = 0x03
 
 local REPLY_ERR = -1
 local REPLY_OK = 0
+local REPLY_NOT_SUPPORT = 38
 
 local SYSTEM_ID<const> = 1
 
@@ -175,6 +176,15 @@ function UpgradeSignal.upgrade_prepare_callback(ctx, system_id, firmware_type, c
     end
     log:notice("Start the bios upgrade prepare phase")
     log:notice(parameters)
+
+    local bios_ser = bios_factory.get_service('bios_service')
+    if bios_ser.dft_mode and parameters and parameters.UpgradeMode and
+        parameters.UpgradeMode == 'Parallel' then
+        log:notice('[bios] dft mode is true, not support parallel upgrade')
+        client:UpdateServiceUpdateServicePrepareReply(context.new(),
+            system_id, firmware_type, '', REPLY_NOT_SUPPORT, parameters)
+        return
+    end
 
     if parameters and parameters.Action then
         UpgradeSignal.action = parameters.Action

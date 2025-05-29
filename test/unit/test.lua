@@ -50,4 +50,5 @@ require 'test_dump_info'
 require 'test_multihost_card_config'
 require 'test_config_check'
 require 'test_system_info'
+require 'upgrade.test_signal'
 os.exit(lu.LuaUnit.run())

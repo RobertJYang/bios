@@ -472,8 +472,10 @@ BiosIpmiCmds.GetSystemFirmwareVersion = {
     sensitive = false,
     restricted_channels = {},
     filters = [=[*,01]=],
-    decode = [=[<<GetOption:1/unit:8, 0x01:1/unit:8, SetSelector:1]=] .. [=[/unit:8, BlockSelector:1/unit:8>>]=],
-    encode = [=[<<CompletionCode:1/unit:8, 0x00FF0000:4/unit:8, In]=] .. [=[fo/string>>]=],
+    decode = [=[<<GetOption:1/unit:8, 0x01:1/unit:8, SetSelector:1]=] ..
+        [=[/unit:8, BlockSelector:1/unit:8>>]=],
+    encode = [=[<<CompletionCode:1/unit:8, ParameterRevision:1/uni]=] ..
+        [=[t:8, Info/string>>]=],
     req = msg.GetSystemFirmwareVersionReq,
     rsp = msg.GetSystemFirmwareVersionRsp,
     manufacturer = {-1, -1},
