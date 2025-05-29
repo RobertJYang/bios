@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.4] - 2025-05-29
+修改版本号
+
 ## [1.80.3] - 2025-05-29
 修复get system info问题
 装备场景BIOS不支持并行升级
