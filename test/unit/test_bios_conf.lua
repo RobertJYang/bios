@@ -199,7 +199,7 @@ function test_zbios_conf:test_conf_reset_pwd()
     _, res = pcall(function()
         return bios_ser:reset_bios_password(ctx, 'Admin', old_pwd, new_pwd)
     end)
-    lu.assertEquals(res.name, custom_messages.InvalidPasswordLengthMessage.Name)
+    lu.assertEquals(res.name, custom_messages.PasswordComplexityCheckFailMessage.Name)
 
     -- 新密码长度大于16
     old_pwd = 'aaaaaaaaa'
@@ -207,7 +207,7 @@ function test_zbios_conf:test_conf_reset_pwd()
     _, res = pcall(function()
         return bios_ser:reset_bios_password(ctx, 'Admin', old_pwd, new_pwd)
     end)
-    lu.assertEquals(res.name, custom_messages.InvalidPasswordLengthMessage.Name)
+    lu.assertEquals(res.name, custom_messages.PasswordComplexityCheckFailMessage.Name)
 
     -- 不包含特殊字符
     old_pwd = 'aaaaaaaaaa'

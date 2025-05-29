@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.2] - 2025-05-29
+密码重置场景，新密码长度不满足规则时，上报错误和V2保持一致
+
 ## [1.80.1] - 2025-05-27
 支持system info获取和设置
 

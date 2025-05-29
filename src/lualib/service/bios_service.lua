@@ -1426,6 +1426,13 @@ local function isconspcs(str)
 end
 
 function bios_service:check_bios_pwd_complexity_suc(pwd)
+
+    -- 长度校验失败
+    if #pwd < prop_def.BIOS_PWD_COMPLEXITYLEN_MIN or #pwd > prop_def.BIOS_PWD_COMPLEXITYLEN_MAX then
+        log:error('[bios]reset_bios_password: password len is invalid.')
+        return false
+    end
+
     -- 没有包含特殊字符直接返回错误
     if not isconspcs(pwd) then
         log:error('[bios]reset_bios_password: The pwd does not contain special characters.')
@@ -1456,13 +1463,8 @@ function bios_service:reset_bios_password(ctx, type, old_pwd, new_pwd, system_id
             'Failed to deliver the request for changing BIOS %s password', type))
         error(custom_messages.InvalidPasswordLength('0', '32'))
     end
+
     -- 新密码校验规则
-    if #new_pwd < prop_def.BIOS_PWD_COMPLEXITYLEN_MIN or #new_pwd > prop_def.BIOS_PWD_COMPLEXITYLEN_MAX then
-        log:error('[bios]reset_bios_password: password len is invalid, system id is %s', system_id)
-        bs_util.record_operation(ctx, system_id, string.format(
-            'Failed to deliver the request for changing BIOS %s password', type))
-        error(custom_messages.InvalidPasswordLength('8', '16'))
-    end
     if not self:check_bios_pwd_complexity_suc(new_pwd) then
         log:error('[bios]reset_bios_password: password complexity is invalid, system id is %s', system_id)
         bs_util.record_operation(ctx, system_id, string.format(
