@@ -433,7 +433,7 @@
             ],
             "rsp": [
                 {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
-                {"data": "ParameterRevision", "baseType": "U32", "len": "4B", "value": "0x00FF0000"},
+                {"data": "ParameterRevision", "baseType": "U8", "len": "1B"},
                 {"data": "Info", "baseType": "String", "len": "*"}
             ]
         },
