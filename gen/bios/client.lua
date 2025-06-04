@@ -40,6 +40,7 @@ local Component = require 'bios.json_types.Component'
 local File = require 'bios.json_types.File'
 local Driver = require 'bios.json_types.Driver'
 local Package = require 'bios.json_types.Package'
+local SecureBoot = require 'bios.json_types.SecureBoot'
 
 ---@class bios_client: BasicClient
 local bios_client = class(app_base.Client)
@@ -139,7 +140,20 @@ function bios_client:GetPackageObjects()
 end
 
 function bios_client:ForeachPackageObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Package', cb, true)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Package',
+                                                 cb, true)
+end
+
+function bios_client:GetSecureBootObjects()
+    return get_non_virtual_interface_objects(self:get_bus(),
+                                             'bmc.kepler.Managers.SecureBoot',
+                                             true)
+end
+
+function bios_client:ForeachSecureBootObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(),
+                                                 'bmc.kepler.Managers.SecureBoot',
+                                                 cb, true)
 end
 
 function bios_client:GetUpdateServiceUpdateServiceObject()
@@ -459,6 +473,18 @@ end
 function bios_client:OnPackageInterfacesRemoved(cb)
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
         'bmc.kepler.Managers.Package')
+end
+
+function bios_client:OnSecureBootInterfacesAdded(cb)
+    self.signal_slots[#self.signal_slots + 1] =
+        subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+                                             'bmc.kepler.Managers.SecureBoot')
+end
+
+function bios_client:OnSecureBootInterfacesRemoved(cb)
+    self.signal_slots[#self.signal_slots + 1] =
+        subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+                                               'bmc.kepler.Managers.SecureBoot')
 end
 
 ---@param FilePath string

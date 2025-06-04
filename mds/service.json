@@ -1,6 +1,6 @@
 {
     "name": "bios",
-    "version": "1.80.4",
+    "version": "1.80.5",
     "type": "application",
     "deployConfig": "hardware.service",
     "author": "Huawei",
@@ -179,6 +179,11 @@
         {
             "path": "*",
             "interface": "bmc.kepler.Managers.Package",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Managers.SecureBoot",
             "properties": {}
         }
     ]

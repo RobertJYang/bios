@@ -14,8 +14,12 @@ local alarm_manager = require 'domain.alarm.alarm_manager'
 local fructl_handler = require 'infrastructure.fructl'
 local flash = require 'libmgmt_protocol.bios.domain.pfr.flash'
 local defs = require 'libmgmt_protocol.bios.domain.pfr.defs'
+local gold_package = require 'domain.bios_firmware.gold.gold_package'
+local client = require 'bios.client'
 local lu = require 'luaunit'
 local _, mtd_api = pcall(require, 'mtd.drv')
+
+local SECURE_BOOT_PATH<const>   = '/bmc/kepler/Managers/1/SecureBoot'
 
 test_flash = {}
 
@@ -166,4 +170,43 @@ function test_flash:test_insure_action()
     bios_factory.get_service = get_service
     alarm_manager.get_instance = get_instance
     lu.assertEquals(ok, true)
+end
+
+function test_flash:test_set_secure_boot_info()
+    local package = gold_package.new(1)
+    client.GetSecureBootObjects = function ()
+        error('')
+    end
+    local ok = pcall(function ()
+        package:set_secure_boot_info()
+    end)
+    lu.assertEquals(ok, true)
+
+    package.secure_boot_info = ''
+    client.GetSecureBootObjects = function ()
+        local objects = {}
+        objects[SECURE_BOOT_PATH] = {
+            SetBiosSignature = function ()
+                error('')
+            end
+        }
+        return objects
+    end
+    ok = pcall(function ()
+        package:set_secure_boot_info()
+    end)
+    lu.assertEquals(ok, true)
+end
+
+function test_flash:test_get_secure_boot_info()
+    local package = gold_package.new(1)
+    local flash_instance = flash.new()
+    flash_instance.get_secure_boot_info = function ()
+        return 'abc123'
+    end
+    local ok = pcall(function ()
+        package:get_secure_boot_info(flash_instance)
+    end)
+    lu.assertEquals(ok, true)
+    lu.assertEquals(package.secure_boot_info, 'abc123')
 end

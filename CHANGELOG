@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.5] - 2025-06-03
+支持BIOS的PFR度量信息获取
+
 ## [1.80.4] - 2025-05-29
 修改版本号
 

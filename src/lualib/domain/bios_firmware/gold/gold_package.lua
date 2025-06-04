@@ -25,9 +25,11 @@ local bios_flash = require 'libmgmt_protocol.bios.domain.pfr.flash'
 local bios_factory = require 'factory.bios_factory'
 local pro_global = require 'macros.property_global'
 local client = require 'bios.client'
+local context = require 'mc.context'
 
 local GoldPackage = class()
 
+local SECURE_BOOT_PATH<const>   = '/bmc/kepler/Managers/1/SecureBoot'
 local PFR_TMP_DIR<const>        = '/data/backup/bios/tmp'
 local PFR_GOLD_DIR<const>       = '/data/backup/bios/gold'
 local BIOS_HPM<const>           = 'bios.hpm'
@@ -46,6 +48,7 @@ function GoldPackage:ctor(system_id)
     self.SystemId               = system_id
     self.FwVerifyResult         = bios_enum.PfrVerify.Success -- 当前升级包的校验结果
     self.BackupFwVerifyResult   = bios_enum.PfrVerify.Success -- 起来之后，备份包的校验结果
+    self.secure_boot_info       = false
     if self.SystemId == bios_enum.SINGLE_HOST_SYSTEM_ID then
         self.PfrTmpDir = PFR_TMP_DIR
         self.PfrGoldDir = PFR_GOLD_DIR
@@ -216,11 +219,20 @@ function GoldPackage:recover_from_gold()
     return true
 end
 
+function GoldPackage:get_secure_boot_info(flash)
+    local ok, secure_boot_info = pcall(flash.get_secure_boot_info, flash)
+    if ok and secure_boot_info then
+        log:notice('secure_boot_info: %s', secure_boot_info)
+        self.secure_boot_info = secure_boot_info
+    end
+end
+
 function GoldPackage:verify()
     local flash = bios_flash.new(bios_enum.PackagePeriod.Period3)
     local ok, err = pcall(flash.verify, flash, pro_global.G_BIOS_FIRMWARE_CUSTOM_CONFIG, client,
         client.PProxyDriverInsmod, client.PFileFileChown, client.PProxyDriverRmmod)
     if ok then
+        self:get_secure_boot_info(flash)
         self:set_verify_res('FwVerifyResult', bios_enum.PfrVerify.Success)
         return
     end
@@ -248,6 +260,33 @@ function GoldPackage:secure_boot_verify_and_recover()
     return true
 end
 
+local function get_secure_boot_object()
+    local ok, obj = pcall(function ()
+        return client:GetSecureBootObjects()[SECURE_BOOT_PATH]
+    end)
+    if not ok then
+        log:error('get secure boot obj failed')
+        return
+    end
+
+    return obj
+end
+
+function GoldPackage:set_secure_boot_info()
+    local obj = get_secure_boot_object()
+    if not obj or not self.secure_boot_info then
+        return
+    end
+
+    local ok, ret = pcall(function ()
+        obj:SetBiosSignature(context.new(), self.SystemId, self.secure_boot_info)
+    end)
+
+    if not ok then
+        log:error('set secure boot info failed, err: %s', ret)
+    end
+end
+
 -- 校验、自愈
 function GoldPackage:verify_and_recover()
     -- 校验
@@ -257,6 +296,7 @@ function GoldPackage:verify_and_recover()
             self:verify()
         end)
         if ok then
+            self:set_secure_boot_info()
             log:notice('[GoldPackage]GoldPackage: verify success')
             return true
         end
