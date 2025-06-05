@@ -1862,7 +1862,7 @@ function bios_service:combine_alarm_args(device_id, alarm_type, info)
             type = defs.AlarmType.PowerLink
             data = bs_util.binary_to_struct(string.sub(info, 1, 4), '<<CpuId, TypeId, DieId, ChannelId>>')
             args = {
-                CPU = data.CpuId,
+                CPU = data.CpuId + 1,
                 Type = defs.PowerTypeInfo[data.TypeId],
                 Die = defs.PowerDie[data.DieId],
                 Channel = defs.PowerChannel[data.ChannelId]
@@ -1884,7 +1884,7 @@ function bios_service:combine_alarm_args(device_id, alarm_type, info)
             data = bs_util.binary_to_struct(string.sub(info, 1, 3), '<<CpuId, TypeId, DieId>>')
             local die = self:get_cpu_die(data.DieId)
             args = {
-                CPU = data.CpuId,
+                CPU = data.CpuId + 1,
                 Die = die,
                 Type = defs.PowerTypeInfo[data.TypeId]
             }
