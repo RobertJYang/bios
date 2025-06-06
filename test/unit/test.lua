@@ -51,4 +51,5 @@ require 'test_multihost_card_config'
 require 'test_config_check'
 require 'test_system_info'
 require 'upgrade.test_signal'
+require 'test_mem_silk'
 os.exit(lu.LuaUnit.run())

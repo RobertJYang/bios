@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.7] - 2025-06-06
+修复丝印加载兼容性问题
+
 ## [1.80.6] - 2025-06-05
 修复Bios告警的CpuId问题
 
