@@ -77,6 +77,7 @@ function bios_service:ctor(bus, db)
     self.queue = skynet_queue()
     self.multihost_card_config = {}
     self.cpu_die = {}
+    self.mem_cache_collection = {}
 end
 
 function bios_service:init()
@@ -137,6 +138,18 @@ function bios_service:unregister_object_when_exist(system_id)
     end
 end
 
+function bios_service:add_mem_silk_from_cache(system_id)
+    local mem_silks = self:get_mem_silk(system_id)
+    if not mem_silks or not next(mem_silks) then
+        return
+    end
+    log:notice('memsilk cache is not empty need add silk from cache system id is %s', system_id)
+    for _, obj in pairs(mem_silks) do
+        self:add_multihost_memsilk_config(system_id, obj)
+    end
+    self.mem_cache_collection[system_id or 1] = nil
+end
+
 function bios_service:add_object(obj)
     self.from_csr = true
     local system_id = obj:get_system_id()
@@ -145,6 +158,7 @@ function bios_service:add_object(obj)
     end
     self.bios_object_collection[system_id] = bios_object.new(obj, self.db, self.bus)
     obj:register_mdb_objects()
+    self:add_mem_silk_from_cache(system_id)
 end
 
 function bios_service:async_fetch_info(system_id)
@@ -905,10 +919,25 @@ local function get_pcie_silk_config(system_id, multihost_card_config)
     return pcie_obj_array, nic_obj_array
 end
 
+function bios_service:get_mem_silk(system_id)
+    return self.mem_cache_collection[system_id or 1]
+end
+
+function bios_service:cache_mem_silk(system_id, object)
+    local mem_silks = self:get_mem_silk(system_id)
+    if not mem_silks then
+        mem_silks = {}
+        self.mem_cache_collection[system_id or 1] = mem_silks
+    end
+    table.insert(mem_silks, object)
+end
+
 function bios_service:add_multihost_memsilk_config(system_id, object)
     local obj = self:get_obj(system_id)
     if obj then
         obj:add_memsilk(object)
+    else
+        self:cache_mem_silk(system_id, object)
     end
 end
 
