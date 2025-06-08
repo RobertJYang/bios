@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.8] - 2025-06-07
+BIOS配置文件json格式可读写需求
+
 ## [1.80.7] - 2025-06-06
 修复丝印加载兼容性问题
 

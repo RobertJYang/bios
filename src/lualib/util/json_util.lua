@@ -11,6 +11,7 @@
 local bs_util = require 'util.base_util'
 local json = require "cjson"
 local log = require 'mc.logging'
+local prop_def = require 'macros.property_def'
 
 local E_OK<const> = 1
 local E_FAILED<const> = -1
@@ -66,7 +67,7 @@ function json_util.write_file_extend(file_path, user_json_data, is_append)
     end
 
     local ok, ret = pcall(function()
-        return json.json_object_dump(file_json_data, file_path)
+        return json.json_object_dump_pretty(file_json_data, file_path)
     end)
 
     -- 返回值1表示成功
@@ -74,8 +75,23 @@ function json_util.write_file_extend(file_path, user_json_data, is_append)
         return E_OK
     end
 
-    log:error('json_object_dump failed, ret = %s', ret)
+    log:error('write_file_extend json_object_dump_pretty failed, ret = %s', ret)
     return E_FAILED
 end
+
+function json_util.write_file_data(file_json_data, file_path)
+    local ok, ret = pcall(function()
+        return json.json_object_dump_pretty(file_json_data, file_path)
+    end)
+
+    -- 返回值1表示成功
+    if ok and ret == 1 then
+        return prop_def.E_OK
+    end
+
+    log:error('write_file_extend json_object_dump_pretty failed, ret = %s', ret)
+    return prop_def.E_FAILURE
+end
+
 
 return json_util
