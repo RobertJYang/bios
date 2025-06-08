@@ -14,6 +14,9 @@ local prop_global = require 'macros.property_global'
 local log = require 'mc.logging'
 local bios_enum = require 'bios.types.enums'
 local bs_util = require 'util.base_util'
+local json_util = require 'util.json_util'
+local json = require 'cjson'
+local prop_def = require 'macros.property_def'
 local file_sec = require 'utils.file'
 local utils_core = require 'utils.core'
 local utils = require 'mc.utils'
@@ -54,32 +57,30 @@ function TOperationFile.write_data(bios_obj, file_selector, data_opt)
     local real_file_selector = file_selector + 1
     if real_file_selector > len then
         log:error("write_file_finish: file_selector(%u) is out of range", file_selector)
-        local err_code = bios_enum.BiosErrCode.BIOS_ERR_IV_LEN:value()
-        return err_code
+        return bios_enum.BiosErrCode.BIOS_ERR_IV_LEN:value()
     end
 
     local file_prop = prop_global.G_FILE_PROPERTY_NAME[real_file_selector]
     local file_name = bios_obj:get_prop(file_prop)
     if not file_name then
         log:error("write_file_finish: file_selector(%u) get fileName fail", file_selector)
-        local err_code = bios_enum.BiosErrCode.BIOS_ERR_INVALID_STATUS:value()
-        return err_code
+        return bios_enum.BiosErrCode.BIOS_ERR_INVALID_STATUS:value()
     end
 
-    local file = file_sec.open_s(file_name, "w+b")
-    if not file then
-        log:error("write_file_finish: open %s file fail!", file_selector)
-        local err_code = bios_enum.BiosErrCode.BIOS_ERR_FM_FAIL:value()
-        return err_code
+    local ok, file_json_data = pcall(json.json_object_ordered_decode, data_opt:get_buf())
+    if not ok then
+        log:error('write_file_finish decode json data fail')
+        return bios_enum.BiosErrCode.BIOS_ERR_FM_FAIL:value()
+    end
+    local result = json_util.write_file_data(file_json_data, file_name)
+    if result ~= prop_def.E_OK then
+        log:error("write_file_finish OperationFile %s write fail!", file_selector)
+        return bios_enum.BiosErrCode.BIOS_ERR_FM_FAIL:value()
     end
 
-    file:write(data_opt:get_buf())
-    file:flush()
-    file:close()
+    log:notice("write_file_finish OperationFile write file len(%d)!", #data_opt:get_buf())
 
-    log:notice("write_file_finish: write file len(%d)!", #data_opt:get_buf())
-    local err_code = bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value()
-    return err_code
+    return bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value()
 end
 
 OperationImpl.OperationFile = TOperationFile

@@ -18,6 +18,7 @@ local bs = require 'mc.bitstring'
 local pro_global = require 'macros.property_global'
 local struct = require 'pojo.struct_def'
 local open_db = require 'bios.db'
+local json = require "cjson"
 
 local test_common = require 'test_common.utils'
 local bus = test_common.dbus_launch('../.dbus', nil, true)
@@ -398,11 +399,38 @@ function TestBiosWriteData:test_bios_write_finish()
         Operation = 3,
         Srcdata = src_data
     }
+    json.json_object_dump_pretty = function()
+        return 1
+    end
     local obj = bios_ser:get_obj(1)
     data = bios_ser:bios_write_finish(req, construct_ctx(), obj)
     assert(data ~= nil)
     assert(data.CompletionCode == bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value())
     self:bios_write_finish_continue(format, bios_ser, obj)
+end
+
+function TestBiosWriteData:test_bios_write_finish_result_error()
+    local bios_ser = bios_service.get_instance(bus, {})
+    -- 测试result.json error
+    send_prepare_data('{" Messages": [ ], "Time": "2044-01-13T10:56:46+00:00" }', 175)
+    local format = bs.new('<<DataChecksum, OffsetToWrite:4/unit:8, FileData/string>>')
+    local tail_data = {DataChecksum = 175, OffsetToWrite = 0x0001000, FileData = ''}
+    local src_data = format:pack(tail_data)
+    local req = {
+        ManufactureId = 0,
+        BiosId = 0,
+        FileSelector = prop_def.BIOS_FILE_RESULT_NUM,
+        Operation = 3,
+        Srcdata = src_data
+    }
+    json.json_object_dump_pretty = function()
+        return -1
+    end
+    
+    local obj = bios_ser:get_obj(1)
+    local data = bios_ser:bios_write_finish(req, construct_ctx(), obj)
+    assert(data ~= nil)
+    assert(data.CompletionCode == bios_enum.BiosErrCode.BIOS_ERR_FM_FAIL:value())
 end
 
 function TestBiosWriteData:bios_write_finish_continue(format, bios_ser, obj)
@@ -506,6 +534,9 @@ function TestBiosWriteData:test_bios_write_finish_CMES()
         Operation = 3,
         Srcdata = src_data
     }
+    json.json_object_dump_pretty = function()
+        return 1
+    end
     local obj = bios_ser:get_obj(1)
     local data = bios_ser:bios_write_finish(req, construct_ctx(), obj)
     assert(data ~= nil)

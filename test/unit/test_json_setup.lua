@@ -86,6 +86,19 @@ local function construct_ctx()
     return ctx
 end
 
+function import_bios_json_success(file_ser)
+    --2.成功
+    local setup_data = '{"Attributes": {"DDRDebugLevel": "Disabled"}}'
+    json.json_object_dump_pretty = function()
+        return 1
+    end
+    local ok, res = pcall(function()
+        return file_ser:import_bios_json(construct_ctx(), 'Setting', setup_data)
+    end)
+    lu.assertEquals(ok, true)
+    lu.assertEquals(res, prop_def.HTTP_OK)
+end
+
 function TestJsonSetup:test_check_prop_valid()
     local file_ser = file_service.new()
     local res
@@ -113,13 +126,7 @@ function TestJsonSetup:test_check_prop_valid()
     end)
     lu.assertEquals(ok, false)
 
-    -- 2.成功
-    setup_data = '{"Attributes": {"DDRDebugLevel": "Disabled"}}'
-    ok, res = pcall(function()
-        return file_ser:import_bios_json(construct_ctx(), 'Setting', setup_data)
-    end)
-    lu.assertEquals(ok, true)
-    lu.assertEquals(res, prop_def.HTTP_OK)
+    import_bios_json_success(file_ser)
 
     -- 3.SettingPropertyFailedExtend,不可修改
     setup_data = '{"Attributes": {"PcieLinkDeEmphasisPortX6000[8]": "Level-3.5dB"}}'
