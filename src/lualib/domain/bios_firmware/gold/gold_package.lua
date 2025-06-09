@@ -125,6 +125,11 @@ function GoldPackage:backup_hpm()
     end
 
     utils.mkdir_with_parents(self.PfrGoldDir, utils.S_IRWXU | utils.S_IRGRP | utils.S_IXGRP)
+
+    if vos.get_file_accessible(pfr_path) then
+        utils.remove_file(pfr_path)
+    end
+
     work:start(string.format([[
         local file_sec = require 'utils.file'
         package_backup_res = -1

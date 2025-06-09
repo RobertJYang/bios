@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.9] - 2025-06-10
+一键收集日志增加丝印文件，BIOS告警适配多host场景，修复BIOS备份文件问题
+
 ## [1.80.8] - 2025-06-07
 BIOS配置文件json格式可读写需求
 

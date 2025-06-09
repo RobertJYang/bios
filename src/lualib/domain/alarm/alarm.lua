@@ -137,11 +137,13 @@ end
 --  state = true/false,
 --  args = {}
 -- }
-function Alarm:alarm(msg)
+function Alarm:alarm(msg, system_id)
     local alarm_type = AlarmTypes[msg.type]
     if not alarm_type then
         error(string.format('[bios]build alarm, type(%s) invalid', msg.type))
     end
+
+    alarm_type.EventMsg.SystemId = system_id or ''
     self:event(msg, alarm_type)
 end
 
