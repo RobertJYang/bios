@@ -71,6 +71,7 @@ function app_bios:add_manual_obj(object)
 end
 
 function app_bios:enable_multihost()
+    self.is_multihost = true
     self.upgrade_service:enable_multihost()
     self.bios_service:enable_multihost()
     self.smbios_service:enable_multihost()
@@ -283,6 +284,7 @@ end
 function app_bios:init_service()
     self.name = 'bios'
     self.dft_mode = false
+    self.is_multihost = false
     self.upgrade_service = upgrade_service.new(self.db, self.bus)
     bios_factory.register_bean('upgrade_service', self.upgrade_service)
 
@@ -433,6 +435,9 @@ function app_bios:init_infrastructure()
 end
 
 function app_bios:init_insure_action()
+    if self.is_multihost then
+        return
+    end
     local ok, err = pcall(function()
         local power_status = fructl_handler.get_power_status()
         if power_status == 'OFF' then

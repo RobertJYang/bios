@@ -1922,7 +1922,7 @@ function bios_service:combine_alarm_args(device_id, alarm_type, info)
     return type, args
 end
 
-function bios_service:notify_alarm(device_id, event_type, alarm_type, info)
+function bios_service:notify_alarm(device_id, event_type, alarm_type, info, system_id)
     event_type = event_type & 0x80 ~= 0
     log:info('[bios]notify_alarm: alarm_type(%s) event_type(%s).', type, event_type)
     local type, args = self:combine_alarm_args(device_id, alarm_type, info)
@@ -1933,7 +1933,7 @@ function bios_service:notify_alarm(device_id, event_type, alarm_type, info)
     }
     return pcall(function()
         local alarm_instance = alarms.new()
-        alarm_instance:alarm(msg)
+        alarm_instance:alarm(msg, system_id)
     end)
 end
 
@@ -1958,7 +1958,13 @@ function bios_service:report_alarm(device_id, req, ctx)
         log:error('[bios]report alarm: data invalid!')
         return comp_code.DataNotAvailable, manu_id
     end
-    local ok, err = self:notify_alarm(device_id, event_type, alarm_type, info)
+    local ok, err
+    if self:is_multihost() then
+        local system_id = tostring(bs_util.get_system_id(ctx))
+        ok, err = self:notify_alarm(device_id, event_type, alarm_type, info, system_id)
+    else
+        ok, err = self:notify_alarm(device_id, event_type, alarm_type, info)
+    end
 
     if not ok then
         log:info('[bios]report alarm: fail(%s).', err)

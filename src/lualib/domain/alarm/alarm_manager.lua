@@ -16,7 +16,7 @@ local log = require 'mc.logging'
 local AlarmPool = class()
 
 function AlarmPool:ctor(db)
-    self.deassert_alarm_list = {}
+    self.deassert_alarm_list_collection = {}
     self.db = db
 end
 
@@ -24,15 +24,21 @@ function AlarmPool:init()
     self:find_all_event()
 end
 
-function AlarmPool:get_event_list()
-    return self.deassert_alarm_list
+function AlarmPool:get_event_list(system_id)
+    return self.deassert_alarm_list_collection[system_id or 1]
 end
 
-function AlarmPool:reset()
-    self.deassert_alarm_list = {}
+function AlarmPool:reset(system_id)
+    local deassert_alarm_list = self:get_event_list(system_id)
+    if not deassert_alarm_list then
+        return
+    end
     pcall(function()
-        self.db:delete(self.db.EventMsg):exec()
+        for key, _ in pairs(deassert_alarm_list) do
+            self:remove_event_from_db(key)
+        end
     end)
+    self.deassert_alarm_list_collection[system_id or 1] = {}
 end
 
 local function db_prop(val)
@@ -59,12 +65,18 @@ function AlarmPool:add_event_to_db(event, id)
 end
 
 function AlarmPool:add_event(event)
+    local system_id = event.SystemId == '' and 1 or tonumber(event.SystemId)
+    local deassert_alarm_list = self:get_event_list(system_id)
+    if not deassert_alarm_list then
+        deassert_alarm_list = {}
+        self.deassert_alarm_list_collection[system_id] = deassert_alarm_list
+    end
     event.State = tostring(false)
-    local key = event.ComponentName .. event.EventKeyId .. event.MessageArgs
-    if self.deassert_alarm_list[key] then
+    local key = event.ComponentName .. event.EventKeyId .. event.MessageArgs .. event.SystemId
+    if deassert_alarm_list[key] then
         return
     end
-    self.deassert_alarm_list[key] = event
+    deassert_alarm_list[key] = event
     self:add_event_to_db(event, key)
 end
 
@@ -93,17 +105,24 @@ function AlarmPool:find_all_event()
             NodeId = memory_prop(row_data.NodeId),
             SubjectType = memory_prop(row_data.SubjectType)
         }
-        local key = event_table.ComponentName .. event_table.EventKeyId .. event_table.MessageArgs
-        self.deassert_alarm_list[key] = event_table
+        local key = event_table.ComponentName .. event_table.EventKeyId ..
+            event_table.MessageArgs .. event_table.SystemId
+        local system_id = event_table.SystemId == '' and 1 or tonumber(event_table.SystemId)
+        if not self.deassert_alarm_list_collection[system_id] then
+            self.deassert_alarm_list_collection[system_id] = {}
+        end
+        self.deassert_alarm_list_collection[system_id][key] = event_table
     end
 end
 
 function AlarmPool:remove_event(event)
-    local key = event.ComponentName .. event.EventKeyId .. event.MessageArgs
-    if not self.deassert_alarm_list[key] then
+    local system_id = event.SystemId == '' and 1 or tonumber(event.SystemId)
+    local deassert_alarm_list = self:get_event_list(system_id)
+    local key = event.ComponentName .. event.EventKeyId .. event.MessageArgs .. event.SystemId
+    if not deassert_alarm_list or not deassert_alarm_list[key] then
         return
     end
-    self.deassert_alarm_list[key] = nil
+    deassert_alarm_list[key] = nil
     self:remove_event_from_db(key)
 end
 
@@ -113,7 +132,7 @@ function AlarmManager:ctor(db)
     self.coroutine_num = 0
     self.event_pool = AlarmPool.new(db)
     self.db = db
-    self.in_recover = false
+    self.in_recover_collection = {}
 end
 
 function AlarmManager:manager_event(event)
@@ -124,12 +143,26 @@ function AlarmManager:manager_event(event)
     end
 end
 
-function AlarmManager:recover()
-    if self.in_recover then
+function AlarmManager:get_recover_status(system_id)
+    return self.in_recover_collection[system_id or 1]
+end
+
+function AlarmManager:set_recover_status(system_id, prop)
+    self.in_recover_collection[system_id or 1] = prop
+end
+
+function AlarmManager:recover(system_id)
+    if self:get_recover_status(system_id) then
+        log:error('recover state is true, not allow recover, system id: %s', system_id)
         return
     end
-    self.in_recover = true
-    local event_list = self.event_pool:get_event_list()
+    self:set_recover_status(system_id, true)
+    local event_list = self.event_pool:get_event_list(system_id)
+    if not event_list then
+        log:notice('event_list is nil, no need recover, system id: %s', system_id)
+        self:set_recover_status(system_id, false)
+        return
+    end
     skynet.fork_once(function()
         for k, v in pairs(event_list) do
             local ok, err = pcall(function()
@@ -138,11 +171,11 @@ function AlarmManager:recover()
             if ok then
                 log:notice('[bios]clear alarm events success, event:%s', k)
             else
-                log:notice('[bios]clear alarm events fail, event:%s; err:%s', k, err)
+                log:error('[bios]clear alarm events fail, event:%s; err:%s', k, err)
             end
         end
-        self.event_pool:reset()
-        self.in_recover = false
+        self.event_pool:reset(system_id)
+        self:set_recover_status(system_id, false)
     end)
 end
 

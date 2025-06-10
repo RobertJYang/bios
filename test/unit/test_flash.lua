@@ -106,13 +106,10 @@ end
 
 function test_flash:test_read_firmware_info()
     local flash_instance = flash.new()
-    local ok, res = pcall(flash_instance.read_firmware_info, flash_instance)
-    lu.assertEquals(ok, false)
-    print(res)
-end
 
-function test_flash:test_read_firmware_info()
-    local flash_instance = flash.new()
+    local ok = pcall(flash_instance.read_firmware_info, flash_instance)
+    lu.assertEquals(ok, false)
+
     flash_instance.firmware_section_info ={
         SectionOffset = 1,
         FirmwareNum = 1

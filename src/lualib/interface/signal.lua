@@ -333,7 +333,7 @@ local function init_status(system_id)
     end)
     -- 清除告警
     local alarm_mgr = alarm_manager.get_instance()
-    alarm_mgr:recover()
+    alarm_mgr:recover(system_id)
     clear_system_info(system_id)
 end
 
@@ -471,15 +471,15 @@ end
 
 function UpgradeSignal.verify_flash(timeout)
     log:notice('[bios] bios receive before power on UpgradeSignal.')
+    if UpgradeSignal.is_multihost() then
+        log:notice('[bios]multihost no need verify')
+        return
+    end
     -- 清除告警
     skynet.fork_once(function()
         local alarm_mgr = alarm_manager.get_instance()
         alarm_mgr:recover()
     end)
-    if UpgradeSignal.is_multihost() then
-        log:notice('[bios]multihost no need verify')
-        return
-    end
     pcall(function()
         local pfr_ser = bios_factory.get_service('pfr_service')
         pfr_ser:start_verify()

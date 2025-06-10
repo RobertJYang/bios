@@ -76,6 +76,11 @@ local JSON_FILES<const> = {
     RegistryFileName = 'registry.json'
 }
 
+local SILK_FILES<const> = {
+    SilkName = 'silkconfig.json',
+    SilkBakName = 'silkconfig_bak.json'
+}
+
 function bios_object:ctor(obj, db, bus)
     self.db = db
     self.obj = obj
@@ -968,6 +973,13 @@ function bios_object:collect_json_file(path)
     end
 
     for _, file in pairs(component_files) do
+        dst_path = path .. '/' .. file
+        file_util.copy_file(bs_util.get_conf_path(self.system_id, file), dst_path)
+        utils_core.chmod_s(dst_path, utils.S_IRUSR | utils.S_IRGRP)
+        skynet.sleep(10)
+    end
+
+    for _, file in pairs(SILK_FILES) do
         dst_path = path .. '/' .. file
         file_util.copy_file(bs_util.get_conf_path(self.system_id, file), dst_path)
         utils_core.chmod_s(dst_path, utils.S_IRUSR | utils.S_IRGRP)
