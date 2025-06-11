@@ -651,3 +651,14 @@ function TestMultihost:test_get_disk_silk_config()
     bios_factory.get_service = get_service
     lu.assertEquals(ok, true)
 end
+
+function TestMultihost:test_wait_until_power_off()
+    local get_power_status = fructl_handler.get_power_status
+    fructl_handler.get_power_status = function ()
+        return 'OFF'
+    end
+    local pfr_service_instance = pfr_service.new(construct_db())
+    local ok = pfr_service_instance:wait_until_power_off()
+    lu.assertEquals(ok, true)
+    fructl_handler.get_power_status = get_power_status
+end
