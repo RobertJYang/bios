@@ -1893,7 +1893,7 @@ function bios_service:combine_alarm_args(device_id, alarm_type, info)
             args = {
                 CPU = data.CpuId + 1,
                 Type = defs.PowerTypeInfo[data.TypeId],
-                Die = defs.PowerDie[data.DieId],
+                Die = self:get_cpu_die(data.DieId),
                 Channel = defs.PowerChannel[data.ChannelId]
             }
         elseif alarm_type == 1 then
