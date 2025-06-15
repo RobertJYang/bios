@@ -1,8 +1,8 @@
 {
     "name": "bios",
-    "version": "1.80.10",
+    "version": "1.80.11",
     "type": "application",
-    "deployConfig": "hardware.service",
+    "deployConfig": "ras.service",
     "author": "Huawei",
     "license": "Mulan PSL v2",
     "description": "bios management component",

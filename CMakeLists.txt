@@ -13,7 +13,7 @@ conan_basic_setup()
 
 set(APP_INSTALL_DIR opt/bmc/apps/${PROJECT_NAME})
 set(LUACLIB_INSTALL_DIR ${APP_INSTALL_DIR}/luaclib)
-add_subdirectory("src/luaclib")
+add_subdirectory("src/lualib-src")
 
 if(BUILD_MANUFACTURE)
     install(DIRECTORY manufacture/ DESTINATION ${APP_INSTALL_DIR} OPTIONAL)

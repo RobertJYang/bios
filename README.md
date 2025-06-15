@@ -16,7 +16,7 @@ bios组件主要是与带内交互模块，关键功能包含以下四个部分�
 
 ```lua
 ├── src
-│   ├── luaclib
+│   ├── lualib-src
 │   │   ├── CMakeLists.txt
 │   │   └── mtd_api.c                               -- mtd驱动
 │   ├── lualib

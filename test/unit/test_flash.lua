@@ -207,3 +207,10 @@ function test_flash:test_get_secure_boot_info()
     lu.assertEquals(ok, true)
     lu.assertEquals(package.secure_boot_info, 'abc123')
 end
+
+function test_flash:test_mtd_api()
+    local fd = mtd_api.open('/dev/mtd0', 4098)
+    lu.assertEquals(fd < 0, true)
+    local _, length = mtd_api.read(fd, 0x0, 96)
+    lu.assertEquals(length < 0, true)
+end

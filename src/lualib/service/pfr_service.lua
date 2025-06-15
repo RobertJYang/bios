@@ -60,7 +60,7 @@ end
 function PfrService:wait_until_power_off()
     for i = 1, 3 do
         local power_status = fructl_handler.get_power_status()
-        if power_status ~= 'ON' then
+        if power_status == 'OFF' then
             return true
         end
         skynet.sleep(150)

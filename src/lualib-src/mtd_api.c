@@ -1,4 +1,4 @@
-/* Copyright (c) 2024 Huawei Technologies Co., Ltd.
+/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
 *  openUBMC is licensed under Mulan PSL v2.
 *  You can use this software according to the terms and conditions of the Mulan PSL v2.
 *  You may obtain a copy of Mulan PSL v2 at:
@@ -34,6 +34,9 @@ static int l_open_mtd(lua_State *L)
     const char *file_path = (const char *)luaL_checklstring(L, 1, &file_length);
     gint32 flags = luaL_checkinteger(L, 2);
     gint32 fd = open_s(file_path, flags, 0, NULL);
+    if (fd < 0) {
+        debug_log(DLOG_ERROR, "open mtd failed errno:%d", errno);
+    }
     lua_pushinteger(L, fd);
     return 1;
 }
@@ -85,8 +88,8 @@ static int l_read_mtd(lua_State *L)
     unsigned char *buf = g_malloc0(length);
     ssize_t result;
     result = read(dev_fd, buf, length);
-    if (result == -1) {
-        result = errno;
+    if (result < 0) {
+        debug_log(DLOG_ERROR, "read data from flash failed errno:%d", errno);
     }
     lua_pushlstring(L, (const char *)buf, length);
     lua_pushinteger(L, result);
