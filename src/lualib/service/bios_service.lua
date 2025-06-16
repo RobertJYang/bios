@@ -1469,8 +1469,8 @@ function bios_service:check_bios_pwd_complexity_suc(pwd)
     end
 
     -- 任意包含两种 复杂度校验通过 
-    if (isconlows(pwd) and isconsups(pwd)) or (isconsups(pwd) and iscondigs(pwd)) 
-        or (iscondigs(pwd) and isconlows(pwd)) then
+    if (isconlows(pwd) and isconsups(pwd)) or (isconsups(pwd) and iscondigs(pwd)) or
+        (iscondigs(pwd) and isconlows(pwd)) then
         return true
     end
     log:error('[bios]reset_bios_password: The pwd does not contain two or more types of characters.')

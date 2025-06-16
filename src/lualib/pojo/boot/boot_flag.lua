@@ -243,8 +243,8 @@ function boot_flag:update_boot_info(params_info, ctx)
     -- 设置启动项
     boot_ser:set_boot_prop(obj_def.BOOT_SOURCE_OVERRIDE_TARGET, start_option_string, self.system_id)
 
-    if boot_options_ser:is_boot_option_policy(self.system_id) and effective_tims == boot_def.EFFECTIVE_FOREVER and not
-        boot_options_ser:receive_from_bios(ctx, self.system_id) then
+    if boot_options_ser:is_boot_option_policy(self.system_id) and effective_tims == boot_def.EFFECTIVE_FOREVER and 
+        not boot_options_ser:receive_from_bios(ctx, self.system_id) then
         log:notice('[bios] start option policy, update_boot_option %s EFFECTIVE_FOREVER', start_option_string)
         boot_options_ser:set_boot_type_order_1st(context.new(), start_option_string, self.system_id)
     end
