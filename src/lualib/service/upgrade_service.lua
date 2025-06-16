@@ -163,7 +163,7 @@ local function get_the_bios_package_info(db)
     ):where(db.AllowedBiosUpgradeTable.Id:eq(1)):first()
     if not bios_package_info then
         -- 初次升级时， 此表没任何数据，需要插入一条初始数据
-        db.AllowedBiosUpgradeTable({ Id = 1, PackageStatus = BIOS_PACKAGE_TYPE_NOT_SET,
+        db.AllowedBiosUpgradeTable({Id = 1, PackageStatus = BIOS_PACKAGE_TYPE_NOT_SET,
             AllowedPackageType = PACKAGE_TYPE_UNDEFINED}):save()
         bios_package_info = db:select(
             db.AllowedBiosUpgradeTable
