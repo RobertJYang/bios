@@ -53,4 +53,5 @@ require 'test_system_info'
 require 'upgrade.test_signal'
 require 'test_mem_silk'
 require 'test_alarm_manager'
+require 'test_poweron_delay'
 os.exit(lu.LuaUnit.run())
