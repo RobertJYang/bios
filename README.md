@@ -134,7 +134,7 @@ bios升级流程，如下图所示，
 
 
 
-![image](https://image.huawei.com/tiny-lts/v1/images/hi3ms/8b3e96c8751e7ea272cae55e51f8dabe_1829x1118.png)
+![image](https://image.huawei.com/tiny-lts/v1/images/hi3ms/89ae4ff67134285059fca74a0c8c4fae_1546x903.png)
 
 代码流程
 

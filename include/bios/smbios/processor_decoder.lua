@@ -132,7 +132,7 @@ function M.decode(type, length, handle, read_fields, strings)
         local fields = read_fields('BBB')
         t.serial_number = strings[fields[1]]
         t.asset_tag = strings[fields[2]]
-        t.part_number = strings[fields[3]]
+        t.part_number = fields[3] > 0 and strings[fields[3]] or ""
     end
 
     -- 2.5+SMBios协议
