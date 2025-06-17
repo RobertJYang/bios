@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.13] - 2025-06-17
+补充查询上电延时时间的ut用例
+
 ## [1.80.12] - 2025-06-16
 CleanCode问题清理
 
