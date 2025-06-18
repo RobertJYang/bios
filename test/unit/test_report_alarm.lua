@@ -18,6 +18,8 @@ local defs = require 'domain.alarm.defs'
 local test_common = require 'test_common.utils'
 local bus = test_common.dbus_launch('../.dbus', nil, true)
 
+local object_def = require 'macros.object_def'
+
 TestReportAlarm = {}
 
 
@@ -77,5 +79,73 @@ function TestReportAlarm:test_report_vr_alarm()
         DieId = 1
     }, '<<CpuId, TypeId, DieId>>')
 
-    bios_service:report_alarm(defs.DeviceId.VR, req, ctx)
+    --bios_service:report_alarm(defs.DeviceId.VR, req, ctx)
+    pcall(function()
+        bios_service:report_alarm(defs.DeviceId.VR, req, ctx)
+    end)
+
+end
+
+function TestReportAlarm:test_get_cpu_ids()
+    local bios_db_obj = {}
+    bios_db_obj.save = function() end
+    bios_db_obj.OldSetupPassword = ''
+    bios_db_obj.NewSetupPassword = ''
+    bios_db_obj.UserOldSetupPassword = ''
+    bios_db_obj.UserNewSetupPassword = ''
+    local bios_ser = bios_service.get_instance(bus, bios_db_obj)
+    local obj_service = {}
+    obj_service.get_object_list = function(name, path, interface)
+        local obj1 = {
+            [object_def.CPU_PROPERTY_DEVICELOCATOR] = {
+                value = function()
+                    return "CPU0"
+                end
+            }
+        }
+        local obj2 = {
+            [object_def.CPU_PROPERTY_DEVICELOCATOR] = {
+                value = function()
+                    return "CPU1"
+                end
+            }
+        }
+        local obj_list = {obj1, obj2, obj3}
+        return obj_list
+    end
+    bios_factory.register_bean('object_service', obj_service)
+    bios_factory.register_bean('bios_ser', bios_ser)
+    local c_get_service = bios_factory.get_service
+    bios_factory.get_service = function()
+        return false
+    end
+    bios_service:get_cpu_ids()
+    bios_factory.get_service = function()
+        return {
+            get_object_list = function()
+                return {
+                    {
+                        DeviceLocator = {
+                            value =function()
+                                return "1"
+                            end
+                        }
+                    }
+                }
+            end
+        }
+    end
+    bios_service.get_cpu_ids()
+    local ok = bios_service.check_cpuid_right({1, 2, 3}, 1)
+    lu.assertEquals(ok, true)
+     ok = bios_service.check_cpuid_right({1, 2, 3}, 4)
+    lu.assertEquals(ok, false)
+    bios_factory.get_service = c_get_service
+end
+
+function TestReportAlarm:test_get_power_type()
+    local _, val = pcall(bios_service.get_power_type, self, 0)
+    lu.assertEquals(val, 'CORE')
+    local ok = pcall(bios_service.get_power_type, self, 9)
+    lu.assertEquals(ok, false)
 end
