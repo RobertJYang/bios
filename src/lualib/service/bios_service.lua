@@ -941,6 +941,39 @@ function bios_service:add_multihost_memsilk_config(system_id, object)
     end
 end
 
+local function get_cpu_ids()
+    local cpu_ids = {}
+    local object_service = bios_factory.get_service('object_service')
+    if not object_service then
+        return cpu_ids
+    end
+    
+    local cpu_info_list = object_service:get_object_list(obj_def.COMPUTE_SERVICE_NAME,
+        obj_def.CPU_INFO_PATH, obj_def.CPU_INFO_INTERFACE)
+    for _, obj in pairs(cpu_info_list) do
+        local cpu_device_locator, cpu_id
+        if obj then
+            cpu_device_locator = obj[obj_def.CPU_PROPERTY_DEVICELOCATOR]:value()
+            cpu_id = tonumber(string.match(cpu_device_locator, '(%d+)'))
+            if cpu_id then
+                table.insert(cpu_ids, cpu_id)
+            else
+                log:error('device_locator:%s can not get cpuid', cpu_device_locator)
+            end
+        end
+    end
+    return cpu_ids
+end
+
+local function check_cpuid_right(cpu_ids, target_cpu_id)
+    for _, id in pairs(cpu_ids) do
+        if target_cpu_id == id then
+            return true
+        end
+    end
+    return false
+end
+
 function bios_service:get_disk_silk_config(system_id)
     local object_service = bios_factory.get_service('object_service')
     if not object_service then
@@ -1879,10 +1912,19 @@ function bios_service:get_cpu_die(die_id)
     return die
 end
 
+function bios_service:get_power_type(type_id)
+    local type = defs.PowerTypeInfo[type_id]
+    if not type then
+        error('[bios]notify_alarm: invalid info parameters')
+    end
+    return type
+end
+
 function bios_service:combine_alarm_args(device_id, alarm_type, info)
     local data = nil
     local args = nil
     local type = nil
+    local cpu_ids = get_cpu_ids()
     if device_id == defs.DeviceId.PSU then
         if alarm_type == 0 then
             if #info < 4 then
@@ -1911,11 +1953,16 @@ function bios_service:combine_alarm_args(device_id, alarm_type, info)
             end
             type = defs.AlarmType.VRAbnormal
             data = bs_util.binary_to_struct(string.sub(info, 1, 3), '<<CpuId, TypeId, DieId>>')
+            if not check_cpuid_right(cpu_ids, data.CpuId + 1) then
+                log:error('cannot find Cpu id:%s', data.CpuId)
+                error('[bios]notify_alarm: invalid cpuid')
+            end
             local die = self:get_cpu_die(data.DieId)
+            local power_type = self:get_power_type(data.TypeId)
             args = {
                 CPU = data.CpuId + 1,
                 Die = die,
-                Type = defs.PowerTypeInfo[data.TypeId]
+                Type = power_type
             }
         end
     end
@@ -2294,5 +2341,8 @@ function bios_service:clear_task()
         self.count_down_task = nil
     end
 end
+
+bios_service.get_cpu_ids = get_cpu_ids
+bios_service.check_cpuid_right = check_cpuid_right
 
 return singleton(bios_service)

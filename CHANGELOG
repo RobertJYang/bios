@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.15] - 2025-06-17
+相冗余接口ipmi接口参数校验
+
 ## [1.80.14] - 2025-06-17
 修复解析smbios问题，README文档流程图问题修复
 
