@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.18] - 2025-06-19
+CleanCode问题清理
+
 ## [1.80.17] - 2025-06-19
 BT通道发送BMC升级包，忽略重发偏移小于当前偏移的数据
 
