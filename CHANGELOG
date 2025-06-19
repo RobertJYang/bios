@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.16] - 2025-06-19
+修复全打印接口返回值不符合预期的问题
+
 ## [1.80.15] - 2025-06-17
 相冗余接口ipmi接口参数校验
 

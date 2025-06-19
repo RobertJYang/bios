@@ -2098,7 +2098,7 @@ function bios_service:set_systems_state(ctx, state, system_id)
     bs_util.record_operation(ctx, system_id, string.format('Set system startup state(%d) successfully', state))
 end
 
-local print_flag_tbl<const> = {[prop_def.ENABLED] = 'Debug', [prop_def.DISABLED] = 'Disabled'}
+local print_flag_tbl<const> = {[prop_def.ENABLED] = 'Enabled', [prop_def.DISABLED] = 'Disabled'}
 
 local print_flag_log_tbl<const> = {
     [prop_def.ENABLED] = 'Set BIOS debug info enable ',
