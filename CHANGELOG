@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.17] - 2025-06-19
+BT通道发送BMC升级包，忽略重发偏移小于当前偏移的数据
+
 ## [1.80.16] - 2025-06-19
 修复全打印接口返回值不符合预期的问题
 
