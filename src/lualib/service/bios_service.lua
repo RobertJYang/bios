@@ -560,7 +560,14 @@ function bios_service:write_data(req, info, data_opt, system_id)
 
     local bios_offset = info.OffsetToWrite
     local offset = data_opt:get_offset()
-    if offset ~= bios_offset then
+    if offset > bios_offset then
+        log:notice('write_data: DataOffset:%u(ShouldBe:%u), system id is %s, ignore.',
+            bios_offset, offset, system_id)
+        local data = msg.WriteFileToBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value(),
+            manu_id, '')
+        return data
+    end
+    if offset < bios_offset then
         log:error('write_data: DataOffset:%u(ShouldBe:%u) is invalid, system id is %s.',
             bios_offset, offset, system_id)
         local data = msg.WriteFileToBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_WRONG_OFFSET:value(),
@@ -2098,7 +2105,7 @@ function bios_service:set_systems_state(ctx, state, system_id)
     bs_util.record_operation(ctx, system_id, string.format('Set system startup state(%d) successfully', state))
 end
 
-local print_flag_tbl<const> = {[prop_def.ENABLED] = 'Debug', [prop_def.DISABLED] = 'Disabled'}
+local print_flag_tbl<const> = {[prop_def.ENABLED] = 'Enabled', [prop_def.DISABLED] = 'Disabled'}
 
 local print_flag_log_tbl<const> = {
     [prop_def.ENABLED] = 'Set BIOS debug info enable ',

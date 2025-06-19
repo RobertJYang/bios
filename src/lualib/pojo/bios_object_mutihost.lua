@@ -650,7 +650,7 @@ function bios_object:get_current_value_file_name()
 end
 
 local print_flag_tbl<const> = {
-    ["Debug"] = prop_def.ENABLED,
+    ["Enabled"] = prop_def.ENABLED,
     ["Disabled"] = prop_def.DISABLED
 }
 
