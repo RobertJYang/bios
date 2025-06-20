@@ -101,24 +101,6 @@ function app_bios:on_add_object(class_name, object, position)
                 self.secure_boot_options_service:add_object(system_id, object)
             end
         end,
-        ['SPIChannel'] = function()
-            self.bios_service:set_spi_channel(object)
-        end,
-        ['SystemFirmwareProgress'] = function()
-            object:register_mdb_objects()
-            self.peripherals_device:add_object(object)
-        end,
-        ['BIOSIPMIChannelConfig'] = function ()
-            local imu_obj = imu_cmd.get_instance(self.bus)
-            imu_obj:add_instances(object)
-        end,
-        ['SPIRate'] = function ()
-            self.upgrade_service:config_spi_rate(object)
-        end,
-        ['BIOSMultihostConfig'] = function ()
-            local config_obj = c_multihost_card_config.new(object)
-            self.bios_service:set_multihost_card_config(config_obj.configs)
-        end,
         ['CPUDie'] = function ()
             self.bios_service:set_cpu_die(object)
         end,
@@ -143,6 +125,24 @@ function app_bios:on_add_object_extra(class_name, object, position)
         ['MemorySilk'] = function()
             local system_id = object:get_system_id()
             self.bios_service:add_multihost_memsilk_config(system_id, object)
+        end,
+        ['SPIChannel'] = function()
+            self.bios_service:set_spi_channel(object)
+        end,
+        ['SystemFirmwareProgress'] = function()
+            object:register_mdb_objects()
+            self.peripherals_device:add_object(object)
+        end,
+        ['BIOSIPMIChannelConfig'] = function ()
+            local imu_obj = imu_cmd.get_instance(self.bus)
+            imu_obj:add_instances(object)
+        end,
+        ['SPIRate'] = function ()
+            self.upgrade_service:config_spi_rate(object)
+        end,
+        ['BIOSMultihostConfig'] = function ()
+            local config_obj = c_multihost_card_config.new(object)
+            self.bios_service:set_multihost_card_config(config_obj.configs)
         end
     }
 
@@ -339,14 +339,8 @@ function app_bios:register_ipmi()
     -- 设置/读取缓存BIOS包的升级模式
     self:register_ipmi_cmd(ipmi_req.SetCachedBiosUpgradeMode, app_bios.set_cached_bios_upgrade_mode)
     self:register_ipmi_cmd(ipmi_req.GetCachedBiosUpgradeMode, app_bios.get_cached_bios_upgrade_mode)
-    self:register_ipmi_cmd(ipmi_req.WriteSmbiosData, app_bios.write_smbios_data)
-    self:register_ipmi_cmd(ipmi_req.SetBiosVersion, app_bios.set_bios_version)
-    self:register_ipmi_cmd(ipmi_req.WriteFileToBmc, app_bios.bios_write_file_to_bmc)
-    self:register_ipmi_cmd(ipmi_req.WritePcieCardBdfToBmc, app_bios.bios_write_pcie_card_bdf_to_bmc)
-    self:register_ipmi_cmd(ipmi_req.WritePcieDiskBdfToBmc, app_bios.bios_write_pcie_disk_bdf_to_bmc)
-    self:register_ipmi_cmd(ipmi_req.WriteOcpCardBdfToBmc, app_bios.bios_write_ocp_card_bdf_to_bmc)
-    self:register_ipmi_cmd(ipmi_req.ReadFileFromBmc, app_bios.bios_read_file_from_bmc)
-    self:register_ipmi_cmd(ipmi_req.GetFileChanged, app_bios.bios_get_file_changed)
+
+    self:register_bios_boot_info_ipmi()
 
     register_poweron_delay_ipmi_cmd(self)
     register_boot_info_ipmi_cmd(self)
@@ -357,29 +351,9 @@ function app_bios:register_ipmi()
     self:register_ipmi_cmd(ipmi_req.UpdateBiosPassword, app_bios.update_bios_password)
     self:register_ipmi_cmd(ipmi_req.UpdateBiosStatus, app_bios.update_bios_status)
     self:register_ipmi_cmd(ipmi_req.GetBiosGoldValid, app_bios.get_bios_gold_valid)
-    -- 启动信息ipmi获取命令
-    self:register_ipmi_cmd(ipmi_req.GetProgressSystemInfo, app_bios.ipmi_get_progress_system_info)
-    self:register_ipmi_cmd(ipmi_req.GetSystemFirmwareVersion,
-        app_bios.ipmi_get_system_firware_version)
-    self:register_ipmi_cmd(ipmi_req.GetSystemName, app_bios.ipmi_get_system_name)
-    self:register_ipmi_cmd(ipmi_req.GetPrimaryOperatingSystemName,
-        app_bios.ipmi_get_primary_oprating_system_name)
-    self:register_ipmi_cmd(ipmi_req.GetOperatingSystemName, app_bios.ipmi_get_operating_system_name)
-    self:register_ipmi_cmd(ipmi_req.GetChannelInfo, app_bios.ipmi_get_channel_info)
-    self:register_ipmi_cmd(ipmi_req.GetBridgeSystemInfo, app_bios.ipmi_get_bridge_system_info)
-    self:register_ipmi_cmd(ipmi_req.GetDeviceSystemInfo, app_bios.ipmi_get_device_systeminfo)
-
-    -- 启动信息ipmi设置命令
-    self:register_ipmi_cmd(ipmi_req.SetProgressSystemInfo, app_bios.ipmi_set_progress_system_info)
-    self:register_ipmi_cmd(ipmi_req.SetSystemFirmwareVersion,
-        app_bios.ipmi_set_system_firware_version)
-    self:register_ipmi_cmd(ipmi_req.SetSystemName, app_bios.ipmi_set_system_name)
-    self:register_ipmi_cmd(ipmi_req.SetPrimaryOperatingSystemName,
-        app_bios.ipmi_set_primary_oprating_system_name)
-    self:register_ipmi_cmd(ipmi_req.SetOperatingSystemName, app_bios.ipmi_set_operating_system_name)
-    self:register_ipmi_cmd(ipmi_req.SetChannelInfo, app_bios.ipmi_set_channel_info)
-    self:register_ipmi_cmd(ipmi_req.SetBridgeSystemInfo, app_bios.ipmi_set_bridge_system_info)
-    self:register_ipmi_cmd(ipmi_req.SetDeviceSystemInfo, app_bios.ipmi_set_device_system_info)
+    
+    -- 启动信息ipmi获取/设置命令
+    self:register_bios_config_info_ipmi()
 
     self:register_ipmi_cmd(ipmi_req.UpdatePostStatus, app_bios.update_post_status)
     self:register_ipmi_cmd(ipmi_req.SetFileChanged, app_bios.bios_set_file_changed)
@@ -394,6 +368,42 @@ function app_bios:register_ipmi()
     self:register_ipmi_cmd(ipmi_req.SetKbcStatus, peripherals_ipmi.set_device_status_kbc)
     self:register_ipmi_cmd(ipmi_req.SetBiosConfigItem, app_bios.set_bios_config_item)
     self:register_ipmi_cmd(ipmi_req.SetBaseOSBootEvent, app_bios.ipmi_set_base_os_boot_event)
+end
+
+function app_bios:register_bios_boot_info_ipmi()
+    self:register_ipmi_cmd(ipmi_req.WriteSmbiosData, app_bios.write_smbios_data)
+    self:register_ipmi_cmd(ipmi_req.SetBiosVersion, app_bios.set_bios_version)
+    self:register_ipmi_cmd(ipmi_req.WriteFileToBmc, app_bios.bios_write_file_to_bmc)
+    self:register_ipmi_cmd(ipmi_req.WritePcieCardBdfToBmc, app_bios.bios_write_pcie_card_bdf_to_bmc)
+    self:register_ipmi_cmd(ipmi_req.WritePcieDiskBdfToBmc, app_bios.bios_write_pcie_disk_bdf_to_bmc)
+    self:register_ipmi_cmd(ipmi_req.WriteOcpCardBdfToBmc, app_bios.bios_write_ocp_card_bdf_to_bmc)
+    self:register_ipmi_cmd(ipmi_req.ReadFileFromBmc, app_bios.bios_read_file_from_bmc)
+    self:register_ipmi_cmd(ipmi_req.GetFileChanged, app_bios.bios_get_file_changed)
+end
+
+function app_bios:register_bios_config_info_ipmi()
+    -- 启动信息ipmi获取命令
+    self:register_ipmi_cmd(ipmi_req.GetProgressSystemInfo, app_bios.ipmi_get_progress_system_info)
+    self:register_ipmi_cmd(ipmi_req.GetSystemFirmwareVersion,
+        app_bios.ipmi_get_system_firware_version)
+    self:register_ipmi_cmd(ipmi_req.GetSystemName, app_bios.ipmi_get_system_name)
+    self:register_ipmi_cmd(ipmi_req.GetPrimaryOperatingSystemName,
+        app_bios.ipmi_get_primary_oprating_system_name)
+    self:register_ipmi_cmd(ipmi_req.GetOperatingSystemName, app_bios.ipmi_get_operating_system_name)
+    self:register_ipmi_cmd(ipmi_req.GetChannelInfo, app_bios.ipmi_get_channel_info)
+    self:register_ipmi_cmd(ipmi_req.GetBridgeSystemInfo, app_bios.ipmi_get_bridge_system_info)
+    self:register_ipmi_cmd(ipmi_req.GetDeviceSystemInfo, app_bios.ipmi_get_device_systeminfo)
+    -- 启动信息ipmi设置命令
+    self:register_ipmi_cmd(ipmi_req.SetProgressSystemInfo, app_bios.ipmi_set_progress_system_info)
+    self:register_ipmi_cmd(ipmi_req.SetSystemFirmwareVersion,
+        app_bios.ipmi_set_system_firware_version)
+    self:register_ipmi_cmd(ipmi_req.SetSystemName, app_bios.ipmi_set_system_name)
+    self:register_ipmi_cmd(ipmi_req.SetPrimaryOperatingSystemName,
+        app_bios.ipmi_set_primary_oprating_system_name)
+    self:register_ipmi_cmd(ipmi_req.SetOperatingSystemName, app_bios.ipmi_set_operating_system_name)
+    self:register_ipmi_cmd(ipmi_req.SetChannelInfo, app_bios.ipmi_set_channel_info)
+    self:register_ipmi_cmd(ipmi_req.SetBridgeSystemInfo, app_bios.ipmi_set_bridge_system_info)
+    self:register_ipmi_cmd(ipmi_req.SetDeviceSystemInfo, app_bios.ipmi_set_device_system_info)
 end
 
 function app_bios:register_object_callback()
