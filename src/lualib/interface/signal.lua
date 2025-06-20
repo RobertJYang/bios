@@ -419,7 +419,6 @@ function UpgradeSignal.activate_bios_fw_callback(values, path, interface)
     local system_id = tonumber(string.match(path or '', '/bmc/kepler/Systems/(%d+)/FruCtrl'))
     -- 当前OS状态是下电状态启动生效
     if values[POWER_STATE_PROPERTY] and values[POWER_STATE_PROPERTY]:value() == 'OFF' then
-        log:info('[bios]monitor power state: the power state is OFF')
         pcall(function()
             log:notice('[bios]monitor power state off: init bios status')
             init_status(system_id)
