@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.19] - 2025-06-20
+修复丝印文件加载问题
+
 ## [1.80.18] - 2025-06-19
 CleanCode问题清理
 

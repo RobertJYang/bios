@@ -1020,10 +1020,7 @@ local function prepare_silk_config(data_opt, cached_mem_info, disk_info, system_
     local silk_path = obj:get_prop('SilkPath')
     local silk_back_path = obj:get_prop('SilkBakPath')
     -- 删除旧的silkconfig.json文件
-    local ret = bs_util.is_file_exist(silk_path)
-    if ret then
-        utils.remove_file(silk_path)
-    end
+    utils.remove_file(silk_path)
 
     local file_obj = {}
     file_obj[prop_def.BIOS_SILK_JSON_FILE_HEADER] = get_silk_config_header()
@@ -1288,6 +1285,7 @@ function bios_service:bios_read_finish(req, ctx, obj)
     if req.FileSelector == prop_def.BIOS_FILE_SILK_CONFIG_NUM then
         local silk_path = obj:get_prop('SilkPath')
         local silk_back_path = obj:get_prop('SilkBakPath')
+        utils.remove_file(silk_back_path)
         file_sec.copy_file_s(silk_path, silk_back_path)
         utils_core.chmod_s(silk_back_path, utils.S_IRUSR) -- 修改权限为400
     end
