@@ -37,7 +37,7 @@ local function add_event(param)
         log:notice('[bios] add event(%s) fail, err: %s', record, err)
         return false
     end
-    log:notice('[bios]add event(%s) successfully', record)
+    log:debug('[bios]add event(%s) successfully', record)
     return true
 end
 

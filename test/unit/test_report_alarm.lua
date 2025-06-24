@@ -14,6 +14,8 @@ local comp_code = ipmi.types.Cc
 local lu = require 'luaunit'
 local bs_util = require 'util.base_util'
 local defs = require 'domain.alarm.defs'
+local event = require 'infrastructure.event'
+local client = require 'bios.client'
 
 local test_common = require 'test_common.utils'
 local bus = test_common.dbus_launch('../.dbus', nil, true)
@@ -148,4 +150,24 @@ function TestReportAlarm:test_get_power_type()
     lu.assertEquals(val, 'CORE')
     local ok = pcall(bios_service.get_power_type, self, 9)
     lu.assertEquals(ok, false)
+end
+
+
+function TestReportAlarm:test_generate_event()
+    local GetEventsEventsObject = client.GetEventsEventsObject
+    client.GetEventsEventsObject = function ()
+        local obj = {}
+        obj.AddEvent_PACKED = function ()
+            local inside_obj = {}
+            inside_obj.unpack = function ()
+                return 1
+            end
+            return inside_obj
+        end
+        return obj
+    end
+    local msg = {}
+    local ok = pcall(event.generate_event, msg)
+    lu.assertEquals(ok, true)
+    client.GetEventsEventsObject = GetEventsEventsObject
 end
