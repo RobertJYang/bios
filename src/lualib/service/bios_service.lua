@@ -49,6 +49,7 @@ local skynet_queue = require 'skynet.queue'
 local tasks = require 'mc.orm.tasks'
 local bios_defs = require 'domain.bios_firmware.defs'
 local ipmi_req = require 'bios.ipmi.ipmi'
+local context = require 'mc.context'
 
 local class = require 'mc.class'
 
@@ -61,6 +62,9 @@ local E_FAILED = -1
 local MAX_BIOS_VERSION_LEN<const> = 21
 local DEFAULT_PORT_ID<const> = 255
 local MANUFACTURE_ID<const> = 0x0007db
+local SECBOX_USER_UID<const> = 104 -- secbox用户id
+local OPERATOR_USER_GID<const> = 200 -- operator用户组id
+local ADMIN_USER_GID<const> = 204 -- admin用户组id
 
 function bios_service:ctor(bus, db)
     self.bus = bus
@@ -546,7 +550,7 @@ function bios_service:bios_write_prepare(req, ctx, obj)
     log:debug('FileLen:%u(Max:%u)!', bios_file_len, prop_def.BIOS_FILE_MAX_SIZE)
 
     if req.FileSelector == prop_def.BIOS_FILE_FIRMWARE then
-        return self:write_prepare_firmware_data_to_bmc() -- prepare阶段
+        return self:write_prepare_firmware_data_to_bmc(ctx) -- prepare阶段
     end
 
     local data = msg.WriteFileToBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value(), manu_id,
@@ -555,7 +559,7 @@ function bios_service:bios_write_prepare(req, ctx, obj)
     return data
 end
 
-function bios_service:write_data(req, info, data_opt, system_id)
+function bios_service:write_data(req, info, data_opt, system_id, ctx)
     local manu_id = self:get_manu_id()
 
     local bios_offset = info.OffsetToWrite
@@ -597,7 +601,7 @@ function bios_service:write_data(req, info, data_opt, system_id)
     end
 
     if req.FileSelector == prop_def.BIOS_FILE_FIRMWARE then
-        return self:write_firmware_data_to_bmc(req, info, data_real_len)
+        return self:write_firmware_data_to_bmc(req, info, data_real_len, ctx)
     end
 
     data_opt:set_buf(data_opt:get_buf() .. file_data)
@@ -648,7 +652,7 @@ function bios_service:bios_write_data(req, ctx)
         return data
     end
 
-    return self:write_data(req, res_data, data_opt, system_id)
+    return self:write_data(req, res_data, data_opt, system_id, ctx)
 end
 
 function bios_service:bios_registry_version_update(system_id)
@@ -724,7 +728,7 @@ function bios_service:bios_write_finish(req, ctx, obj)
 
     -- 处理hpm升级包
     if req.FileSelector == prop_def.BIOS_FILE_FIRMWARE then
-        return self:write_finish_firmware_data_to_bmc(req) -- finish阶段不需要写数据
+        return self:write_finish_firmware_data_to_bmc(req, ctx) -- finish阶段不需要写数据
     end
 
     local info = bs_util.get_finish_tail(req.Srcdata)
@@ -2139,23 +2143,6 @@ function bios_service:set_print_flag(ctx, flag, system_id)
     end
 end
 
--- 固件升级场景 prepare 阶段
-function bios_service:write_prepare_firmware_data_to_bmc()
-    local manu_id = self:get_manu_id()
-    -- prepare操作，清除旧文件
-    local ret = bs_util.is_file_exist(prop_def.UPLOAD_FW_HPM_NAME)
-    if ret then
-        os.remove(prop_def.UPLOAD_FW_HPM_NAME)
-    end
-
-    if self.upg_fw_file then
-        self.upg_fw_file:close()
-        self.upg_fw_file = nil
-    end
-    log:info('[bios] write_prepare_firmware_data_to_bmc.')
-    return msg.WriteFileToBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value(), manu_id, '')
-end
-
 local function check_fileowner(file_path, user_name)
     local get_uid_result, uid = pcall(utils_core.get_uid_gid_by_name, user_name)
     if not get_uid_result then
@@ -2172,14 +2159,48 @@ local function check_fileowner(file_path, user_name)
     return file_stat.st_uid == uid
 end
 
--- 固件升级场景 write 阶段
-function bios_service:write_firmware_data_to_bmc(req, src_data, data_real_len)
+-- 固件升级场景 prepare 阶段
+function bios_service:write_prepare_firmware_data_to_bmc(ctx)
     local manu_id = self:get_manu_id()
-    local data_opt = self:get_data_opt(req.FileSelector)
+    local user_name
+    if ctx and ctx.session and ctx.session.user and ctx.session.user.name then
+        user_name = ctx.session.user.name
+    else
+        user_name = 'secbox'
+    end
 
     -- 非装备模式下，文件上传，应该要限制不能覆盖已有文件（最多允许覆盖用户自己的文件）,从ipmi接口上传的用户为root
     if not self.dft_mode and vos.get_file_accessible(prop_def.UPLOAD_FW_HPM_NAME) and
-        not check_fileowner(prop_def.UPLOAD_FW_HPM_NAME, 'root') then
+        not check_fileowner(prop_def.UPLOAD_FW_HPM_NAME, user_name) then
+        log:error("The file already exists and not belong to the operator")
+        return msg.WriteFileToBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_INVALID_STATUS:value(), manu_id, '')
+    end
+
+    -- prepare操作，清除旧文件
+    client:PFileFileDelete(context.new(), nil, prop_def.UPLOAD_FW_HPM_NAME)
+
+    if self.upg_fw_file then
+        self.upg_fw_file:close()
+        self.upg_fw_file = nil
+    end
+    log:info('[bios] write_prepare_firmware_data_to_bmc.')
+    return msg.WriteFileToBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value(), manu_id, '')
+end
+
+-- 固件升级场景 write 阶段
+function bios_service:write_firmware_data_to_bmc(req, src_data, data_real_len, ctx)
+    local manu_id = self:get_manu_id()
+    local data_opt = self:get_data_opt(req.FileSelector)
+    local user_name
+    if ctx and ctx.session and ctx.session.user and ctx.session.user.name then
+        user_name = ctx.session.user.name
+    else
+        user_name = 'secbox'
+    end
+
+    -- 非装备模式下，文件上传，应该要限制不能覆盖已有文件（最多允许覆盖用户自己的文件）,从ipmi接口上传的用户为root
+    if not self.dft_mode and vos.get_file_accessible(prop_def.UPLOAD_FW_HPM_NAME) and
+        not check_fileowner(prop_def.UPLOAD_FW_HPM_NAME, user_name) then
         log:error("The file already exists and not belong to the operator")
         return msg.WriteFileToBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_INVALID_STATUS:value(), manu_id, '')
     end
@@ -2190,17 +2211,19 @@ function bios_service:write_firmware_data_to_bmc(req, src_data, data_real_len)
     end
 
     if not self.upg_fw_file then
-        if data_opt:get_offset() == 0 then 
+        if data_opt:get_offset() == 0 then
             -- 第一帧创建文件，其他使用追加
-            self.upg_fw_file = file_sec.open_s(prop_def.UPLOAD_FW_HPM_NAME, 'w+')
+            utils.remove_file(prop_def.UPLOAD_INSIDE_FW_HPM_NAME)
+            self.upg_fw_file = file_sec.open_s(prop_def.UPLOAD_INSIDE_FW_HPM_NAME, 'w+')
             if not self.upg_fw_file then
                 log:error('create image hpm fail')
                 return msg.WriteFileToBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_FM_FAIL:value(), manu_id, '')
             end
-            utils_core.chmod_s(prop_def.UPLOAD_FW_HPM_NAME, utils.S_IWUSR) -- 修改权限为600
+            utils_core.chmod_s(prop_def.UPLOAD_INSIDE_FW_HPM_NAME,
+                utils.S_IRUSR | utils.S_IWUSR | utils.S_IRGRP) -- 修改权限为640
             log:info('[bios] write_firmware_data_to_bmc, open w+ mode.')
         else
-            self.upg_fw_file = file_sec.open_s(prop_def.UPLOAD_FW_HPM_NAME, 'a+')
+            self.upg_fw_file = file_sec.open_s(prop_def.UPLOAD_INSIDE_FW_HPM_NAME, 'a+')
             if not self.upg_fw_file then
                 log:error('open image hpm fail, offset: (%d)', data_opt:get_offset())
                 return msg.WriteFileToBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_FM_FAIL:value(), manu_id, '')
@@ -2222,9 +2245,22 @@ function bios_service:write_firmware_data_to_bmc(req, src_data, data_real_len)
 end
 
 -- 固件升级场景 finish 阶段
-function bios_service:write_finish_firmware_data_to_bmc(req)
+function bios_service:write_finish_firmware_data_to_bmc(req, ctx)
     local manu_id = self:get_manu_id()
     local data_opt = self:get_data_opt(req.FileSelector)
+    local user_name
+    if ctx and ctx.session and ctx.session.user and ctx.session.user.name then
+        user_name = ctx.session.user.name
+    else
+        user_name = 'secbox'
+    end
+
+    -- 非装备模式下，文件上传，应该要限制不能覆盖已有文件（最多允许覆盖用户自己的文件）,从ipmi接口上传的用户为root
+    if not self.dft_mode and vos.get_file_accessible(prop_def.UPLOAD_FW_HPM_NAME) and
+        not check_fileowner(prop_def.UPLOAD_FW_HPM_NAME, user_name) then
+        log:error("The file already exists and not belong to the operator")
+        return msg.WriteFileToBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_INVALID_STATUS:value(), manu_id, '')
+    end
 
     -- finish操作，关闭文件
     self:clear_data(req.FileSelector, data_opt)
@@ -2232,6 +2268,19 @@ function bios_service:write_finish_firmware_data_to_bmc(req)
         self.upg_fw_file:close()
         self.upg_fw_file = nil
     end
+
+    local uid
+    local gid = OPERATOR_USER_GID
+    if ctx and ctx.session and ctx.session.user and ctx.session.user.name then
+        uid, _ = utils_core.get_uid_gid_by_name(ctx.session.user.name)
+    else
+        uid = SECBOX_USER_UID
+        gid = ADMIN_USER_GID
+    end
+    client:PFileFileChown(context.new(), nil, prop_def.UPLOAD_INSIDE_FW_HPM_NAME, uid, gid) --设置文件属主
+    client:PFileFileMove(context.new(), nil, prop_def.UPLOAD_INSIDE_FW_HPM_NAME,
+        prop_def.UPLOAD_FW_HPM_NAME, uid, gid)
+
     log:info('[bios] write_finish_firmware_data_to_bmc.')
     return msg.WriteFileToBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value(), manu_id, '')
 end

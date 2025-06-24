@@ -404,6 +404,7 @@ property_def.DISABLED = 0
 
 property_def.DEFAULT_SYSTEM_ID = 1
 
+property_def.UPLOAD_INSIDE_FW_HPM_NAME = '/dev/shm/tmp/image.hpm'
 property_def.UPLOAD_FW_HPM_NAME = '/tmp/image.hpm'
 property_def.BIOS_DATA_OFFSET_POS = 5 -- SrcData里数据内容开始的偏移量
 

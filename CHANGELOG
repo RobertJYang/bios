@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.22] - 2025-06-24
+修复bt通道问题
+
 ## [1.80.21] - 2025-06-24
 修复日志刷屏问题
 
