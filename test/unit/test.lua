@@ -56,4 +56,5 @@ require 'test_alarm_manager'
 require 'test_poweron_delay'
 require 'test_bios_service'
 require 'test_bios_app'
+require 'test_write_to_bmc'
 os.exit(lu.LuaUnit.run())
