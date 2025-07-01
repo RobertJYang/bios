@@ -134,7 +134,7 @@ bios升级流程，如下图所示，
 
 
 
-![image](https://image.huawei.com/tiny-lts/v1/images/hi3ms/89ae4ff67134285059fca74a0c8c4fae_1546x903.png)
+![image](https://raw.gitcode.com/openUBMC/docs/blobs/65594f4e8936edd0c6cf1392c8dc3bb682049f91/%E5%8D%87%E7%BA%A7%E7%94%9F%E6%95%88%E6%B5%81%E7%A8%8B%E5%9B%BE.svg)
 
 代码流程
 
@@ -144,7 +144,7 @@ bios升级流程分为prepare、process、finish阶段.
 - process：此阶段主要是校验升级包、升级模式的合法性，以及将升级包通过spi或者ipmb通道传到flash中。
 - finish：此阶段主要是做一些信息清理动作。
 
-![image](https://image.huawei.com/tiny-lts/v1/images/hi3ms/7a2175753098f955c8c2996bc1385f10_2087x1181.png)
+![image](https://raw.gitcode.com/openUBMC/docs/blobs/ca01b6b9205fc693b27943f664c5d12184a79197/%E4%BB%A3%E7%A0%81%E6%B5%81%E7%A8%8B%E5%9B%BE.png)
 
 其中最关键的是upgrade_executor.lua中的一堆Executor，其是执行升级最关键的流程，Executor列表及作用如下：
 
@@ -173,7 +173,7 @@ bios升级流程分为prepare、process、finish阶段.
 
 - 查询无感升级固件 URI：/redfish/v1/UpdateService/FirmwareInventory/Bios【其中Hotfix表示可以无感升级的固件】
 
-![image](https://image.huawei.com/tiny-lts/v1/images/hi3ms/dad798557b4f2b2ac95f5cf4c933d60c_2952x1795.png)
+![image](https://raw.gitcode.com/openUBMC/docs/blobs/95aac7f11ddc7cac5ee1905799b16c7d18fa3b56/%E6%97%A0%E6%84%9F%E5%8D%87%E7%BA%A7%E6%9F%A5%E8%AF%A2%E6%8E%A5%E5%8F%A3.png)
 
 
 - 触发无感升级，且可从日志中看到升级成功的打印，以及版本发生变化
@@ -187,7 +187,7 @@ bios升级流程分为prepare、process、finish阶段.
     }
     ```
 
-![image](https://image.huawei.com/tiny-lts/v1/images/hi3ms/658ffc763a17d28d11b4aab292884f7b_1673x1217.png)
+![image](https://raw.gitcode.com/openUBMC/docs/blobs/209f0967b065c95bb887f71735b7b750148190a8/%E6%97%A0%E6%84%9F%E5%8D%87%E7%BA%A7%E6%BC%94%E7%A4%BA.png)
 
 ### 2、Bios配置导入导出
 
@@ -212,12 +212,12 @@ bios升级流程分为prepare、process、finish阶段.
 
 - 数据层：考虑到磁盘读写速度慢的问题，将磁盘数据加载到内存中，提高读写速度。registry_object是对registry.json文件的抽象；setting_object是对currentvalue.json、setting.json的抽象。
 
-  ![img](http://image.huawei.com/tiny-lts/v1/images/51b57efc362ea43eba7b352ef022f8e8_1014x544.png)
+  ![img](https://raw.gitcode.com/openUBMC/docs/blobs/ced9396ba7479856625fd0100058d31e7e708837/3_Bios%E9%85%8D%E7%BD%AE%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA1.svg)
 
 - 导入配置涉及2个json文件（registery.json配置标准文件、currentvalue.json当前生效配置），导入的时候首先会根据registery.json文件的Attribute判断导入的配置是否合法，如果不合法则返回报错；然后会根据registery.json的Dependency和currentvalue.json配置，判断当前导入的配置是否满足对应的依赖关系，如果满足则允许导入，否则导入失败。
 
 
-![img](http://image.huawei.com/tiny-lts/v1/images/5b95c9ac20e92b6b991319830c2d399e_1348x690.png)
+![img](https://raw.gitcode.com/openUBMC/docs/blobs/d35273920d08d169ad41d9abba23d5aae9ee3509/4_Bios%E9%85%8D%E7%BD%AE%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA2.svg)
 
 
 
