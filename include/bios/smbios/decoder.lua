@@ -16,6 +16,7 @@ local memory_module_decoder = require 'bios.smbios.memory_module_decoder'
 local cache_decoder = require 'bios.smbios.cache_decoder'
 local memory_error_correction_decoder = require 'bios.smbios.memory_error_correction_decoder'
 local file_sec = require 'utils.file'
+local log = require 'mc.logging'
 
 -- decoder只负责提供smbios数据的解析和传递的方法，不保存任何信息
 local M = {}
@@ -140,6 +141,7 @@ function M.get_memory_devices(collection)
         return nil
     end
     local devices = {}
+    local presence_memory = ''
     for _, entry in ipairs(memory_collection) do
         local fields = entry.Fields
         local alias_name
@@ -152,7 +154,12 @@ function M.get_memory_devices(collection)
         if alias_name and fields then
             devices[alias_name] = fields
         end
+        if fields and fields.manufacturer ~= 'NO DIMM' and fields.manufacturer ~= 'empty' then
+            presence_memory = #presence_memory == 0 and alias_name or 
+                string.format('%s, %s', presence_memory, alias_name)
+        end
     end
+    log:notice('[bios]presence_memory alias_name is %s', presence_memory)
     return devices
 end
 

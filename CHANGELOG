@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.24] - 2025-07-26
+内存smbios解析增加可定位性日志
+
 ## [1.80.23] - 2025-06-30
 修复自动生产删除重要文件的问题
 优化readme中图片显示
