@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.25] - 2025-07-26
+修改版本号publish
+
 ## [1.80.24] - 2025-07-26
 内存smbios解析增加可定位性日志
 
