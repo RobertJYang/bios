@@ -43,8 +43,8 @@ local mdb = require 'mc.mdb'
 local client = require 'bios.client'
 local signal = require 'mc.signal'
 local alarms = require 'domain.alarm.alarm'
-local defs = require 'domain.alarm.defs'
 local utils_core = require 'utils.core'
+local defs = require 'domain.alarm.defs'
 local skynet_queue = require 'skynet.queue'
 local tasks = require 'mc.orm.tasks'
 local bios_defs = require 'domain.bios_firmware.defs'
@@ -435,6 +435,7 @@ function bios_service:update_bios_version(req, ctx)
     pcall(function()
         local upgrade_ser = bios_factory.get_service('upgrade_service')
         upgrade_ser:clear_slave_upgrade(system_id)
+        obj:start_cache_pcie()
     end)
     return msg.SetBiosVersionRsp.new(comp_code.Success, resp)
 end
@@ -900,9 +901,7 @@ local function check_pcie_card_silk(obj, system_id, multihost_card_config)
 end
 
 local function update_pcie_nic_obj_array(object_service, system_id, path, multihost_card_config, pcie_obj_array,
-    nic_obj_array)
-    local obj_list = object_service:get_object_list(obj_def.PCIE_DEVICE_SERVICE_NAME,
-        path, obj_def.PCIE_ADDR_INFO_INTERFACE)
+    nic_obj_array, obj_list)
     log:notice('get_pcie_silk_config: PCIeAddrInfo count=%s, system id(%s)', #obj_list, system_id)
     for _, obj in pairs(obj_list) do
         if check_pcie_card_silk(obj, system_id, multihost_card_config) then
@@ -911,7 +910,7 @@ local function update_pcie_nic_obj_array(object_service, system_id, path, multih
     end
 end
 
-local function get_pcie_silk_config(system_id, multihost_card_config)
+local function get_pcie_silk_config(system_id, multihost_card_config, obj)
     local pcie_obj_array, nic_obj_array = {}, {}
     local object_service = bios_factory.get_service('object_service')
     if not object_service then
@@ -919,12 +918,12 @@ local function get_pcie_silk_config(system_id, multihost_card_config)
     end
     local path = string.format('/bmc/kepler/Systems/%s/PCIeDevices/PcieAddrInfo', system_id)
     update_pcie_nic_obj_array(object_service, system_id, path, multihost_card_config, pcie_obj_array,
-        nic_obj_array)
+        nic_obj_array, obj:get_pcie_info())
 
     if system_id ~= 1 and multihost_card_config and next(multihost_card_config) then
         path = '/bmc/kepler/Systems/1/PCIeDevices/PcieAddrInfo'
         update_pcie_nic_obj_array(object_service, system_id, path, multihost_card_config, pcie_obj_array,
-            nic_obj_array)
+            nic_obj_array, obj:get_sas_info())
     end
 
     return pcie_obj_array, nic_obj_array
@@ -985,15 +984,14 @@ local function check_cpuid_right(cpu_ids, target_cpu_id)
     return false
 end
 
-function bios_service:get_disk_silk_config(system_id)
+function bios_service:get_disk_silk_config(system_id, obj)
     local object_service = bios_factory.get_service('object_service')
     if not object_service then
         return {}
     end
 
     -- 获取SAS pcieaddrinfo对象
-    local obj_list = object_service:get_object_list(obj_def.PCIE_DEVICE_SERVICE_NAME,
-        obj_def.PCIE_ADDR_INFO_PATH, obj_def.PCIE_ADDR_INFO_INTERFACE)
+    local obj_list = obj:get_sas_info()
     local disk_obj_list = {} 
     for _, obj in pairs(obj_list) do
         local node_obj = {}
@@ -1030,7 +1028,7 @@ local function prepare_silk_config(data_opt, cached_mem_info, disk_info, system_
     file_obj[prop_def.BIOS_SILK_JSON_FILE_HEADER] = get_silk_config_header()
     file_obj[prop_def.BIOS_SILK_JSON_MEM_TITLE] = cached_mem_info
     file_obj[prop_def.BIOS_SILK_JSON_PCIE_TITLE], file_obj[prop_def.BIOS_SILK_JSON_NIC_TITLE] =
-        get_pcie_silk_config(system_id, multihost_card_config)
+        get_pcie_silk_config(system_id, multihost_card_config, obj)
     file_obj[prop_def.BIOS_SILK_JSON_DISK_TITLE] = disk_info
     local file_string = json.encode(file_obj)
     local silk_file = file_sec.open_s(silk_path, 'w')
@@ -1166,7 +1164,7 @@ function bios_service:bios_read_prepare(req, ctx, obj)
 
     -- 0x2A 处理流程
     if req.FileSelector == prop_def.BIOS_FILE_SILK_CONFIG_NUM then
-        local disk_info = self:get_disk_silk_config(system_id)
+        local disk_info = self:get_disk_silk_config(system_id, obj)
         if prepare_silk_config(buf, obj:get_mem_silk_array(), disk_info, system_id, obj,
             self.multihost_card_config) ~= E_OK then
             log:error('system %s prepare pcie silk failed.', system_id)

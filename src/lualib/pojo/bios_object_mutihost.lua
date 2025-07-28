@@ -98,6 +98,8 @@ function bios_object:ctor(obj, db, bus)
     self.cached_mem_info = {}
     self.mem_info_by_path = {}
     self.mem_silk_array = {}
+    self.pcie_list = {}
+    self.sas_list = {}
 end
 
 function bios_object:init()
@@ -118,6 +120,54 @@ function bios_object:fetch_info()
     pcall(function()
         log:notice('[bios]start fetch component version info, system is %s', self.system_id)
         self.cpt_manager:fetch_info()
+    end)
+end
+
+function bios_object:cache_info(system_id)
+    local object_service = bios_factory.get_service('object_service')
+    if not object_service then
+        return {}
+    end
+    local path = string.format('/bmc/kepler/Systems/%s/PCIeDevices/PcieAddrInfo', system_id)
+    return object_service:get_object_list(obj_def.PCIE_DEVICE_SERVICE_NAME,
+        path, obj_def.PCIE_ADDR_INFO_INTERFACE)
+end
+ 
+function bios_object:cache_pcie_info()
+    self.pcie_list = self:cache_info(self.system_id)
+    if self.system_id == prop_def.DEFAULT_SYSTEM_ID then
+        self.sas_list = self.pcie_list
+    else
+        self.sas_list = self:cache_info(prop_def.DEFAULT_SYSTEM_ID)
+    end
+end
+ 
+function bios_object:get_sas_info()
+    if not self.sas_list or not next(self.sas_list) then
+        log:notice('[bios]need cache sas info')
+        self.sas_list = self:cache_info(prop_def.DEFAULT_SYSTEM_ID)
+    end
+    return self.sas_list
+end
+ 
+function bios_object:get_pcie_info()
+    if not self.pcie_list or not next(self.pcie_list) then
+        log:notice('[bios]need cache pcie info')
+        self.pcie_list = self:cache_info(self.system_id)
+    end
+    return self.pcie_list
+end
+ 
+function bios_object:start_cache_pcie()
+    skynet.fork(function()
+        local times = 0
+        log:notice('[bios]start cache system %s pcie info', self.system_id)
+        while times < 3 do
+            self:cache_pcie_info()
+            times = times + 1
+            skynet.sleep(10 * 100)
+        end
+        log:notice('[bios]finish cache system %s pcie info', self.system_id)
     end)
 end
 
