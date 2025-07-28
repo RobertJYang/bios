@@ -25,3 +25,30 @@ function TestBiosService:test_write_data()
     lu.assertEquals(data.CompletionCode, bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value())
 end
 
+function TestBiosService:test_bios_fun()
+    local tmp= {
+        object_service = {},
+        system_id = {},
+        path = {},
+        multihost_card_config = {},
+        pcie_obj_array = {},
+        nic_obj_array = {},
+        obj_list = {},
+        obj = {}
+    }
+    local ok, _ = pcall(function()
+        bios_service:update_pcie_nic_obj_array(tmp.object_service, tmp.system_id, tmp.path, 
+        tmp.tmp.multihost_card_config, tmp.pcie_obj_array, tmp.nic_obj_array, tmp.obj_list)
+    end)
+    lu.assertEquals(ok, false)
+
+    local ok, _ = pcall(function()
+        bios_service:get_pcie_silk_config(tmp.system_id, tmp.multihost_card_config, tmp.obj)
+    end)
+    lu.assertEquals(ok, true)
+
+    local ok, _ = pcall(function()
+        bios_service:get_disk_silk_config(tmp.system_id, tmp.obj)
+    end)
+    lu.assertEquals(ok, true)
+end

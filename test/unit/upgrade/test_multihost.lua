@@ -649,6 +649,11 @@ function TestMultihost:test_get_disk_silk_config()
         return bios_service:get_disk_silk_config()
     end)
     bios_factory.get_service = get_service
+    lu.assertEquals(ok, false)
+
+    local ok, _ = pcall(function()
+        return bios_object:cache_pcie_info()
+    end)
     lu.assertEquals(ok, true)
 end
 
@@ -661,4 +666,44 @@ function TestMultihost:test_wait_until_power_off()
     local ok = pfr_service_instance:wait_until_power_off()
     lu.assertEquals(ok, true)
     fructl_handler.get_power_status = get_power_status
+end
+
+function TestMultihost:test_cache_pcie_info()
+    bios_object.system_id = 1
+    local ok, _ = pcall(function()
+        return bios_object:cache_pcie_info()
+    end)
+    lu.assertEquals(ok, true)
+
+    local tmp= {
+        bios_factory = {
+            get_service = function() return 1 end
+        }
+    }
+    bios_object.system_id = 0
+    local ok, _ = pcall(function()
+        return bios_object:cache_pcie_info(tmp)
+    end)
+    lu.assertEquals(ok, true)
+end
+
+function TestMultihost:test_get_sas_info()
+    local ok, _ = pcall(function()
+        bios_object:get_sas_info()
+    end)
+    lu.assertEquals(ok, true)
+end
+
+function TestMultihost:test_get_pcie_info()
+    local ok, _ = pcall(function()
+        bios_object:get_pcie_info()
+    end)
+    lu.assertEquals(ok, true)
+end
+
+function TestMultihost:test_start_cache_pcie()
+    local ok, _ = pcall(function()
+        bios_object:start_cache_pcie()
+    end)
+    lu.assertEquals(ok, true)
 end
