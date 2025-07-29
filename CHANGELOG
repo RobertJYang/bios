@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.27] - 2025-07-28
+支持 CPU 丝印上报
+
 ## [1.80.26] - 2025-07-28
 优化丝印获取时间
 

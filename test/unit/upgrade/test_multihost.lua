@@ -703,7 +703,7 @@ end
 
 function TestMultihost:test_start_cache_pcie()
     local ok, _ = pcall(function()
-        bios_object:start_cache_pcie()
+        bios_object:start_cache_pcie(true)
     end)
     lu.assertEquals(ok, true)
 end

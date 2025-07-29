@@ -1,6 +1,6 @@
 {
     "name": "bios",
-    "version": "1.80.26",
+    "version": "1.80.27",
     "type": "application",
     "deployConfig": "ras.service",
     "author": "Huawei",
@@ -184,6 +184,11 @@
         {
             "path": "*",
             "interface": "bmc.kepler.Managers.SecureBoot",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Systems.Processor.CPU",
             "properties": {}
         }
     ]

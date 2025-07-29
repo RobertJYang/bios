@@ -435,7 +435,7 @@ function bios_service:update_bios_version(req, ctx)
     pcall(function()
         local upgrade_ser = bios_factory.get_service('upgrade_service')
         upgrade_ser:clear_slave_upgrade(system_id)
-        obj:start_cache_pcie()
+        obj:start_cache_pcie(self:is_multihost())
     end)
     return msg.SetBiosVersionRsp.new(comp_code.Success, resp)
 end
@@ -1018,7 +1018,8 @@ function bios_service:get_disk_silk_config(system_id, obj)
     return disk_obj_list
 end
 
-local function prepare_silk_config(data_opt, cached_mem_info, disk_info, system_id, obj, multihost_card_config)
+local function prepare_silk_config(data_opt, cached_mem_info, disk_info, system_id, obj, 
+        multihost_card_config, is_multihost)
     local silk_path = obj:get_prop('SilkPath')
     local silk_back_path = obj:get_prop('SilkBakPath')
     -- 删除旧的silkconfig.json文件
@@ -1030,6 +1031,9 @@ local function prepare_silk_config(data_opt, cached_mem_info, disk_info, system_
     file_obj[prop_def.BIOS_SILK_JSON_PCIE_TITLE], file_obj[prop_def.BIOS_SILK_JSON_NIC_TITLE] =
         get_pcie_silk_config(system_id, multihost_card_config, obj)
     file_obj[prop_def.BIOS_SILK_JSON_DISK_TITLE] = disk_info
+    if not is_multihost then
+        file_obj[prop_def.BIOS_SILK_JSON_CPU_TITLE] = obj:get_cpu_info()
+    end
     local file_string = json.encode(file_obj)
     local silk_file = file_sec.open_s(silk_path, 'w')
     if not silk_file then
@@ -1166,7 +1170,7 @@ function bios_service:bios_read_prepare(req, ctx, obj)
     if req.FileSelector == prop_def.BIOS_FILE_SILK_CONFIG_NUM then
         local disk_info = self:get_disk_silk_config(system_id, obj)
         if prepare_silk_config(buf, obj:get_mem_silk_array(), disk_info, system_id, obj,
-            self.multihost_card_config) ~= E_OK then
+            self.multihost_card_config, self:is_multihost()) ~= E_OK then
             log:error('system %s prepare pcie silk failed.', system_id)
             buf:set_flag(prop_def.BIOS_FLAG_IDLE) -- 重置标志位
             return msg.ReadFileFromBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_INVALID_STATUS:value(),
