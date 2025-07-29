@@ -17,6 +17,7 @@ local file_object = require 'pojo.file_object'
 local lu = require 'luaunit'
 local open_db = require 'bios.db'
 local utils = require 'mc.utils'
+local client = require 'bios.client'
 
 local test_common = require 'test_common.utils'
 local bus = test_common.dbus_launch('../.dbus', nil, true)
@@ -90,7 +91,17 @@ function TestReadFromBmc:test_prepare_silk_config()
     local data_opt = file_object.new()
     local bios_ser = bios_service.get_instance()
     local obj = bios_ser:get_obj(1)
-    local res = bios_service.prepare_silk_config(data_opt, {}, {}, 1, obj)
+    local cpu_table = {
+        {LogicalId = 2, PhysicalId = 3}
+    }
+    local c_ForeachCPUObjects = client.ForeachCPUObjects
+    client.ForeachCPUObjects = function(self, cb)
+        for _, obj in pairs(cpu_table) do
+            cb(obj)
+        end
+    end
+    local res = bios_service.prepare_silk_config(data_opt, {}, {}, 1, obj, false)
+    client.ForeachCPUObjects = c_ForeachCPUObjects
     lu.assertEquals(res, 1)
     lu.assertNotIsNil(data_opt:get_buf())
     lu.assertIsTrue(data_opt:get_buf() ~= '')

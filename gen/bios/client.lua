@@ -41,6 +41,7 @@ local File = require 'bios.json_types.File'
 local Driver = require 'bios.json_types.Driver'
 local Package = require 'bios.json_types.Package'
 local SecureBoot = require 'bios.json_types.SecureBoot'
+local CPU = require 'bios.json_types.CPU'
 
 ---@class bios_client: BasicClient
 local bios_client = class(app_base.Client)
@@ -140,20 +141,23 @@ function bios_client:GetPackageObjects()
 end
 
 function bios_client:ForeachPackageObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Package',
-                                                 cb, true)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Package', cb, true)
 end
 
 function bios_client:GetSecureBootObjects()
-    return get_non_virtual_interface_objects(self:get_bus(),
-                                             'bmc.kepler.Managers.SecureBoot',
-                                             true)
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.SecureBoot', true)
 end
 
 function bios_client:ForeachSecureBootObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(),
-                                                 'bmc.kepler.Managers.SecureBoot',
-                                                 cb, true)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.SecureBoot', cb, true)
+end
+
+function bios_client:GetCPUObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Processor.CPU', true)
+end
+
+function bios_client:ForeachCPUObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Processor.CPU', cb, true)
 end
 
 function bios_client:GetUpdateServiceUpdateServiceObject()
@@ -476,15 +480,23 @@ function bios_client:OnPackageInterfacesRemoved(cb)
 end
 
 function bios_client:OnSecureBootInterfacesAdded(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
-                                             'bmc.kepler.Managers.SecureBoot')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Managers.SecureBoot')
 end
 
 function bios_client:OnSecureBootInterfacesRemoved(cb)
-    self.signal_slots[#self.signal_slots + 1] =
-        subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
-                                               'bmc.kepler.Managers.SecureBoot')
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Managers.SecureBoot')
+end
+
+function bios_client:OnCPUInterfacesAdded(cb)
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Systems.Processor.CPU')
+end
+
+function bios_client:OnCPUInterfacesRemoved(cb)
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Systems.Processor.CPU')
 end
 
 ---@param FilePath string
@@ -638,6 +650,36 @@ function bios_client:PUpdateServiceUpdateServiceGetUpgradeStatus(ctx, TaskId)
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
         return UpdateService.GetUpgradeStatusRsp.new(obj:GetUpgradeStatus(ctx, req:unpack(true)))
+    end)
+end
+
+---@return UpdateService.GetUpdateProgressRsp
+function bios_client:UpdateServiceUpdateServiceGetUpdateProgress(ctx)
+    local obj = self:GetUpdateServiceUpdateServiceObject()
+
+    return UpdateService.GetUpdateProgressRsp.new(obj:GetUpdateProgress(ctx))
+end
+
+function bios_client:PUpdateServiceUpdateServiceGetUpdateProgress(ctx)
+    return pcall(function()
+        local obj = self:GetUpdateServiceUpdateServiceObject()
+
+        return UpdateService.GetUpdateProgressRsp.new(obj:GetUpdateProgress(ctx))
+    end)
+end
+
+---@return UpdateService.GetPendingFirmwareListRsp
+function bios_client:UpdateServiceUpdateServiceGetPendingFirmwareList(ctx)
+    local obj = self:GetUpdateServiceUpdateServiceObject()
+
+    return UpdateService.GetPendingFirmwareListRsp.new(obj:GetPendingFirmwareList(ctx))
+end
+
+function bios_client:PUpdateServiceUpdateServiceGetPendingFirmwareList(ctx)
+    return pcall(function()
+        local obj = self:GetUpdateServiceUpdateServiceObject()
+
+        return UpdateService.GetPendingFirmwareListRsp.new(obj:GetPendingFirmwareList(ctx))
     end)
 end
 

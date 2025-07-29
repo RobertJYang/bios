@@ -41,6 +41,7 @@ local component_collection = require 'domain.mapping.component_manager_collectio
 local menu_config = require 'domain.config.Config'
 local bios_object = class()
 local event = require 'infrastructure.event'
+local client = require 'bios.client'
 
 local function get_valid_version(version)
     local valid_version = ''
@@ -141,6 +142,21 @@ function bios_object:cache_pcie_info()
         self.sas_list = self:cache_info(prop_def.DEFAULT_SYSTEM_ID)
     end
 end
+
+function bios_object:cache_cpu_info()
+    self.cpu_list = {}
+    local node_obj = {}
+    client:ForeachCPUObjects(function(obj)
+        if obj.LogicalId and obj.PhysicalId then
+            node_obj = {}
+            node_obj[prop_def.BIOS_SIKL_JSON_PHYSICAL_ID] = obj.PhysicalId
+            node_obj[prop_def.BIOS_SIKL_JSON_LOGICAL_ID] = obj.LogicalId
+            node_obj[prop_def.BIOS_SILK_JSON_SILK] = 'CPU' .. tostring(obj.PhysicalId)
+            table.insert(self.cpu_list, node_obj)
+        end
+    end)
+    return self.cpu_list
+end
  
 function bios_object:get_sas_info()
     if not self.sas_list or not next(self.sas_list) then
@@ -157,11 +173,22 @@ function bios_object:get_pcie_info()
     end
     return self.pcie_list
 end
+
+function bios_object:get_cpu_info()
+    if not self.cpu_list or not next(self.cpu_list) then
+        log:notice('[bios]need cache cpu info')
+        self.cpu_list = self:cache_cpu_info(self.system_id)
+    end
+    return self.cpu_list
+end
  
-function bios_object:start_cache_pcie()
+function bios_object:start_cache_pcie(is_multihost)
     skynet.fork(function()
         local times = 0
         log:notice('[bios]start cache system %s pcie info', self.system_id)
+        if not is_multihost then
+            self:cache_cpu_info()
+        end
         while times < 3 do
             self:cache_pcie_info()
             times = times + 1
@@ -682,7 +709,9 @@ function bios_object:set_bios_version(version)
     self.info_db.Version = valid_version
     self.info_db:save()
     self.obj.Version = valid_version
-    self.firmware:update_bios_version(valid_version)
+    skynet.fork(function ()
+        self.firmware:update_bios_version(valid_version)
+    end)
 end
 
 function bios_object:set_firmware_version(version)
