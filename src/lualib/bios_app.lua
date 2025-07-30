@@ -52,6 +52,7 @@ local c_multihost_card_config = require 'pojo.multihost_card_config'
 local defs = require 'domain.alarm.defs'
 local boot_def = require "macros.boot_def"
 local system_info_def = require 'domain.system_info.defs'
+local reset_lock = require 'infrastructure.reset_lock'
 
 function app_bios:add_manual_obj(object)
     local system_id = object:get_system_id()
@@ -287,6 +288,8 @@ function app_bios:init_service()
     self.is_multihost = false
     self.upgrade_service = upgrade_service.new(self.db, self.bus)
     bios_factory.register_bean('upgrade_service', self.upgrade_service)
+
+    self.reset_lock_instance = reset_lock.get_instance()
 
     self.signal = bios_fw_signal.init(self.bus, self.db)
     self.bios_service = bios_service.new(self.bus, self.db)

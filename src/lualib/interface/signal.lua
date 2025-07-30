@@ -26,6 +26,7 @@ local peripherals_device = require 'service.peripherals_device'
 local bios_service = require 'service.bios_service'
 local pro_global = require 'macros.property_global'
 local boot_def = require "macros.boot_def"
+local reset_lock = require 'infrastructure.reset_lock'
 
 local FRUCTRL_ITF = 'bmc.kepler.Systems.FruCtrl'
 local POWER_STATE_PROPERTY = 'PowerState'
@@ -439,6 +440,7 @@ function UpgradeSignal.activate_bios_fw_callback(values, path, interface)
         pcall(function()
             log:notice('[bios]monitor power state: the power state is PowerCycle')
             init_status(system_id)
+            UpgradeSignal.lock_bmc(system_id)
             if UpgradeSignal.is_multihost() then
                 log:notice('[bios]mutihost, not verify')
                 return
@@ -466,6 +468,13 @@ function UpgradeSignal.activate_bios_fw_callback(values, path, interface)
         log:info('[bios]monitor power state: power state no changed')
         return
     end
+end
+
+function UpgradeSignal.lock_bmc(system_id)
+    pcall(function()
+        local reset_lock_instance = reset_lock.get_instance()
+        reset_lock_instance:lock(system_id)
+    end)
 end
 
 function UpgradeSignal.verify_flash(timeout)

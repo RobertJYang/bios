@@ -42,6 +42,7 @@ local Driver = require 'bios.json_types.Driver'
 local Package = require 'bios.json_types.Package'
 local SecureBoot = require 'bios.json_types.SecureBoot'
 local CPU = require 'bios.json_types.CPU'
+local SystemControl = require 'bios.json_types.SystemControl'
 
 ---@class bios_client: BasicClient
 local bios_client = class(app_base.Client)
@@ -158,6 +159,14 @@ end
 
 function bios_client:ForeachCPUObjects(cb)
     return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Processor.CPU', cb, true)
+end
+
+function bios_client:GetSystemControlObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.SystemControl', true)
+end
+
+function bios_client:ForeachSystemControlObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.SystemControl', cb, true)
 end
 
 function bios_client:GetUpdateServiceUpdateServiceObject()
@@ -499,6 +508,16 @@ function bios_client:OnCPUInterfacesRemoved(cb)
         'bmc.kepler.Systems.Processor.CPU')
 end
 
+function bios_client:OnSystemControlInterfacesAdded(cb)
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.SystemControl')
+end
+
+function bios_client:OnSystemControlInterfacesRemoved(cb)
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.SystemControl')
+end
+
 ---@param FilePath string
 ---@param AdditionalOptions UpdateService.Object
 ---@return UpdateService.StartUpgradeRsp
@@ -797,6 +816,21 @@ function bios_client:PFirmwareInventoryFirmwareInventoryDelete(ctx, Id)
         local obj = self:GetFirmwareInventoryFirmwareInventoryObject()
 
         return FirmwareInventory.DeleteRsp.new(obj:Delete(ctx, req:unpack(true)))
+    end)
+end
+
+---@return FirmwareInventory.GetAllFirmwareInfoRsp
+function bios_client:FirmwareInventoryFirmwareInventoryGetAllFirmwareInfo(ctx)
+    local obj = self:GetFirmwareInventoryFirmwareInventoryObject()
+
+    return FirmwareInventory.GetAllFirmwareInfoRsp.new(obj:GetAllFirmwareInfo(ctx))
+end
+
+function bios_client:PFirmwareInventoryFirmwareInventoryGetAllFirmwareInfo(ctx)
+    return pcall(function()
+        local obj = self:GetFirmwareInventoryFirmwareInventoryObject()
+
+        return FirmwareInventory.GetAllFirmwareInfoRsp.new(obj:GetAllFirmwareInfo(ctx))
     end)
 end
 
@@ -1149,6 +1183,25 @@ function bios_client:PFirmwareActiveFirmwareActiveStartActive(ctx, SystemId)
         local obj = self:GetFirmwareActiveFirmwareActiveObject()
 
         return FirmwareActive.StartActiveRsp.new(obj:StartActive(ctx, req:unpack(true)))
+    end)
+end
+
+---@param SystemId integer
+---@param AdditionalOptions FirmwareActive.Object
+---@return FirmwareActive.StartActiveWithPolicyRsp
+function bios_client:FirmwareActiveFirmwareActiveStartActiveWithPolicy(ctx, SystemId, AdditionalOptions)
+    local req = FirmwareActive.StartActiveWithPolicyReq.new(SystemId, AdditionalOptions):validate()
+    local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+    return FirmwareActive.StartActiveWithPolicyRsp.new(obj:StartActiveWithPolicy(ctx, req:unpack(true)))
+end
+
+function bios_client:PFirmwareActiveFirmwareActiveStartActiveWithPolicy(ctx, SystemId, AdditionalOptions)
+    return pcall(function()
+        local req = FirmwareActive.StartActiveWithPolicyReq.new(SystemId, AdditionalOptions):validate()
+        local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+        return FirmwareActive.StartActiveWithPolicyRsp.new(obj:StartActiveWithPolicy(ctx, req:unpack(true)))
     end)
 end
 

@@ -29,6 +29,7 @@ local class = require 'mc.class'
 local utils = require 'mc.utils'
 local pfr_service = require 'service.pfr_service'
 local utils_core = require 'utils.core'
+local reset_lock = require 'infrastructure.reset_lock'
 local smbios_service = class()
 
 local E_OK = 1
@@ -409,6 +410,10 @@ function smbios_service:smbios_write_finish(req, ctx)
         local upgrade_ser = bios_factory.get_service('upgrade_service')
         local snapshot = upgrade_ser:get_package_snapshot(sys_id)
         snapshot:set_firmware_effective_status(bios_firmware_enum.FirmwareEffectiveStatus.Effective) -- 生效完成
+        pcall(function()
+            local reset_lock_instance = reset_lock.get_instance()
+            reset_lock_instance:unlock(sys_id)
+        end)
         log:notice("smbios_write_finish: system %s set firmware effective status to Effective", sys_id)
     end)
     local res = self:update_smbios_file(sys_id, data_buf)
