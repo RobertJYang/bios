@@ -11,6 +11,7 @@
 
 local lu = require 'luaunit'
 local reset_lock = require 'infrastructure.reset_lock'
+local signal = require 'interface.signal'
 local client = require 'bios.client'
 
 test_reset_lock = {}
@@ -84,7 +85,7 @@ function test_reset_lock:test_lock_and_unlock()
     lu.assertEquals(count, 1)
 
     ok = pcall(function ()
-        reset_lock_instance:unlock(2)
+        signal.unlock_bmc(2)
     end)
     lu.assertEquals(ok, true)
     count = reset_lock_instance:get_task_count()

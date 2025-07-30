@@ -434,6 +434,7 @@ function UpgradeSignal.activate_bios_fw_callback(values, path, interface)
                 local upgrade_ser = upgrade_service.get_instance()
                 upgrade_ser:clear_slave_upgrade(system_id)
             end)
+            UpgradeSignal.unlock_bmc(system_id)
         end)
     -- 检测到重启信号则需要设置前置动作为powercycle
     elseif values[SYS_RESET_FLAG] and values[SYS_RESET_FLAG]:value() == 1 then
@@ -474,6 +475,13 @@ function UpgradeSignal.lock_bmc(system_id)
     pcall(function()
         local reset_lock_instance = reset_lock.get_instance()
         reset_lock_instance:lock(system_id)
+    end)
+end
+
+function UpgradeSignal.unlock_bmc(system_id)
+    pcall(function()
+        local reset_lock_instance = reset_lock.get_instance()
+        reset_lock_instance:unlock(system_id)
     end)
 end
 

@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.29] - 2025-07-30
+Bios重启的时候禁止BMC重启机制优化
+
 ## [1.80.28] - 2025-07-30
 支持Bios重启的时候禁止BMC重启
 
