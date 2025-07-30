@@ -67,7 +67,7 @@ function reset_lock:unlock(system_id)
     system_id = system_id or 1
     local count = self:get_task_count()
     if count == 1 and self.count_down_task_list[system_id] then
-        log:notice('all host post finish, unlock bmc')
+        log:notice('all host post finish or power off, unlock bmc')
         local ok, res = self:lock_internel('Unlock')
         if ok then
             log:notice('UnLock bmc success')
@@ -77,7 +77,7 @@ function reset_lock:unlock(system_id)
         self:clear_task(system_id)
         return
     end
-    log:notice('host %s post finish', system_id)
+    log:notice('host %s post finish or power off', system_id)
     self:clear_task(system_id)
 end
 
