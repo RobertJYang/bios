@@ -11,13 +11,15 @@
 local class = require 'mc.class'
 local bios_enum = require 'domain.bios_firmware.defs'
 local log = require 'mc.logging'
+local bios_factory = require 'factory.bios_factory'
+local obj_def = require 'macros.object_def'
 
 local UpgradeConfigBuilder = class()
 
 local PERIOD3_MHZ<const> = 15
 local HPC_DEFAULT_MHZ<const> = 10
 local BIOS_FILE_LEN<const> = 16 * 1024 * 1024
-local BIOS_FILE_LEN_KUNPENGB<const> = 32 * 1024 * 1024
+local BIOS_FILE_LEN_KUNPENGB<const> = 1024 * 1024
 
 function UpgradeConfigBuilder:ctor(upgrade_info, package_info)
     self.config = {}
@@ -115,7 +117,10 @@ function UpgradeConfigBuilder:build_parser_bin(period)
 end
 
 function UpgradeConfigBuilder:build_package_size(period)
-    local size = (period == bios_enum.PackagePeriod.Period3) and BIOS_FILE_LEN_KUNPENGB or BIOS_FILE_LEN
+    local bios_ser = bios_factory.get_service('bios_service')
+    local system_id = self.upgrade_info.system_id
+    local flash_size = bios_ser:get_prop(obj_def.FLASH_SIZE, system_id)
+    local size = (period == bios_enum.PackagePeriod.Period3) and flash_size * BIOS_FILE_LEN_KUNPENGB or BIOS_FILE_LEN
     self:build_process_config(bios_enum.UpgradeSteps.UpgradeComponent, {PackageSize = size})
 end
 

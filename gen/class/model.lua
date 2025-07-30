@@ -69,7 +69,28 @@ local Bios = {
             ['baseType'] = 'U8',
             ['validator'] = bios_class_types.SecureBootVerifyState
         },
-        ['Soc'] = {['usage'] = {'CSR'}, ['baseType'] = 'String', ['validator'] = bios_class_types.Soc}
+        ['Soc'] = {['usage'] = {'CSR'}, ['baseType'] = 'String', ['validator'] = bios_class_types.Soc},
+        ['FlashNum'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U8',
+            ['default'] = 1,
+            ['description'] = '基础板上flash个数',
+            ['validator'] = bios_class_types.FlashNum
+        },
+        ['FlashSize'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U8',
+            ['default'] = 32,
+            ['description'] = '基础板上可升级的bios的bin包大小，单位为MB',
+            ['validator'] = bios_class_types.FlashSize
+        },
+        ['FlashChannel'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U8',
+            ['default'] = 0,
+            ['description'] = '设置链路开关，使bmc能够访问不同的flash',
+            ['validator'] = bios_class_types.FlashChannel
+        }
     },
     ['default_props'] = {
         ['ResetCmos'] = bios_class_types.ResetCmos.default[1],
@@ -78,7 +99,10 @@ local Bios = {
         ['SecureBootEnableState'] = bios_class_types.SecureBootEnableState.default[1],
         ['SecureBootVerifyCompletionCode'] = bios_class_types.SecureBootVerifyCompletionCode.default[1],
         ['SecureBootVerifyState'] = bios_class_types.SecureBootVerifyState.default[1],
-        ['Soc'] = bios_class_types.Soc.default[1]
+        ['Soc'] = bios_class_types.Soc.default[1],
+        ['FlashNum'] = 1,
+        ['FlashSize'] = 32,
+        ['FlashChannel'] = 0
     },
     ['mdb_prop_configs'] = {
         ['bmc.kepler.Systems.Bios'] = {

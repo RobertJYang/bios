@@ -12,6 +12,144 @@ local utils = require 'mc.utils'
 
 local MBios = {}
 
+---@class MBios.FlashChannel
+---@field FlashChannel integer
+local TFlashChannel = {}
+TFlashChannel.__index = TFlashChannel
+TFlashChannel.group = {}
+
+local function TFlashChannel_from_obj(obj)
+    return setmetatable(obj, TFlashChannel)
+end
+
+function TFlashChannel.new(FlashChannel)
+    return TFlashChannel_from_obj({FlashChannel = FlashChannel or 0})
+end
+---@param obj MBios.FlashChannel
+function TFlashChannel:init_from_obj(obj)
+    self.FlashChannel = obj.FlashChannel or 0
+end
+
+function TFlashChannel:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TFlashChannel.group)
+end
+
+TFlashChannel.from_obj = TFlashChannel_from_obj
+
+TFlashChannel.proto_property = {'FlashChannel'}
+
+TFlashChannel.default = {0}
+
+TFlashChannel.struct = {{name = 'FlashChannel', is_array = false, struct = nil}}
+
+function TFlashChannel:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'FlashChannel', self.FlashChannel, 'uint8', false, errs, need_convert)
+
+    TFlashChannel:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TFlashChannel.proto_property, errs, need_convert)
+    return self
+end
+
+function TFlashChannel:unpack(_)
+    return self.FlashChannel
+end
+
+MBios.FlashChannel = TFlashChannel
+
+---@class MBios.FlashSize
+---@field FlashSize integer
+local TFlashSize = {}
+TFlashSize.__index = TFlashSize
+TFlashSize.group = {}
+
+local function TFlashSize_from_obj(obj)
+    return setmetatable(obj, TFlashSize)
+end
+
+function TFlashSize.new(FlashSize)
+    return TFlashSize_from_obj({FlashSize = FlashSize or 32})
+end
+---@param obj MBios.FlashSize
+function TFlashSize:init_from_obj(obj)
+    self.FlashSize = obj.FlashSize or 32
+end
+
+function TFlashSize:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TFlashSize.group)
+end
+
+TFlashSize.from_obj = TFlashSize_from_obj
+
+TFlashSize.proto_property = {'FlashSize'}
+
+TFlashSize.default = {0}
+
+TFlashSize.struct = {{name = 'FlashSize', is_array = false, struct = nil}}
+
+function TFlashSize:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'FlashSize', self.FlashSize, 'uint8', false, errs, need_convert)
+
+    TFlashSize:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TFlashSize.proto_property, errs, need_convert)
+    return self
+end
+
+function TFlashSize:unpack(_)
+    return self.FlashSize
+end
+
+MBios.FlashSize = TFlashSize
+
+---@class MBios.FlashNum
+---@field FlashNum integer
+local TFlashNum = {}
+TFlashNum.__index = TFlashNum
+TFlashNum.group = {}
+
+local function TFlashNum_from_obj(obj)
+    return setmetatable(obj, TFlashNum)
+end
+
+function TFlashNum.new(FlashNum)
+    return TFlashNum_from_obj({FlashNum = FlashNum or 1})
+end
+---@param obj MBios.FlashNum
+function TFlashNum:init_from_obj(obj)
+    self.FlashNum = obj.FlashNum or 1
+end
+
+function TFlashNum:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TFlashNum.group)
+end
+
+TFlashNum.from_obj = TFlashNum_from_obj
+
+TFlashNum.proto_property = {'FlashNum'}
+
+TFlashNum.default = {0}
+
+TFlashNum.struct = {{name = 'FlashNum', is_array = false, struct = nil}}
+
+function TFlashNum:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'FlashNum', self.FlashNum, 'uint8', false, errs, need_convert)
+
+    TFlashNum:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TFlashNum.proto_property, errs, need_convert)
+    return self
+end
+
+function TFlashNum:unpack(_)
+    return self.FlashNum
+end
+
+MBios.FlashNum = TFlashNum
+
 ---@class MBios.Soc
 ---@field Soc string
 local TSoc = {}

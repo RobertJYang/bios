@@ -78,6 +78,9 @@ object_def.SECURE_BOOT_ENABLE_COMPLETION_CODE = 'SecureBootEnableCompletionCode'
 object_def.SECURE_BOOT_ENABLE_STATE = 'SecureBootEnableState'
 object_def.SECURE_BOOT_VERIFY_COMPLETION_CODE = 'SecureBootVerifyCompletionCode'
 object_def.SECURE_BOOT_VERIFY_STATE = 'SecureBootVerifyState'
+object_def.FLASH_NUM = 'FlashNum'
+object_def.FLASH_CHANNEL = 'FlashChannel'
+object_def.FLASH_SIZE = 'FlashSize'
 
 object_def.BOOT_GUARD = {
   ['CompletionCode'] = {

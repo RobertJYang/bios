@@ -43,7 +43,6 @@ local CACHED_BIOS_PKG_PATH<const> = UPGRADE_PATH .. '/bios.tar.gz'
 local SPIKODRV<const> = '/lib/modules/ko/sfc0_drv.ko'
 
 local BIOS_FILE_LEN<const> = 16 * 1024 * 1024
-local BIOS_FILE_LEN_KUNPENGB<const> = 32 * 1024 * 1024
 
 local function _throws_error(err)
     if err then
