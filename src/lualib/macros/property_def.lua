@@ -256,7 +256,7 @@ property_def.DEVNAME_BIOS_V6 = '/dev/mtd0'
 property_def.O_SYNC_RDWR = 4098  -- 读写权限flag为4098
 
 property_def.BIOS_FILE_LEN = 16 * 1024 * 1024
-property_def.BIOS_FILE_LEN_KUNPENGB = 32 * 1024 * 1024
+property_def.BIOS_FILE_LEN_KUNPENGB = 1024 * 1024
 
 property_def.BIOS_PERIOD2 = 2
 property_def.BIOS_PERIOD3 = 3

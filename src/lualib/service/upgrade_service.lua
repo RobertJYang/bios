@@ -366,21 +366,14 @@ function HpmUpgrade:build_info(cfg, system_id)
         bios_enum.PackagePeriodStr[self.package.period],
         bios_enum.PackageTypeStr[self.package.package_type])
     local upgrade_info = self:build_upgrade_info(cfg, system_id)
+    upgrade_info.system_id = system_id
     upgrade_info.spi_rate = cfg.spi_rate
     upgrade_info.multihost = cfg.Multihost
     return upgrade_info
 end
 
-function HpmUpgrade:_process_multihost(snapshot, cfg)
+function HpmUpgrade:multihost_upgrade(fru_state, startup_state, system_id, upgrade_info, snapshot)
     local bios_ser = bios_factory.get_service('bios_service')
-    local system_id = snapshot:get_system_id()
-    local upgrade_info = self:build_info(cfg, system_id)
-    local startup_state = bios_ser:get_prop('SystemStartupState', system_id) == START_FINISH
-    upgrade_info.startup_finished = startup_state
-    local fru_state = fructl_handler.get_power_status(system_id)
-    log:notice('[bios] multihost upgrade process: system id: %s, upgrade mode: %s, power state: %s, startup state: %s',
-        system_id, self.upgrade_mode, fru_state, startup_state)
-    self:check_patch_version(system_id)
     -- 装备模式或下电状态直接升级主片
     if self.upgrade_mode == bios_enum.UpgradeMode.Force or fru_state == 'OFF' or not startup_state then
         bios_ser:set_spi_channel_direction(system_id)
@@ -396,6 +389,39 @@ function HpmUpgrade:_process_multihost(snapshot, cfg)
             self:post_synchronize_and_verify(system_id)
         end
     end
+end
+
+function HpmUpgrade:multiflash_upgrade(upgrade_info, snapshot, system_id)
+    local bios_ser = bios_factory.get_service('bios_service')
+    local flash_num = bios_ser:get_prop(obj_def.FLASH_NUM, system_id)
+    for i = 1, flash_num, 1 do
+        bios_ser:set_prop(obj_def.FLASH_CHANNEL, i, system_id)
+        pcall(function()
+            spi_flash.rmmod_driver(spi_def.SPIKODRV, prop_def.DEVNAME_BIOS_V6, client, client.PProxyDriverRmmod)
+        end)
+        self.package:process(upgrade_info, snapshot)
+    end
+end
+
+function HpmUpgrade:_process_multihost(snapshot, cfg)
+    local bios_ser = bios_factory.get_service('bios_service')
+    local system_id = snapshot:get_system_id()
+    local upgrade_info = self:build_info(cfg, system_id)
+    local startup_state = bios_ser:get_prop('SystemStartupState', system_id) == START_FINISH
+    upgrade_info.startup_finished = startup_state
+    local fru_state = fructl_handler.get_power_status(system_id)
+    log:notice('[bios] multihost upgrade process: system id: %s, upgrade mode: %s, power state: %s, startup state: %s',
+        system_id, self.upgrade_mode, fru_state, startup_state)
+    self:check_patch_version(system_id)
+
+    if cfg.Multihost then
+        self:multihost_upgrade(fru_state, startup_state, system_id, upgrade_info, snapshot)
+    else
+        self:multiflash_upgrade(upgrade_info, snapshot, system_id)
+        --升级完成后通道切回
+        bios_ser:set_prop(obj_def.FLASH_CHANNEL, 0, system_id)
+    end
+
 end
 
 function HpmUpgrade:cache_version(cfg)
@@ -415,8 +441,11 @@ end
 -- 构造升级参数
 function HpmUpgrade:_process(cfg)
     self:cache_version(cfg)
+    local bios_ser = bios_factory.get_service('bios_service')
     for _, snapshot in pairs(cfg.Snapshots) do
-        if cfg.Multihost then
+        local system_id = snapshot:get_system_id()
+        local flash_num = bios_ser:get_prop(obj_def.FLASH_NUM, system_id)
+        if cfg.Multihost or flash_num > 1 then
             local ok, res = pcall(self._process_multihost, self, snapshot, cfg)
             if not ok then
                 self.post_state[snapshot:get_system_id()] = bios_enum.UpgradeState.UpgradeFailed
@@ -1311,6 +1340,7 @@ function UpgradeService:check_soc_type(sysid)
     local firmware_size
     local is_support = true
     local snapshot = self:get_package_snapshot(SYSTEM_ID)
+    local bios_ser = bios_factory.get_service('bios_service')
     if snapshot and snapshot:get_period() == bios_enum.PackagePeriod.Period2 then
         frequency_mhz = ''
         firmware_size = prop_def.BIOS_FILE_LEN
@@ -1318,7 +1348,9 @@ function UpgradeService:check_soc_type(sysid)
         local mhz = self:get_spi_rate()
         log:notice('[bios]get spi rate is %s', mhz)
         frequency_mhz = string.format('g_clk_mhz=%s', mhz)
-        firmware_size = prop_def.BIOS_FILE_LEN_KUNPENGB
+        local system_id = snapshot:get_system_id()
+        local flash_size = bios_ser:get_prop(obj_def.FLASH_SIZE, system_id)
+        firmware_size = flash_size * prop_def.BIOS_FILE_LEN_KUNPENGB
     end
     return frequency_mhz, firmware_size, is_support
 end

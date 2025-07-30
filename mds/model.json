@@ -218,6 +218,30 @@
                     "CSR"
                 ],
                 "baseType": "String"
+            },
+            "FlashNum": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8",
+                "default": 1,
+                "description": "基础板上flash个数"
+            },
+            "FlashSize": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8",
+                "default": 32,
+                "description": "基础板上可升级的bios的bin包大小，单位为MB"
+            },
+            "FlashChannel": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8",
+                "default": 0,
+                "description": "设置链路开关，使bmc能够访问不同的flash"
             }
         },
         "methods":{}

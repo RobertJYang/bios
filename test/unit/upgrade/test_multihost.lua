@@ -236,6 +236,9 @@ local function test_activate_components(upgrade_service_instance, snapshot)
     snapshot.activate = function()
         return true
     end
+    bios_ser.get_prop = function()
+        return 254
+    end
     ok = pcall(function()
         upgrade_service_instance:activate_component(construct_ctx(), {"IMU"}, snapshot)
     end)
@@ -318,6 +321,27 @@ local function test_patch(upgrade_service_instance, snapshot)
             spi_rate = 10,
             Multihost = true,
             ActivateComponents = {"IMU"}
+        })
+    end)
+    lu.assertEquals(ok, false)
+    
+    local bios_ser = bios_service.get_instance(bus, construct_db())
+    bios_ser:get_bios_id()
+    bios_ser.get_prop = function()
+        return 1
+    end
+    bios_ser.set_prop = function()
+        return
+    end
+    ok, res = pcall(function()
+        upgrade_service_instance.hpm_upgrade:_process_multihost(snapshot, {
+            system_id = 1,
+            firmware_type = 1,
+            cfg_path = '',
+            hpm_path = '',
+            context = construct_ctx(),
+            spi_rate = 10,
+            Multihost = false,
         })
     end)
     lu.assertEquals(ok, false)

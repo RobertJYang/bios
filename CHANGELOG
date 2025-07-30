@@ -1,9 +1,12 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.31] - 2025-07-30
+bios支持双flash升级
+
 ## [1.80.29] - 2025-07-30
 Bios重启的时候禁止BMC重启机制优化
 
-## [1.80.28] - 2025-07-30
+## [1.80.28] - 2025-07-30s
 支持Bios重启的时候禁止BMC重启
 
 ## [1.80.27] - 2025-07-28
