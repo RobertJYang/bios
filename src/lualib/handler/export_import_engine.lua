@@ -80,6 +80,38 @@ local function export_bios_active_condition(config_table)
     log:notice("export(BMCSet_BIOS_UpgradeActiveCondition) successfully, value is(%s)", export_value)
 end
 
+local BOOT_FLAG_VALID<const> = "BMCSet_BootFlagValidTimeoutAutoClearEnabled"
+local function import_boot_flag_vaild(config_table)
+    if not config_table or not config_table[CUSTOM_SEETINGS] or
+        not config_table[CUSTOM_SEETINGS][BOOT_FLAG_VALID] then
+        return
+    end
+
+    local set_value = config_table[CUSTOM_SEETINGS][BOOT_FLAG_VALID]['Value']
+    if not set_value then
+        log:error('BMCSet_BootFlagValidTimeoutAutoClearEnabled is nil, customize bios active condition failed')
+        return
+    end
+
+    local obj = service_map['BootOptionService']
+    obj:import(set_value)
+end
+
+local function export_boot_flag_vaild(config_table)
+    local obj = service_map['BootOptionService']
+    local export_value = obj:export()
+    config_table[CUSTOM_SEETINGS][BOOT_FLAG_VALID] = export_value
+    log:notice("export(BMCSet_BootFlagValidTimeoutAutoClearEnabled) successfully, value is(%s)", export_value)
+end
+
+function export_import_engine.test_custom_import(config_table)
+    import_boot_flag_vaild(config_table)
+end
+
+function export_import_engine.test_custom_export(config_table)
+    export_boot_flag_vaild(config_table)
+end
+
 -- 属性导入
 local function import(ctx, class_name, object_list_json, system_id)
     if #object_list_json == 0 then
@@ -241,6 +273,7 @@ local function import_process(ctx, config_string, import_type, is_multihost)
     if import_type == TYPE_CUSTOM then
         customize_cfg_handler.config_import_data(config, is_multihost)
         import_bios_active_condition(config)
+        import_boot_flag_vaild(config)
     end
 
     -- 业务导入
@@ -290,8 +323,8 @@ local function multihost_export_bmc_cfg(config, bios_service)
         local bmc_config_json = tbl_cache:allocate()
         local system_id = obj.system_id
         for class_name, service in pairs(service_map) do
-            -- UpdateService未纳入导入导出引擎，UpdateService不能走bmc_config_json流程
-            if class_name ~= 'UpdateService' then
+            -- UpdateService和BootOptionService未纳入导入导出引擎，不能走bmc_config_json流程
+            if class_name ~= 'UpdateService' and class_name ~= 'BootOptionService' then
                 bmc_config_json[class_name] = service:export(system_id)
             end
         end
@@ -303,8 +336,8 @@ end
 local function export_bmc_cfg(config)
     local bmc_config_json = tbl_cache:allocate()
     for class_name, service in pairs(service_map) do
-        -- UpdateService未纳入导入导出引擎，UpdateService不能走bmc_config_json流程
-        if class_name ~= 'UpdateService' then
+        -- UpdateService和BootOptionService未纳入导入导出引擎，不能走bmc_config_json流程
+        if class_name ~= 'UpdateService' and class_name ~= 'BootOptionService' then
             bmc_config_json[class_name] = service:export()
         end
     end
@@ -485,6 +518,7 @@ function export_import_engine.export(ctx, export_type)
     if export_type == TYPE_CUSTOM then
         customize_cfg_handler.config_export_data(final_config[CONFIG_DATA], is_multihost)
         export_bios_active_condition(final_config[CONFIG_DATA])
+        export_boot_flag_vaild(final_config[CONFIG_DATA])
     end
 
     local ok, user_config_data = pcall(function()

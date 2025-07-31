@@ -58,4 +58,5 @@ require 'test_bios_service'
 require 'test_bios_app'
 require 'test_write_to_bmc'
 require 'test_reset_lock'
+require 'test_export_and_import'
 os.exit(lu.LuaUnit.run())

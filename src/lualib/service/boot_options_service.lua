@@ -1063,4 +1063,29 @@ function boot_options_service:get_customer()
     return customer
 end
 
+local trans_user_map = {
+    ['on'] = '\x00',
+    ['off'] = '\x08'
+}
+
+function boot_options_service:import(set_value)
+    local data = trans_user_map[set_value]
+    if not data then
+        log:error('Import(BMCSet_BootFlagValidTimeoutAutoClearEnabled) failed, value is %s', set_value)
+        return
+    end
+    local boot_option_obj = self:get_obj(bios_enum.SINGLE_HOST_SYSTEM_ID)
+    local result = boot_option_obj:parse_ipmi_data(boot_def.BIOS_BOOT_FLAG_VALID_CMD, data)
+    if result == boot_def.COMP_CODE_SUCCESS then
+        log:notice('Import(BMCSet_BootFlagValidTimeoutAutoClearEnabled) successfully, value is %s', set_value)
+    else
+        log:error('Import(BMCSet_BootFlagValidTimeoutAutoClearEnabled) failed, value is %s', set_value)
+    end
+end
+
+function boot_options_service:export()
+    local is_auto_clear = self:get_auto_clear_valid()
+    return is_auto_clear and 'on' or 'off'
+end
+
 return singleton(boot_options_service)

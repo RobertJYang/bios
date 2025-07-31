@@ -429,6 +429,7 @@ function app_bios:import_export_engine_register()
     import_export_eng.register_config_dealer('BootOption', self.boot_service)
     import_export_eng.register_config_dealer('SmBios', self.smbios_service)
     import_export_eng.register_config_dealer('UpdateService', self.upgrade_service)
+    import_export_eng.register_config_dealer('BootOptionService', self.boot_options_service)
 end
 
 function app_bios:init_log_dump()
