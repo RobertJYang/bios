@@ -564,3 +564,41 @@ function test_ipmi_option:test_policy_ipmi_option()
 
     boot_ser:set_prop("BootOptionPolicy", 0, 1)
 end
+
+function test_ipmi_option:test_import()
+    local boot_option_ser = boot_option_service.get_instance()
+    local get_obj = boot_option_ser.get_obj
+    boot_option_ser.get_obj = function()
+        local obj = {}
+        obj.parse_ipmi_data = function()
+            return true
+        end
+        return obj
+    end
+
+    local ok = pcall(function()
+        boot_option_ser:import('on')
+     end)
+    lu.assertEquals(ok, true)
+    boot_option_ser.get_obj = get_obj
+end
+
+function test_ipmi_option:test_export()
+    local boot_option_ser = boot_option_service.get_instance()
+    local get_auto_clear_valid = boot_option_ser.get_auto_clear_valid
+    boot_option_ser.get_auto_clear_valid = function()
+        return true
+    end
+
+    local is_is_auto_clear = boot_option_ser:export()
+    lu.assertEquals(is_is_auto_clear, 'on')
+
+    boot_option_ser.get_auto_clear_valid = function()
+        return false
+    end
+
+    is_is_auto_clear = boot_option_ser:export()
+    lu.assertEquals(is_is_auto_clear, 'off')
+
+    boot_option_ser.get_auto_clear_valid = get_auto_clear_valid
+end

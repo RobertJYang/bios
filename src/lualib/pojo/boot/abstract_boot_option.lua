@@ -68,6 +68,9 @@ function abstract_boot_option:get_data_string()
 end
 
 function abstract_boot_option:save_operator_log(ctx)
+    if not ctx then
+        return
+    end
     local option_bin = self:get_data_string()
     ipmi.ipmi_operation_log(ctx, 'BIOS', "Set boot option %s to (RAW:%s) successfully",
         self.log_prop, option_bin)
