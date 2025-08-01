@@ -401,6 +401,11 @@ function boot_options_service:get_boot_option_data(req, ctx)
         return response_get_boot_option(comp_code.InvalidFieldRequest, '')
     end
 
+    if req.BootOptionSelector == boot_def.BIOS_BOOT_FLAGS_CMD and string.len(req.OtherSelector) ~= 2 then
+        log:error('[bios]ipmi cmd[%s] length err.', req.BootOptionSelector)
+        return response_get_boot_option(comp_code.ReqDataLenInvalid, '')
+    end
+
     local config_data = req.OtherSelector
     local option_selector = req.BootOptionSelector
     local real_selector = option_selector & boot_def.NBIT7

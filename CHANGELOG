@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.33] - 2025-07-31
+ipmi命令长度限制
+
 ## [1.80.32] - 2025-07-31
 支持定制自动清除功能默认开启或关闭
 
