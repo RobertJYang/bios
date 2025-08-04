@@ -505,6 +505,11 @@ function test_mode_ipmi:test_get_boot_option()
 
     local req = {}
     req.BootOptionSelector = boot_def.BIOS_BOOT_FLAGS_CMD
+    req.OtherSelector = '0'
+    res = boot_option_ser:get_boot_option_data(req)
+    assert(res.CompletionCode == comp_code.ReqDataLenInvalid)
+
+    req.OtherSelector = '00'
     res = boot_option_ser:get_boot_option_data(req)
     assert(res.CompletionCode == comp_code.Success)
     local str = res.OtherData
