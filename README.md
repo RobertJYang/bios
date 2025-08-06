@@ -223,57 +223,174 @@ bios升级流程分为prepare、process、finish阶段.
 
 ## 对外接口
 
-### 资源树接口
+### 资源协作接口
 
-- Path: `/bmc/kepler/Systems/${SystemId}/Bios`
+#### `/bmc/kepler/Systems/${SystemId}/Bios` - `ChangePassword`
 
-- interface: `bmc.kepler.Systems.Bios`
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/Bios` | `bmc.kepler.Systems.Bios` | `ChangePassword` | `a{ss}sss` | `i` | 修改bios密码 | 修改bios密码 | 旧密码正确，新密码符合校验规则 | 不涉及 | 不涉及 | 不涉及 | 不涉及 | SystemId唯一 | 不涉及 |
 
-  | 方法                   | 描述                       |
-  | ---------------------- | -------------------------- |
-  | ChangePassword         | 修改Bios密码               |
-  | ClearCmos              | 清除Bios配置               |
-  | ExportBiosSetup        | 导出Bios配置               |
-  | GetCurrentValueSetting | 获取配置值                 |
-  | ImportBiosSetup        | 导入Bios配置               |
-  | ResetSetupConfig       | 清除Bios配置以及待生效配置 |
-  | SetBiosLogEnabled      | 设置Bios全打印开关         |
+---
 
-- Path:` /bmc/kepler/Systems/${SystemId}/SecureBootOptions`
-- interface: `bmc.kepler.Systems.SecureBootOptions`
+#### `/bmc/kepler/Systems/${SystemId}/Bios` - `ClearCmos`
 
-| 方法              | 描述             |
-| ----------------- | ---------------- |
-| GetCertificate    | 获取安全启动证书 |
-| ImportCertificate | 导入安全启动证书 |
-| ResetCertificate  | 重置安全启动证书 |
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/Bios` | `bmc.kepler.Systems.Bios` | `ClearCmos` | `a{ss}` | `i` | 清除BIOS配置信息 | 清除BIOS配置信息 | 要有用户配置权限 | 不涉及 | 不涉及 | 不涉及 | 不涉及 | SystemId唯一 | 不涉及 |
 
-- Path:` /bmc/kepler/Systems/${SystemId}/BootOptions`
+---
 
-- interface: `bmc.kepler.Systems.BootOptions`
+#### `/bmc/kepler/Systems/${SystemId}/Bios` - `ExportBiosSetup`
 
-  | 方法               | 描述               |
-  | ------------------ | ------------------ |
-  | GetCertificate     | 获取Bios Http证书  |
-  | ImportCertificate  | 导入Bios Http证书  |
-  | ImportCrl          | 导入Bios吊销证书   |
-  | ResetCertificate   | 重置Bios Http证书  |
-  | ResetCrl           | 重置Bios吊销证书   |
-  | SetBootMode        | 设置启动模式       |
-  | SetBootOrder       | 设置启动顺序       |
-  | SetStartOption     | 设置启动项         |
-  | SetStartOptionFlag | 设置启动项生效次数 |
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/Bios` | `bmc.kepler.Systems.Bios` | `ExportBiosSetup` | `a{ss}s` | `s` | 导出BIOS的配置 | 导出BIOS的配置 | 不涉及 | 不涉及 | 不涉及 | 依赖Bios上报配置 | 不涉及 | SystemId唯一 | 不涉及 |
 
-- Path:` /bmc/kepler/Systems/${SystemId}/BiosUpgradeService`
+---
 
-- interface: `bmc.kepler.Systems.BiosUpgradeService`
+#### `/bmc/kepler/Systems/${SystemId}/Bios` - `GetCurrentValueSetting`
 
-  | 方法               | 描述             |
-  | ------------------ | ---------------- |
-  | ActivateFirmware   | 固件生效         |
-  | ExportBiosFirmware | 导出bios固件信息 |
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/Bios` | `bmc.kepler.Systems.Bios` | `GetCurrentValueSetting` | `a{ss}s` | `s` | 获取属性当前配置的值 | 获取属性当前配置的值 | 不涉及 | 不涉及 | 不涉及 | 依赖Bios上报配置 | 不涉及 | SystemId唯一 | 不涉及 |
 
-  
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/Bios` - `ImportBiosSetup`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/Bios` | `bmc.kepler.Systems.Bios` | `ImportBiosSetup` | `a{ss}ss` | `i` | 导入Bios配置 | 导入Bios配置 | 导入配置符合格式和Bios依赖关系 | 不涉及 | 不涉及 | 依赖Bios上报配置规则 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/Bios` - `ResetSetupConfig`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/Bios` | `bmc.kepler.Systems.Bios` | `ResetSetupConfig` | `a{ss}` | `i` | 清除Bios配置以及待生效配置 | 清除Bios配置以及待生效配置 | 要有用户配置权限 | 不涉及 | 不涉及 | 不涉及 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/Bios` - `SetBiosLogEnabled`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/Bios` | `bmc.kepler.Systems.Bios` | `SetBiosLogEnabled` | `a{ss}y` | `i` | 设置Bios日志全打印开关 | 设置Bios日志全打印开关 | 不涉及 | 不涉及 | 不涉及 | 不涉及 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/SecureBootOptions` - `GetCertificate`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/SecureBootOptions` | `bmc.kepler.Systems.SecureBootOptions` | `GetCertificate` | `a{ss}` | `s` | 获取Bios安全启动证书 | 获取Bios安全启动证书 | 不涉及 | 不涉及 | 不涉及 | bios不处于启动阶段 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/SecureBootOptions` - `ImportCertificate`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/SecureBootOptions` | `bmc.kepler.Systems.SecureBootOptions` | `ImportCertificate` | `a{ss}sss` | 不涉及 | 写入Bios安全启动证书 | 写入Bios安全启动证书 | 导入证书格式正确 | 不涉及 | 不涉及 | bios不处于启动阶段 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/SecureBootOptions` - `ResetCertificate`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/SecureBootOptions` | `bmc.kepler.Systems.SecureBootOptions` | `ResetCertificate` | `a{ss}ss` | 不涉及 | 重置Bios安全启动证书 | 重置Bios安全启动证书 | 不涉及 | 不涉及 | 不涉及 | bios不处于启动阶段 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/BootOptions` - `GetCertificate`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/BootOptions` | `bmc.kepler.Systems.BootOptions` | `GetCertificate` | `a{ss}` | `s` | 获取Bios的Https启动证书 | 获取Bios的Https启动证书 | 不涉及 | 不涉及 | 不涉及 | bios不处于启动阶段 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/BootOptions` - `ImportCertificate`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/BootOptions` | `bmc.kepler.Systems.BootOptions` | `ImportCertificate` | `a{ss}ss` | 不涉及 | 导入Bios的Https启动证书 | 导入Bios的Https启动证书 | 证书格式正确 | 不涉及 | 不涉及 | bios不处于启动阶段 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/BootOptions` - `ImportCrl`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/BootOptions` | `bmc.kepler.Systems.BootOptions` | `ImportCrl` | `a{ss}ss` | 不涉及 | 导入Bios的Https启动证书吊销列表 | 导入Bios的Https启动证书吊销列表 | 不涉及 | 不涉及 | 不涉及 | bios不处于启动阶段 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/BootOptions` - `ResetCertificate`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/BootOptions` | `bmc.kepler.Systems.BootOptions` | `ResetCertificate` | `a{ss}s` | 不涉及 | 重置Bios的Https启动证书 | 重置Bios的Https启动证书 | 不涉及 | 不涉及 | 不涉及 | bios不处于启动阶段 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/BootOptions` - `ResetCrl`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/BootOptions` | `bmc.kepler.Systems.BootOptions` | `ResetCrl` | `a{ss}s` | 不涉及 | 重置Bios的Https启动证书吊销列表 | 重置Bios的Https启动证书吊销列表 | 不涉及 | 不涉及 | 不涉及 | bios不处于启动阶段 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/BootOptions` - `SetBootMode`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/BootOptions` | `bmc.kepler.Systems.BootOptions` | `SetBootMode` | `a{ss}s` | `i` | 设置Bios启动模式 | 设置Bios启动模式 | 当前只支持设置UEFI | 不涉及 | 不涉及 | 不涉及 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/BootOptions` - `SetBootOrder`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/BootOptions` | `bmc.kepler.Systems.BootOptions` | `SetBootOrder` | `a{ss}s` | `iss` | 设置Bios启动顺序 | 设置Bios启动顺序 | 启动顺序符合规则 | 不涉及 | 不涉及 | 依赖Bios上报配置规则 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/BootOptions` - `SetStartOption`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/BootOptions` | `bmc.kepler.Systems.BootOptions` | `SetStartOption` | `a{ss}s` | `i` | 设置Bios启动项 | 设置Bios启动项 | 启动项可选：None、Pxe、Floppy、Cd、Hdd、BiosSetup | 不涉及 | 不涉及 | 不涉及 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/BootOptions` - `SetStartOptionFlag`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/BootOptions` | `bmc.kepler.Systems.BootOptions` | `SetStartOptionFlag` | `a{ss}s` | `i` | 设置Bios启动项生效次数 | 设置Bios启动项生效次数 | 可选生效次数：Disabled、Once、Continuous | 不涉及 | 不涉及 | 不涉及 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/BiosUpgradeService` - `ActivateFirmware`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/BiosUpgradeService` | `bmc.kepler.Systems.BiosUpgradeService` | `ActivateFirmware` | `a{ss}as` | 不涉及 | 生效Bios固件 | 生效Bios固件 | 需要是可生效固件 | 不涉及 | 不涉及 | 执行过无感升级 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/BiosUpgradeService` - `ExportBiosFirmware`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/BiosUpgradeService` | `bmc.kepler.Systems.BiosUpgradeService` | `ExportBiosFirmware` | `a{ss}` | `u` | 导出Bios固件信息 | 导出Bios固件信息 | 不涉及 | 不涉及 | 不涉及 | 不涉及 | 不涉及 | SystemId唯一 | 不涉及 |
+ 
 
 ### ipmi接口
 
