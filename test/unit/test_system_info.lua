@@ -30,6 +30,16 @@ local function construct_db()
     return db
 end
 
+local function construct_ctx()
+    local ctx = {}
+    ctx.ChanType = 1
+    ctx.get_initiator = function()
+        return {}
+    end
+
+    return ctx
+end
+
 function TestSystemInfo:test_decode_encode()
     character_info.new({})
     local block_instance = block_info.new()
@@ -400,19 +410,19 @@ function TestSystemInfo:test_set_firtst_block_info()
     })
 
     -- 长度小于4
-    local res = block_instance:set_info('\x00\x02\x05')
+    local res = block_instance:set_info('\x00\x02\x05', construct_ctx())
     lu.assertEquals(res, cc.ReqDataLenInvalid)
 
     -- 设置长度5，实际长度2
-    res = block_instance:set_info('\x00\x02\x05\x01\x02')
+    res = block_instance:set_info('\x00\x02\x05\x01\x02', construct_ctx())
     lu.assertEquals(res, cc.ReqDataLenInvalid)
 
     -- 设置长度5，实际长度5
-    res = block_instance:set_info('\x00\x02\x05\x01\x02\x01\x02\x01')
+    res = block_instance:set_info('\x00\x02\x05\x01\x02\x01\x02\x01', construct_ctx())
     lu.assertEquals(res, cc.Success)
 
     -- 设置长度5，实际长度6
-    res = block_instance:set_info('\x00\x02\x05\x01\x02\x03\x04\x05\x06')
+    res = block_instance:set_info('\x00\x02\x05\x01\x02\x03\x04\x05\x06', construct_ctx())
     lu.assertEquals(res, cc.Success)
     lu.assertEquals(block_instance.data[0], 7)
     lu.assertEquals(block_instance.data[1], 0)
@@ -423,7 +433,7 @@ function TestSystemInfo:test_set_firtst_block_info()
 end
 
 -- 数据有两帧，验证第一\二帧填充数据
-function TestSystemInfo:test_set_first_info_multi_frame()
+function TestSystemInfo:test_set_first_info_multi2_frame()
     local block_instance = block_info.new({
         db = {
             FirmwareVersion = '/6/0/3/4/5/6',
@@ -436,15 +446,18 @@ function TestSystemInfo:test_set_first_info_multi_frame()
     })
 
     -- 先设置第一帧：长度为20，第一帧不满16字节
-    local res = block_instance:set_info('\x00\x02\x14\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d')
+    local res = block_instance:set_info('\x00\x02\x14\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d',
+        construct_ctx())
     lu.assertEquals(res, cc.ReqDataLenInvalid)
 
     -- 先设置第一帧：长度为20，第一帧16字节
-    res = block_instance:set_info('\x00\x02\x14\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e')
+    res = block_instance:set_info('\x00\x02\x14\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e',
+        construct_ctx())
     lu.assertEquals(res, cc.Success)
 
     -- 先设置第一帧：长度为20，第一帧大于16字节
-    res = block_instance:set_info('\x00\x02\x14\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f')
+    res = block_instance:set_info('\x00\x02\x14\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f',
+        construct_ctx())
     lu.assertEquals(res, cc.Success)
     lu.assertEquals(block_instance.length, 22)
     lu.assertEquals(block_instance.last_seg_length, 6)
@@ -456,15 +469,15 @@ function TestSystemInfo:test_set_first_info_multi_frame()
     lu.assertEquals(block_instance.data[17], 14)
 
     -- 再设置第二帧：数据长度小于6
-    res = block_instance:set_info('\x01\x01\x02\x03\x04\x05')
+    res = block_instance:set_info('\x01\x01\x02\x03\x04\x05', construct_ctx())
     lu.assertEquals(res, cc.ReqDataLenInvalid)
 
     -- 再设置第二帧：数据长度等于6
-    res = block_instance:set_info('\x01\x01\x02\x03\x04\x05\x06')
+    res = block_instance:set_info('\x01\x01\x02\x03\x04\x05\x06', construct_ctx())
     lu.assertEquals(res, cc.Success)
 
     -- 再设置第二帧：数据长度大于6
-    res = block_instance:set_info('\x01\x01\x02\x03\x04\x05\x06')
+    res = block_instance:set_info('\x01\x01\x02\x03\x04\x05\x06', construct_ctx())
     lu.assertEquals(res, cc.Success)
     lu.assertEquals(block_instance.data[0], 22)
     lu.assertEquals(block_instance.data[1], 1)
@@ -476,7 +489,7 @@ function TestSystemInfo:test_set_first_info_multi_frame()
 end
 
 -- 数据有三帧，验证第一\二\三帧填充数据
-function TestSystemInfo:test_set_first_info_multi_frame()
+function TestSystemInfo:test_set_first_info_multi3_frame()
     local block_instance = block_info.new({
         db = {
             FirmwareVersion = '/6/0/3/4/5/6',
@@ -488,23 +501,26 @@ function TestSystemInfo:test_set_first_info_multi_frame()
         system_id = 1,
     })
     -- 先设置第一帧：长度为31，第一帧16字节
-    local res = block_instance:set_info('\x00\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e')
+    local res = block_instance:set_info('\x00\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e',
+        construct_ctx())
     lu.assertEquals(res, cc.Success)
 
     -- 再设置第二帧：长度为31，第二帧小于16字节
-    res = block_instance:set_info('\x01\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d')
+    res = block_instance:set_info('\x01\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d',
+        construct_ctx())
     lu.assertEquals(res, cc.ReqDataLenInvalid)
 
     -- 再设置第二帧：长度为31，第二帧16字节
-    res = block_instance:set_info('\x01\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e')
+    res = block_instance:set_info('\x01\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e',
+        construct_ctx())
     lu.assertEquals(res, cc.Success)
 
     -- 再设置第三帧：数据长度1
-    res = block_instance:set_info('\x02\x01')
+    res = block_instance:set_info('\x02\x01', construct_ctx())
     lu.assertEquals(res, cc.Success)
 
     -- 再设置第三帧：数据长度1
-    res = block_instance:set_info('\x02\xff\x06')
+    res = block_instance:set_info('\x02\xff\x06', construct_ctx())
     lu.assertEquals(res, cc.Success)
     lu.assertEquals(block_instance.data[0], 33)
     lu.assertEquals(block_instance.data[1], 2)
@@ -528,28 +544,30 @@ function TestSystemInfo:test_get_info()
     local res, data
 
     res = block_instance:get_info(3)
-    lu.assertEquals(res, cc.InvalidFieldRequest)
+    lu.assertEquals(res, cc.SensorInvalid)
 
     res, _, data = block_instance:get_info(1)
     lu.assertEquals(res, cc.Success)
     lu.assertEquals(data, '\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00')
 
     -- 先设置第一帧：长度为31，第一帧16字节
-    res = block_instance:set_info('\x00\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e')
+    res = block_instance:set_info('\x00\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e',
+        construct_ctx())
     lu.assertEquals(res, cc.Success)
     res, _, data = block_instance:get_info(0)
     lu.assertEquals(res, cc.Success)
     lu.assertEquals(data, '\x00\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e')
 
     -- 再设置第二帧：长度为31，第二帧16字节
-    res = block_instance:set_info('\x01\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0f')
+    res = block_instance:set_info('\x01\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0f',
+        construct_ctx())
     lu.assertEquals(res, cc.Success)
     res, _, data = block_instance:get_info(1)
     lu.assertEquals(res, cc.Success)
     lu.assertEquals(data, '\x01\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0f')
 
     -- 再设置第三帧：数据长度1
-    res = block_instance:set_info('\x02\x06\xff')
+    res = block_instance:set_info('\x02\x06\xff', construct_ctx())
     lu.assertEquals(res, cc.Success)
     res, _, data = block_instance:get_info(2)
     lu.assertEquals(res, cc.Success)
@@ -570,9 +588,10 @@ function TestSystemInfo:test_chara_get_info()
     local res, data
 
     res = character_instance:get_info()
-    lu.assertEquals(res, cc.InvalidFieldRequest)
+    lu.assertEquals(res, cc.SensorInvalid)
 
-    res = character_instance:set_info('\x00\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e')
+    res = character_instance:set_info('\x00\x02\x1f\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e',
+        construct_ctx())
     lu.assertEquals(res, cc.Success)
 
     res, _, data = character_instance:get_info()
@@ -637,31 +656,31 @@ function TestSystemInfo:test_obj_set_get_info()
     lu.assertEquals(data, s_pack('I1', 0))
 
     res = system_info_obj:get_info(1, 0)
-    lu.assertEquals(res, cc.InvalidFieldRequest)
+    lu.assertEquals(res, cc.SensorInvalid)
 
     local info = ''
-    res = system_info_obj:set_info(1, info)
+    res = system_info_obj:set_info(1, info, construct_ctx())
     lu.assertEquals(res, cc.ReqDataLenInvalid)
 
     info = '\x00\x00\x04\x41\x42\x43\x44'
 
-    res = system_info_obj:set_info(1, info)
+    res = system_info_obj:set_info(1, info, construct_ctx())
     lu.assertEquals(res, cc.Success)
 
     res, _, data = system_info_obj:get_info(1, 0)
     lu.assertEquals(res, cc.Success)
     lu.assertEquals(data, '\x00\x00\x04\x41\x42\x43\x44\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00')
 
-    res = system_info_obj:set_info(0, '\x01')
+    res = system_info_obj:set_info(0, '\x01', construct_ctx())
     lu.assertEquals(res, cc.Success)
 
-    res = system_info_obj:set_info(0, '\x30\x31')
+    res = system_info_obj:set_info(0, '\x30\x31', construct_ctx())
     lu.assertEquals(res, cc.ReqDataLenInvalid)
 
-    res = system_info_obj:set_info(0, '\x33')
+    res = system_info_obj:set_info(0, '\x33', construct_ctx())
     lu.assertEquals(res, cc.InvalidFieldRequest)
 
-    res = system_info_obj:set_info(0, '\x01')
+    res = system_info_obj:set_info(0, '\x01', construct_ctx())
     lu.assertEquals(res, 0x81)
 
     local ok = pcall(function (...)

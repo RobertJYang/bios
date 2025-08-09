@@ -40,18 +40,19 @@ function CharacterInfo:save()
     return true
 end
 
-function CharacterInfo:set_info(data)
+function CharacterInfo:set_info(data, ctx)
     self.data = data
     if not self:save() then
         return cc.InvalidFieldRequest
     end
+    ipmi.ipmi_operation_log(ctx, 'BIOS', 'Set system info %s successfully', self.prop)
     return cc.Success
 end
 
 function CharacterInfo:get_info()
     if not self.data or #self.data == 0 then
         log:error('get system info failed, data is nil')
-        return cc.InvalidFieldRequest, prop_def.ParameterRevision, ''
+        return cc.SensorInvalid, prop_def.ParameterRevision, ''
     end
     return cc.Success, prop_def.ParameterRevision, self.data
 end

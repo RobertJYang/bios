@@ -87,7 +87,7 @@ function system_info_object:get_info(para_selector, block_selector)
     return system_info_obj:get_info(block_selector)
 end
 
-function system_info_object:set_info(para_selector, info)
+function system_info_object:set_info(para_selector, info, ctx)
     if para_selector == 0 then
         if #info ~= 1 then
             return comp_code.ReqDataLenInvalid
@@ -107,7 +107,7 @@ function system_info_object:set_info(para_selector, info)
         log:error('get system info failed, obj is nil')
         return comp_code.DataNotAvailable
     end
-    return system_info_obj:set_info(info)
+    return system_info_obj:set_info(info, ctx)
 end
 
 function system_info_object:clear_system_info()

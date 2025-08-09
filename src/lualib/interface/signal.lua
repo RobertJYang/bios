@@ -131,7 +131,7 @@ function UpgradeSignal.init(bus, db)
     UpgradeSignal.listen_fructrl(bus, UpgradeSignal.activate_bios_fw_callback)
     log:notice('[bios]subscribe fructrl signal success')
     client:OnFruCtrlPropertiesChanged(function(values, path)
-        if values[POWER_STATE_PROPERTY] or values[SYS_RESET_FLAG] then
+        if values[POWER_STATE_PROPERTY] then
             local system_id = tonumber(string.match(path or '', '/bmc/kepler/Systems/(%d+)/FruCtrl'))
             if system_id ~= active_enum.SINGLE_HOST_SYSTEM_ID then
                 return

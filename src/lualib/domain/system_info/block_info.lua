@@ -232,7 +232,7 @@ end
 
 --data1：seg_num，块序号
 --data2~17：数据[block内容:（编码1字节）+ （长度1字节）+（数据14字节）]
-function BlockInfo:set_firtst_block_info(config_data)
+function BlockInfo:set_firtst_block_info(config_data, ctx)
     if not config_data or #config_data < INFOLEN then
         log:error('[BlockInfo]set first block config data invalid length')
         return cc.ReqDataLenInvalid
@@ -251,12 +251,13 @@ function BlockInfo:set_firtst_block_info(config_data)
     if not self:save() then
         return cc.InvalidFieldRequest
     end
+    ipmi.ipmi_operation_log(ctx, 'BIOS', 'Set system info %s block %s successfully', self.prop, 0)
     return cc.Success
 end
 
 --data1：seg_num，块序号
 --data2~17：数据[16字节]
-function BlockInfo:set_other_block_info(config_data)
+function BlockInfo:set_other_block_info(config_data, ctx)
     if not config_data or #config_data < DATALEN then
         log:error('[BlockInfo]set other block config data invalid length')
         return cc.ReqDataLenInvalid
@@ -271,19 +272,20 @@ function BlockInfo:set_other_block_info(config_data)
     if not self:save() then
         return cc.InvalidFieldRequest
     end
+    ipmi.ipmi_operation_log(ctx, 'BIOS', 'Set system info %s block %s successfully', self.prop, seg_selector)
     return cc.Success
 end
 
-function BlockInfo:set_info(config_data)
+function BlockInfo:set_info(config_data, ctx)
     if not config_data or #config_data < SEGLEN then
         log:error('[BlockInfo]config data invalid length')
         return cc.ReqDataLenInvalid
     end
     local seg_selector = get_byte(config_data, SEGINDEX)
     if seg_selector == FIRSTBLOCK then
-        return self:set_firtst_block_info(config_data)
+        return self:set_firtst_block_info(config_data, ctx)
     else
-        return self:set_other_block_info(config_data)
+        return self:set_other_block_info(config_data, ctx)
     end
 end
 
@@ -306,7 +308,7 @@ end
 function BlockInfo:get_info(seg_selector)
     if seg_selector + 1 > self.seg_num then
         log:error('[BlockInfo]get config data seg %s invalid, seg num is %s', seg_selector, self.seg_num)
-        return cc.InvalidFieldRequest, prop_def.ParameterRevision, ''
+        return cc.SensorInvalid, prop_def.ParameterRevision, ''
     end
 
     local option_data = {}
