@@ -454,7 +454,7 @@ function boot_service:set_system_info_parameters(req, ctx, para_selector)
             ', system id is: %s', para_selector, system_id)
         return comp_code.InvalidCommand
     end
-    return system_info_obj:set_info(para_selector, info)
+    return system_info_obj:set_info(para_selector, info, ctx)
 end
 
 return singleton(boot_service)
