@@ -906,6 +906,45 @@
                 {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
                 {"data": "ManuId", "baseType": "U32", "len": "3B", "customizeRule": "Manufacturer"}
             ]
+        },
+        "GetBiosConfiguration": {
+            "netfn": "0x30",
+            "cmd": "0x93",
+            "priority": "Default",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizeRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x8B"},
+                {"data": "SystemId", "baseType": "U8", "len": "1B"},
+                {"data": "Type", "baseType": "U8", "len": "1B"},
+                {"data": "Reserved", "baseType": "U16", "len": "2B"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizeRule": "Manufacturer"},
+                {"data": "Reserved", "baseType": "U16", "len": "2B"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ]
+        },
+        "SetBiosConfiguration": {
+            "netfn": "0x30",
+            "cmd": "0x93",
+            "priority": "Default",
+            "role": "Administrator",
+            "privilege": ["UserMgmt"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizeRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x8C"},
+                {"data": "SystemId", "baseType": "U8", "len": "1B"},
+                {"data": "Reserved", "baseType": "U16", "len": "2B"},
+                {"data": "Info", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizeRule": "Manufacturer"}
+            ]
         }
     }
 }

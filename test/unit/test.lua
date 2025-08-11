@@ -59,4 +59,5 @@ require 'test_bios_app'
 require 'test_write_to_bmc'
 require 'test_reset_lock'
 require 'test_export_and_import'
+require 'test_ipmi_configuration'
 os.exit(lu.LuaUnit.run())

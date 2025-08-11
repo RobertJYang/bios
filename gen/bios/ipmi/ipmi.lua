@@ -993,4 +993,42 @@ BiosIpmiCmds.SetBaseOSBootEvent = {
     sysLockedPolicy = 'Allowed'
 }
 
+BiosIpmiCmds.GetBiosConfiguration = {
+    name = 'GetBiosConfiguration',
+    prio = types.Priority.Default,
+    netfn = 0x30,
+    cmd = 0x93,
+    role = types.Role.User,
+    privilege = privilege.ReadOnly,
+    sensitive = false,
+    restricted_channels = {},
+    filters = [=[*,*,*,8B]=],
+    decode = [=[<<ManufactureId:3/unit:8, 0x8B:1/unit:8, SystemId:]=] ..
+        [=[1/unit:8, Type:1/unit:8, Reserved:2/unit:8, Info/s]=] .. [=[tring>>]=],
+    encode = [=[<<CompletionCode:1/unit:8, ManufactureId:3/unit:8,]=] .. [=[ Reserved:2/unit:8, Info/string>>]=],
+    req = msg.GetBiosConfigurationReq,
+    rsp = msg.GetBiosConfigurationRsp,
+    manufacturer = {-1, -1},
+    sysLockedPolicy = 'Allowed'
+}
+
+BiosIpmiCmds.SetBiosConfiguration = {
+    name = 'SetBiosConfiguration',
+    prio = types.Priority.Default,
+    netfn = 0x30,
+    cmd = 0x93,
+    role = types.Role.Administrator,
+    privilege = privilege.UserMgmt,
+    sensitive = false,
+    restricted_channels = {},
+    filters = [=[*,*,*,8C]=],
+    decode = [=[<<ManufactureId:3/unit:8, 0x8C:1/unit:8, SystemId:]=] ..
+        [=[1/unit:8, Reserved:2/unit:8, Info/string>>]=],
+    encode = [=[<<CompletionCode:1/unit:8, ManufactureId:3/unit:8>]=] .. [=[>]=],
+    req = msg.SetBiosConfigurationReq,
+    rsp = msg.SetBiosConfigurationRsp,
+    manufacturer = {-1, -1},
+    sysLockedPolicy = 'Allowed'
+}
+
 return BiosIpmiCmds
