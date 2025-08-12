@@ -407,6 +407,8 @@ function app_bios:register_bios_config_info_ipmi()
     self:register_ipmi_cmd(ipmi_req.SetChannelInfo, app_bios.ipmi_set_channel_info)
     self:register_ipmi_cmd(ipmi_req.SetBridgeSystemInfo, app_bios.ipmi_set_bridge_system_info)
     self:register_ipmi_cmd(ipmi_req.SetDeviceSystemInfo, app_bios.ipmi_set_device_system_info)
+    self:register_ipmi_cmd(ipmi_req.GetBiosConfiguration, app_bios.ipmi_get_bios_configuration)
+    self:register_ipmi_cmd(ipmi_req.SetBiosConfiguration, app_bios.ipmi_set_bios_configuration)
 end
 
 function app_bios:register_object_callback()
@@ -824,6 +826,16 @@ function app_bios.ipmi_set_system_info_parameters(req, ctx, para_selector)
         return comp_code.DataNotAvailable
     end
     return boot_ser:set_system_info_parameters(req, ctx, para_selector)
+end
+
+function app_bios.ipmi_get_bios_configuration(req, ctx)
+    local bios_ser = bios_factory.get_service('bios_service')
+    return bios_ser:get_bios_configuration(req, ctx)
+end
+
+function app_bios.ipmi_set_bios_configuration(req, ctx)
+    local bios_ser = bios_factory.get_service('bios_service')
+    return bios_ser:set_bios_configuration(req, ctx)
 end
 
 function app_bios.update_post_status(req, ctx)

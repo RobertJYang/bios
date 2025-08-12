@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.36] - 2025-08-11
+新增ipmi命令GetBiosConfiguration、SetBiosConfiguration
+
 ## [1.80.35] - 2025-08-9
 修复system info设置命令权限、日志记录、错误码问题
 修复60s功能开启时重启也会触发生效的问题

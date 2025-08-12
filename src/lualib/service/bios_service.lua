@@ -50,6 +50,10 @@ local tasks = require 'mc.orm.tasks'
 local bios_defs = require 'domain.bios_firmware.defs'
 local ipmi_req = require 'bios.ipmi.ipmi'
 local context = require 'mc.context'
+local prop_method_app = require 'macros.property_method_app'
+
+local table_cache = require 'mc.table_cache'
+local tbl_cache = table_cache.new()
 
 local class = require 'mc.class'
 
@@ -65,6 +69,14 @@ local MANUFACTURE_ID<const> = 0x0007db
 local SECBOX_USER_UID<const> = 104 -- secbox用户id
 local OPERATOR_USER_GID<const> = 200 -- operator用户组id
 local ADMIN_USER_GID<const> = 204 -- admin用户组id
+
+local PROP_START<const> = 2
+local VALUE_LENGTH_START<const> = 3
+local MIN_PROP_LENGTH<const> = 4
+local VALUE_START<const> = 4
+local BIT_NUMBER<const> = 0x100
+local CONFIG_STR<const> = 0
+local CONFIG_NUM<const> = 1
 
 function bios_service:ctor(bus, db)
     self.bus = bus
@@ -2396,6 +2408,205 @@ function bios_service:clear_task()
         self.count_down_task:cancel()
         self.count_down_task = nil
     end
+end
+
+local function get_setting_config(system_id, prop)
+    local json_current_path = file_service.get_file_path(prop_method_app.BIOS_FILE_CURRENT_VALUE_NAME, system_id)
+    local bios_current_conifg_json = bs_util.get_file_json(json_current_path)
+    if not bios_current_conifg_json or not bios_current_conifg_json[prop] then
+        log:error('get current value %s failed, system: %s', prop, system_id)
+        return
+    end
+
+    local json_path = file_service.get_file_path(prop_method_app.BIOS_FILE_SETTING_NAME, system_id)
+    local bios_setting_conifg_json = bs_util.get_file_json(json_path)
+    if not bios_setting_conifg_json then
+        return ''
+    end
+    return bios_setting_conifg_json[prop] or ''
+end
+
+local function get_current_config(system_id, prop)
+    local json_path = file_service.get_file_path(prop_method_app.BIOS_FILE_CURRENT_VALUE_NAME, system_id)
+    local bios_current_conifg_json = bs_util.get_file_json(json_path)
+    if not bios_current_conifg_json then
+        log:error('get current value %s failed, system: %s', prop, system_id)
+        return
+    end
+    return bios_current_conifg_json[prop]
+end
+
+local function get_num_rsp(config_value)
+    local result = ''
+    local length = 1
+    local value = ''
+    while config_value // BIT_NUMBER ~= 0 do
+        length = length + 1
+        value = value .. string.char(config_value % BIT_NUMBER)
+        config_value = config_value // BIT_NUMBER
+    end
+    value = value .. string.char(config_value)
+    result = result .. string.char(CONFIG_NUM) .. string.char(length) .. value
+    return result
+end
+
+local BIOS_CONFIGURATION_TYPE<const> = {
+    [0] = get_setting_config,
+    [1] = get_current_config
+}
+
+function bios_service:get_bios_configuration(req, ctx)
+    local manu_id = self:get_manu_id()
+    local system_id = self:get_system_id(ctx)
+    if system_id == bios_defs.SINGLE_HOST_SYSTEM_ID then
+        system_id = req.SystemId == 0 and bios_defs.SINGLE_HOST_SYSTEM_ID or req.SystemId
+    end
+    local obj = self:get_obj(system_id)
+    if not obj then
+        log:error('[bios]get bios config: system id(%s) invalid.', system_id)
+        return comp_code.CommandNotAvailable, manu_id, 0, ''
+    end
+
+    local err = bs_util.judge_manu_id_valid(req, manu_id)
+    if err ~= E_OK then
+        log:error('[bios]get bios config: system %s judge manu id(%u) fail.', system_id, req.ManufactureId)
+        return comp_code.InvalidCommand, manu_id, 0, ''
+    end
+
+    local config_type = req.Type
+    local get_config_fun = BIOS_CONFIGURATION_TYPE[config_type]
+    if not get_config_fun then
+        log:error('[bios] get bios config failed, type %s invalid, system: %s', config_type, system_id)
+        return comp_code.ParmOutOfRange, manu_id, 0, ''
+    end
+
+    local info = req.Info
+
+    if not info or #info == 0 then
+        log:error('[bios]get bios config failed, info invalid, system: %s', system_id)
+        return comp_code.ReqDataLenInvalid, manu_id, 0, ''
+    end
+
+    local length = string.sub(info, 1, 1):byte()
+    if length + 1 ~= #info then
+        log:error('[bios]get bios config failed, prop length %s invalid, system: %s', length, system_id)
+        return comp_code.ReqDataLenInvalid, manu_id, 0, ''
+    end
+
+    local prop = string.sub(info, 2, length + 1)
+    local config_value = get_config_fun(system_id, prop)
+
+    if not config_value then
+        return comp_code.ParmOutOfRange, manu_id, 0, ''
+    end
+
+    local result
+
+    if type(config_value) == 'string' then
+        result = ''
+        result = result .. string.char(CONFIG_STR)
+        result = result .. string.char(#config_value)
+        result = result .. config_value
+    elseif type(config_value) == 'number' then
+        result = get_num_rsp(config_value)
+    end
+
+    return comp_code.Success, manu_id, 0, result
+end
+
+local function get_req_value(info, prop_length, type, system_id)
+    local value, count
+    if type == CONFIG_STR then
+        value = string.sub(info, prop_length + VALUE_START, #info)
+    elseif type == CONFIG_NUM then
+        value = 0
+        count = 1
+        for i = prop_length + VALUE_START, #info, 1 do
+            value = value + string.sub(info, i, i):byte() * count
+            count = count * BIT_NUMBER
+        end
+    else
+        error(string.format('[bios]set bios config failed, prop type %s invalid, system: %s', type, system_id))
+    end
+    return value
+end
+
+function bios_service:set_bios_configuration(req, ctx)
+    local manu_id = self:get_manu_id()
+    local system_id = self:get_system_id(ctx)
+    if system_id == bios_defs.SINGLE_HOST_SYSTEM_ID then
+        system_id = req.SystemId == 0 and bios_defs.SINGLE_HOST_SYSTEM_ID or req.SystemId
+    end
+    local obj = self:get_obj(system_id)
+    if not obj then
+        log:error('[bios]bios_set_file_changed: system id(%s) invalid.', system_id)
+        return comp_code.CommandNotAvailable, manu_id
+    end
+
+    local err = bs_util.judge_manu_id_valid(req, manu_id)
+    if err ~= E_OK then
+        log:error('[bios]add bios log entry: system %s judge manu id(%u) fail.', system_id, req.ManufactureId)
+        return comp_code.InvalidCommand, manu_id
+    end
+
+    local info = req.Info
+
+    if not info or #info == 0 then
+        log:error('[bios]set bios config failed, info invalid, system: %s', system_id)
+        return comp_code.ReqDataLenInvalid, manu_id
+    end
+
+    local prop_length = string.sub(info, 1, 1):byte()
+    if #info < prop_length + MIN_PROP_LENGTH then
+        log:error('[bios]set bios config failed, prop length %s invalid, system: %s', prop_length, system_id)
+        return comp_code.ReqDataLenInvalid, manu_id
+    end
+    local prop = string.sub(info, PROP_START, prop_length + 1)
+    local type = string.sub(info, prop_length + PROP_START, prop_length + PROP_START):byte()
+    local value_length = string.sub(info, prop_length + VALUE_LENGTH_START, prop_length + VALUE_LENGTH_START):byte()
+    if #info ~= prop_length + value_length + VALUE_LENGTH_START then
+        log:error('[bios]set bios config failed, value length %s invalid, system: %s', value_length, system_id)
+        return comp_code.ReqDataLenInvalid, manu_id
+    end
+    local ok, value = pcall(function ()
+        return get_req_value(info, prop_length, type, system_id)
+    end)
+    if not ok then
+        log:error('[bios]set bios config failed, error: %s', value)
+        return comp_code.ParmOutOfRange, manu_id
+    end
+
+    local import_json = tbl_cache:allocate()
+    import_json["Attributes"] = tbl_cache:allocate()
+    import_json["Attributes"][prop] = value
+
+    local file_ser = file_service.new()
+    file_ser.redfish_import = true
+    local ok, res = pcall(function ()
+        file_ser:import_setup_json(ctx, "Setting", json.encode(import_json), system_id)
+    end)
+
+    tbl_cache:deallocate(import_json["Attributes"])
+    tbl_cache:deallocate(import_json)
+
+    if not ok then
+        log:error('set bios config failed, prop or value invalid, system: %s, res: %s', system_id, res)
+        if self:is_multihost() then
+            ipmi.ipmi_operation_log(ctx, 'BIOS', "Failed to set bios %s configuration", system_id)
+        else
+            ipmi.ipmi_operation_log(ctx, 'BIOS', "Failed to set bios configuration")
+        end
+        return comp_code.ParmOutOfRange, manu_id
+    end
+
+    if self:is_multihost() then
+        ipmi.ipmi_operation_log(ctx, 'BIOS', 'Set bios %s configuration %s to %s successfully ' ..
+        'and will take effect upon the next startup', system_id, prop, value)
+    else
+        ipmi.ipmi_operation_log(ctx, 'BIOS', 'Set bios configuration %s to %s successfully ' ..
+            'and will take effect upon the next startup', prop, value)
+    end
+    return comp_code.Success, manu_id
 end
 
 bios_service.get_cpu_ids = get_cpu_ids
