@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.37] - 2025-08-20
+CleanCode问题清理
+
 ## [1.80.36] - 2025-08-11
 新增ipmi命令GetBiosConfiguration、SetBiosConfiguration
 
