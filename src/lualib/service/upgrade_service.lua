@@ -395,7 +395,7 @@ function HpmUpgrade:multiflash_upgrade(upgrade_info, snapshot, system_id)
     local bios_ser = bios_factory.get_service('bios_service')
     local flash_num = bios_ser:get_prop(obj_def.FLASH_NUM, system_id)
     for i = 1, flash_num, 1 do
-        bios_ser:set_prop(obj_def.FLASH_CHANNEL, i, system_id)
+        bios_ser:set_prop(obj_def.FLASH_CHANNEL, i - 1, system_id)
         pcall(function()
             spi_flash.rmmod_driver(spi_def.SPIKODRV, prop_def.DEVNAME_BIOS_V6, client, client.PProxyDriverRmmod)
         end)
