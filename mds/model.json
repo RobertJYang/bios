@@ -139,6 +139,15 @@
                         "rsp": {
                             "Result": {}
                         }
+                    },
+                    "ExportFirmware": {
+                        "privilege": [
+                            "BasicSetting"
+                        ],
+                        "req": {},
+                        "rsp": {
+                            "TaskId": {}
+                        }
                     }
                 }
             },

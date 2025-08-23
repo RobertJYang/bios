@@ -248,6 +248,10 @@ function app_bios:register_bios_rpc_methods()
         return self:ExportBiosFirmware(ctx, obj, ...)
     end)
 
+    self:ImplBiosBiosExportFirmware(function(obj, ctx, ...)
+        return self:ExportFirmware(ctx, obj, ...)
+    end)
+
     self:ImplBiosBiosImportBiosSetup(function(obj, ctx, ...)
         return self:ImportBiosSetup(ctx, obj, ...)
     end)
@@ -1044,12 +1048,23 @@ function app_bios:ResetBiosPassword(ctx, obj, type, old_pwd, new_pwd)
     return bios_ser:reset_bios_password(ctx, type, old_pwd, new_pwd, self:get_system_id(obj.path))
 end
 
+function app_bios:ExportFirmware(ctx, obj)
+    local upgrade_ser = bios_factory.get_service('upgrade_service')
+    if not upgrade_ser then
+        log:error('[bios]ExportFirmware: bios_service is nil')
+        return
+    end
+    upgrade_ser:set_collection(self:get_system_id(obj.path))
+    return upgrade_ser:export_bios_firmware(ctx, obj.path)
+end
+
 function app_bios:ExportBiosFirmware(ctx, obj)
     local upgrade_ser = bios_factory.get_service('upgrade_service')
     if not upgrade_ser then
         log:error('[bios]ExportBiosFirmware: bios_service is nil')
         return
     end
+    upgrade_ser:set_collection(nil)
     return upgrade_ser:export_bios_firmware(ctx, obj.path)
 end
 

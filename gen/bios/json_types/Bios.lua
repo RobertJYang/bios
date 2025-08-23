@@ -1350,6 +1350,94 @@ end
 
 Bios.SetBiosConfigActiveModeReq = TSetBiosConfigActiveModeReq
 
+---@class Bios.ExportFirmwareRsp
+---@field TaskId integer
+local TExportFirmwareRsp = {}
+TExportFirmwareRsp.__index = TExportFirmwareRsp
+TExportFirmwareRsp.group = {}
+
+local function TExportFirmwareRsp_from_obj(obj)
+    return setmetatable(obj, TExportFirmwareRsp)
+end
+
+function TExportFirmwareRsp.new(TaskId)
+    return TExportFirmwareRsp_from_obj({TaskId = TaskId})
+end
+---@param obj Bios.ExportFirmwareRsp
+function TExportFirmwareRsp:init_from_obj(obj)
+    self.TaskId = obj.TaskId
+end
+
+function TExportFirmwareRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TExportFirmwareRsp.group)
+end
+
+TExportFirmwareRsp.from_obj = TExportFirmwareRsp_from_obj
+
+TExportFirmwareRsp.proto_property = {'TaskId'}
+
+TExportFirmwareRsp.default = {0}
+
+TExportFirmwareRsp.struct = {{name = 'TaskId', is_array = false, struct = nil}}
+
+function TExportFirmwareRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'TaskId', self.TaskId, 'uint32', false, errs, need_convert)
+
+    TExportFirmwareRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TExportFirmwareRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TExportFirmwareRsp:unpack(_)
+    return self.TaskId
+end
+
+Bios.ExportFirmwareRsp = TExportFirmwareRsp
+
+---@class Bios.ExportFirmwareReq
+local TExportFirmwareReq = {}
+TExportFirmwareReq.__index = TExportFirmwareReq
+TExportFirmwareReq.group = {}
+
+local function TExportFirmwareReq_from_obj(obj)
+    return setmetatable(obj, TExportFirmwareReq)
+end
+
+function TExportFirmwareReq.new()
+    return TExportFirmwareReq_from_obj({})
+end
+---@param obj Bios.ExportFirmwareReq
+function TExportFirmwareReq:init_from_obj(obj)
+
+end
+
+function TExportFirmwareReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TExportFirmwareReq.group)
+end
+
+TExportFirmwareReq.from_obj = TExportFirmwareReq_from_obj
+
+TExportFirmwareReq.proto_property = {}
+
+TExportFirmwareReq.default = {}
+
+TExportFirmwareReq.struct = {}
+
+function TExportFirmwareReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    TExportFirmwareReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TExportFirmwareReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TExportFirmwareReq:unpack(_)
+end
+
+Bios.ExportFirmwareReq = TExportFirmwareReq
+
 ---@class Bios.RemoveCachedSettingsRsp
 ---@field Result integer
 local TRemoveCachedSettingsRsp = {}
@@ -1939,6 +2027,7 @@ Bios.interface = mdb.register_interface('bmc.kepler.Systems.Bios', {
     ImportBiosSetup = {'a{ss}ss', 'i', TImportBiosSetupReq, TImportBiosSetupRsp},
     GetCurrentValueSetting = {'a{ss}s', 's', TGetCurrentValueSettingReq, TGetCurrentValueSettingRsp},
     RemoveCachedSettings = {'a{ss}', 'i', TRemoveCachedSettingsReq, TRemoveCachedSettingsRsp},
+    ExportFirmware = {'a{ss}', 'u', TExportFirmwareReq, TExportFirmwareRsp},
     SetBiosConfigActiveMode = {'a{ss}t', '', TSetBiosConfigActiveModeReq, TSetBiosConfigActiveModeRsp},
     SetBiosLogEnabled = {'a{ss}y', 'i', TSetBiosLogEnabledReq, TSetBiosLogEnabledRsp},
     ExportBiosSetup = {'a{ss}s', 's', TExportBiosSetupReq, TExportBiosSetupRsp}

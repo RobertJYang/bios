@@ -392,6 +392,12 @@ local Bios = {
                 },
                 ['privilege'] = {'BasicSetting'}
             },
+            ['ExportFirmware'] = {
+                ['description'] = '导出对应系统的BIOS FLASH内容',
+                ['req'] = {},
+                ['rsp'] = {{['baseType'] = 'U32', ['description'] = 'Task Id', ['param'] = 'TaskId'}},
+                ['privilege'] = {'BasicSetting'}
+            },
             ['SetBiosConfigActiveMode'] = {
                 ['description'] = '设置BIOS配置导入的生效模式',
                 ['req'] = {
@@ -505,7 +511,8 @@ local Bios = {
                     ['ResetSetupConfig'] = privilege.BasicSetting,
                     ['ChangePassword'] = privilege.UserMgmt,
                     ['ImportBiosSetup'] = privilege.BasicSetting,
-                    ['RemoveCachedSettings'] = privilege.BasicSetting
+                    ['RemoveCachedSettings'] = privilege.BasicSetting,
+                    ['ExportFirmware'] = privilege.BasicSetting
                 }
             },
             ['interface_types'] = bios_intf_types
@@ -2405,6 +2412,15 @@ function M.ImplBiosBiosRemoveCachedSettings(cb)
     class('Bios')['bmc.kepler.Systems.Bios'].RemoveCachedSettings = function(obj, ctx, ...)
         local req = bios_intf_types.RemoveCachedSettingsReq.new(...):validate(nil, nil, true)
         local rsp = bios_intf_types.RemoveCachedSettingsRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplBiosBiosExportFirmware(cb)
+    class('Bios')['bmc.kepler.Systems.Bios'].ExportFirmware = function(obj, ctx, ...)
+        local req = bios_intf_types.ExportFirmwareReq.new(...):validate(nil, nil, true)
+        local rsp = bios_intf_types.ExportFirmwareRsp.new(cb(obj, ctx, req:unpack())):validate()
         return rsp:unpack(true)
     end
 end

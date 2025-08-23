@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.39] - 2025-08-20
+新增方法 ExportFirmware 支持导出Bios Flash
+
 ## [1.80.38] - 2025-08-20
 bios双flash升级修改
 
