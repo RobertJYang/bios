@@ -1088,6 +1088,23 @@ function UpgradeService:activate_component(ctx, components_names, snapshot)
         gen_log_components_name(components_res)))
 end
 
+function UpgradeService:set_collection(sys_id)
+    log:notice('export bios(%s) firmware', sys_id)
+    local bios_ser = bios_factory.get_service('bios_service')
+    self.bios_object_collection = {}
+    if not sys_id then
+        for k, _ in pairs(bios_ser.bios_object_collection) do
+            self.bios_object_collection[k] = bios_ser.bios_object_collection[k]
+        end
+    else
+        for k, _ in pairs(bios_ser.bios_object_collection) do
+            if k == sys_id then
+                self.bios_object_collection[k] = bios_ser.bios_object_collection[k]
+            end
+        end
+    end
+end
+
 function UpgradeService:export_bios_firmware(ctx, path)
     if self.export_task then
         log:error('Already exists an export bios firmware task')
@@ -1144,10 +1161,9 @@ local function generate_all_sys_id(bios_collection)
 end
 
 -- 下载BIOS固件之前的准备工作
-local function pre_download_action(task_id)
+local function pre_download_action(self, task_id)
     log:notice('=========pre download action=========')
-    local bios_ser  = bios_factory.get_service('bios_service')
-    local size      = bs_util.get_tbl_len(bios_ser.bios_object_collection)
+    local size = bs_util.get_tbl_len(self.bios_object_collection)
     if size == 0 then
         task_mgmt.update_task(task_id, {State = task_state.Exception, Status = task_status.Error,
             MessageId = 'BiosFirmwareExportFailed',
@@ -1162,7 +1178,7 @@ local function pre_download_action(task_id)
     if ret ~= 0 then
         task_mgmt.update_task(task_id, {State = task_state.Exception, Status = task_status.Error,
             MessageId = 'BiosFirmwareExportFailed',
-            MessageArgs = {generate_all_sys_id(bios_ser.bios_object_collection)}})
+            MessageArgs = {generate_all_sys_id(self.bios_object_collection)}})
         error(string.format('create export bios path failed, ret = %s', ret))
     end
     task_mgmt.update_task(task_id, {State = task_state.Running,
@@ -1202,13 +1218,12 @@ end
 -- 开始下载bios固件
 local function process_download_action(self, task_id, err_msg)
     log:notice('=========process download action=========')
-    local bios_ser      = bios_factory.get_service('bios_service')
-    local size          = bs_util.get_tbl_len(bios_ser.bios_object_collection)
+    local size = bs_util.get_tbl_len(self.bios_object_collection)
     local response_code = REPLY_OK
     local current_idx   = 0
     local process_bar_start_point   = 5
     local ret
-    for sysid, _ in pairs(bios_ser.bios_object_collection) do
+    for sysid, _ in pairs(self.bios_object_collection) do
         current_idx = current_idx + 1
         log:notice('start to download bios %s firmware, %s / %s', sysid, current_idx, size)
         ret = download_one_bios(self, sysid, task_id, process_bar_start_point, (1 / size) * 90)
@@ -1242,7 +1257,7 @@ end
 function UpgradeService:download_multi_bios(task_id, ctx)
     local err_msg = error_msg()
 
-    pre_download_action(task_id)
+    pre_download_action(self, task_id)
 
     local response_code = process_download_action(self, task_id, err_msg)
 

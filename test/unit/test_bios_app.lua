@@ -10,8 +10,36 @@
 local bios_app = require 'bios_app'
 local bios_service = require 'service.bios_service'
 local lu = require 'luaunit'
-
+local bios_factory = require 'factory.bios_factory'
+local PATH<const> = '/bmc/kepler/Systems/1/'
 TestBiosApp = {}
+
+function TestBiosApp:test_ExportFirmware()
+    local object = {
+        path = PATH
+    }
+    local ctx = {}
+    local ret, _ = pcall(bios_app.ExportFirmware, bios_app, ctx, object)
+    lu.assertEquals(ret, true)
+
+    local get_service = bios_factory.get_service
+    bios_factory.get_service = function ()
+        local obj = {}
+        function obj:set_collection(...)
+            return true
+        end
+        function obj:export_bios_firmware(...)
+            return true
+        end
+        return obj
+    end
+    local ret, _ = pcall(bios_app.ExportFirmware, bios_app, ctx, object)
+    lu.assertEquals(ret, true)
+
+    ret, _ = pcall(bios_app.ExportBiosFirmware, bios_app, ctx, object)
+    lu.assertEquals(ret, true)
+    bios_factory.get_service = get_service
+end
 
 function TestBiosApp:test_on_add_object_extra()
     local class_name = 'SPIChannel'

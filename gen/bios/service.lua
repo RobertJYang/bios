@@ -161,6 +161,10 @@ function bios_service:ImplBiosBiosRemoveCachedSettings(cb)
     model.ImplBiosBiosRemoveCachedSettings(cb)
 end
 
+function bios_service:ImplBiosBiosExportFirmware(cb)
+    model.ImplBiosBiosExportFirmware(cb)
+end
+
 function bios_service:ImplBiosBiosSetBiosConfigActiveMode(cb)
     model.ImplBiosBiosSetBiosConfigActiveMode(cb)
 end
@@ -325,17 +329,11 @@ function bios_service:ctor()
     self.signal_slots = {}
     self.name = self.name or bios_service.package
     self.db = open_db(':memory:', datas)
-    self.local_db = open_local_db(
-                        app_base.Service:get_local_db_path(self.name) ..
-                            '/bios.db', datas, 'poweroff')
+    self.local_db = open_local_db(app_base.Service:get_local_db_path(self.name) .. '/bios.db', datas, 'poweroff')
     if skynet.getenv('TEST_DATA_DIR') then
-        self.reset_local_db = open_local_db(
-                                  skynet.getenv('TEST_DATA_DIR') ..
-                                      '/bios_reset.db', datas, "reset")
+        self.reset_local_db = open_local_db(skynet.getenv('TEST_DATA_DIR') .. '/bios_reset.db', datas, 'reset')
     else
-        self.reset_local_db = open_local_db(
-                                  '/opt/bmc/pram/persistence.local/bios.db',
-                                  datas, "reset")
+        self.reset_local_db = open_local_db('/opt/bmc/pram/persistence.local/bios.db', datas, 'reset')
     end
 
     orm_classes.init(self.db)
