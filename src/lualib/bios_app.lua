@@ -42,6 +42,8 @@ local imu_cmd = require 'infrastructure.imu'
 local intf_debug = require 'mc.mdb.micro_component.debug'
 local log_collector = require 'service.log_collector'
 local alarm_manager = require 'domain.alarm.alarm_manager'
+local intf_config_manage = require 'mc.mdb.micro_component.config_manage'
+local json = require 'cjson'
 local fructl_handler = require 'infrastructure.fructl'
 local retirement = require 'handler.retirement_handler'
 local peripherals_ipmi = require 'ipmi.peripherals_ipmi'
@@ -494,8 +496,35 @@ function app_bios:init()
         self:init_infrastructure()
         self:init_domain()
         self:init_insure_action()
+        intf_config_manage.on_get_preserved_config(function (...)
+            return self:get_preserved_config_cb(...)   
+        end)
         log:notice('[bios]fork init end')
     end)
+end
+
+function app_bios:get_preserved_config_cb(ctx, preserve_flag)
+    local preserve_config = {}
+    preserve_config.DataBase={
+        't_bios_fw_info',
+        't_bios_info',
+        't_bios_cfg_info',
+        't_smbios_info',
+        't_cert_info',
+        't_bios_config_info',
+        't_teeos_fw_info'
+    }
+    log:notice('[bios]preserved user')
+    if self.key_mgmt_client then
+        local doamin_id = self.key_mgmt_client:get_domain_id()
+        preserve_config.DomainId ={
+            doamin_id
+        }
+        log:notice('[bios]preserved domain')
+    end
+
+    return json.encode(preserve_config)
+
 end
 
 function app_bios:on_reboot_prepare()

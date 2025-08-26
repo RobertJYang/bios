@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.40] - 2025-08-26
+bios版本不能恢复出厂设置
+
 ## [1.80.39] - 2025-08-20
 新增方法 ExportFirmware 支持导出Bios Flash
 
