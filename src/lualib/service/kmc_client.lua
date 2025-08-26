@@ -74,6 +74,10 @@ function kmc_client:ctor(bus, app_name, dry_run)
     log:notice('[bios]init key mgmt success')
 end
 
+function kmc_client:get_domain_id()
+    return self.m_domain_id
+end
+
 -- 用户密码解密
 function kmc_client:decrypt_password(encrypt_string)
     local cipher_text = crypt.convert_string_to_ciphertext(encrypt_string)

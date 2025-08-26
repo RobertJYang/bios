@@ -75,3 +75,15 @@ function TestBiosApp:test_on_add_object_extra()
     bios_app:on_add_object_extra(class_name, object)
     bios_app.peripherals_device = c_peripherals_device
 end
+
+function TestBiosApp:test_get_preserved_config_cb()
+    local test_table = {}
+    local test_bios = {
+        key_mgmt_client = {
+            get_domain_id = function ()
+                return 123
+            end
+        }
+    }
+    bios_app.get_preserved_config_cb(test_bios, test_table)
+end
