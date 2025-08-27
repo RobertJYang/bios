@@ -10,6 +10,7 @@
 
 local s_unpack = string.unpack
 local t_pack = table.pack
+local bios_decoder = require 'bios.smbios.bios_decoder'
 local processor_decoder = require 'bios.smbios.processor_decoder'
 local memory_decoder = require 'bios.smbios.memory_decoder'
 local memory_module_decoder = require 'bios.smbios.memory_module_decoder'
@@ -56,6 +57,7 @@ local SMBiosInfoType = {
 }
 
 local DecoderMap = {
+    [SMBiosInfoType.BIOSInformation] = bios_decoder.decode,
     [SMBiosInfoType.ProcessorInformation] = processor_decoder.decode,
     [SMBiosInfoType.MemoryDevice] = memory_decoder.decode,
     [SMBiosInfoType.MemoryModuleInformation] = memory_module_decoder.decode,
@@ -194,5 +196,16 @@ function M.get_cache_devices(collection)
     end
     return devices
 end
+
+function M.get_platform_firmware_info(collection)
+    local platform_firmware_collection = collection:get_entries(SMBiosInfoType.BIOSInformation)
+    if not platform_firmware_collection then
+        return
+    end
+
+    -- platform firmware只有1个
+    return platform_firmware_collection[1]
+end
+
 M.decode_entry = decode_entry
 return M

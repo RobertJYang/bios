@@ -718,6 +718,10 @@ function bios_object:set_firmware_version(version)
     self.firmware:update_bios_version(version)
 end
 
+function bios_object:set_firmware_date(date)
+    self.firmware:update_bios_firmware_date(date)
+end
+
 function bios_object:set_teeos_version(version)
     local valid_version = get_valid_version(version)
     self:set_prop('TeeOSVersion', valid_version)

@@ -306,6 +306,27 @@ function bios_service:save_backup_bios_version(system_id)
     log:notice('Set Backup BIOS version to (%s), system id(%s)', version, system_id)
 end
 
+function bios_service:update_firmware_date(system_id, smbios_handler)
+    if not smbios_handler then
+        log:info('[bios]update_firmware_date:smbios_handler is nil, system id(%s).', system_id)
+        return
+    end
+
+    local obj = self:get_obj(system_id)
+    if not obj then
+        log:error('[bios]update_firmware_date:system id(%s) invalid.', system_id)
+        return
+    end
+
+    local smbios_bios_info = smbios_handler:get_bios_info_in_smbios()
+    if not smbios_bios_info or not smbios_bios_info.Fields or not smbios_bios_info.Fields.firmware_release_date then
+        log:error('[bios]update_firmware_date:system id(%s) firmware date is nil.', system_id)
+        return
+    end
+
+    obj:set_firmware_date(smbios_bios_info.Fields.firmware_release_date)
+end
+
 local function get_file_name(selector)
     return prop_global.G_FILE_PROPERTY_NAME[selector]
 end

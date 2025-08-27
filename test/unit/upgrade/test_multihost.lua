@@ -35,6 +35,8 @@ local mdb_service = require 'mc.mdb.mdb_service'
 local fructl_handler = require 'infrastructure.fructl'
 local privilege_check = require 'infrastructure.privilege_check'
 
+local mdb = require 'mc.mdb'
+
 TestMultihost = {}
 
 local function construct_db()
@@ -76,6 +78,32 @@ function TestMultihost:test_bin_parser()
         end
     })
     lu.assertNotEquals(final_executor, nil)
+end
+
+function TestMultihost:test_update_bios_firmware_date()
+    local mock2 = firmware.db
+    firmware.db = {
+        BiosFwInfoTable = function(...)
+            return {
+                ReleaseDate = 'ReleaseDate',
+                Version = 'Version',
+                save = function() end
+            }
+         end
+    }
+    firmware.sysid = 1
+
+    local mock1 = mdb.get_cached_object
+    mdb.get_cached_object = function(...)
+        return {
+            ReleaseDate = ''
+        }
+    end
+
+    local ret, _ = pcall(firmware.update_bios_firmware_date, firmware, '10/05/2000')
+    mdb.get_cached_object = mock1
+    firmware.db = mock2
+    lu.assertEquals(ret, true)
 end
 
 function TestMultihost:test_package()
