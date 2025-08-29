@@ -14,7 +14,7 @@ local decoder = require 'bios.smbios.decoder'
 local smbios_handler = {}
 smbios_handler.__index = smbios_handler
 
-function smbios_handler:update()
+function smbios_handler:update(info_type)
     log:info('start to parse smbios')
     log:info('%s', self.path)
     local data_collection = decoder.load(self.path)
@@ -22,10 +22,14 @@ function smbios_handler:update()
         log:error("load smbios failed")
         return nil
     end
-    self.smbios_processor_info = decoder.get_processor_devices(data_collection)
-    self.smbios_memory_info = decoder.get_memory_devices(data_collection)
-    self.smbios_cache_info = decoder.get_cache_devices(data_collection)
-    self.smbios_memory_array_info = decoder.get_physical_memory_array(data_collection)
+    if info_type and info_type == 0 then     -- 0：SMBiosInfoType.BIOSInformation
+        self.smbios_bios_info = decoder.get_platform_firmware_info(data_collection)
+    else
+        self.smbios_processor_info = decoder.get_processor_devices(data_collection)
+        self.smbios_memory_info = decoder.get_memory_devices(data_collection)
+        self.smbios_cache_info = decoder.get_cache_devices(data_collection)
+        self.smbios_memory_array_info = decoder.get_physical_memory_array(data_collection)
+    end
 end
 
 function smbios_handler.new(system_id, path)
@@ -71,6 +75,13 @@ function smbios_handler:get_cache_info_in_smbios(alias_name)
         return nil
     end
     return self.smbios_cache_info[alias_name]
+end
+
+function smbios_handler:get_bios_info_in_smbios()
+    if not self.smbios_bios_info then
+        return nil
+    end
+    return self.smbios_bios_info
 end
 
 return smbios_handler

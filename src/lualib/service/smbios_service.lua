@@ -30,6 +30,8 @@ local utils = require 'mc.utils'
 local pfr_service = require 'service.pfr_service'
 local utils_core = require 'utils.core'
 local reset_lock = require 'infrastructure.reset_lock'
+local prop_def = require "macros.property_def"
+local smbios_handler = require 'bios.smbios'
 local smbios_service = class()
 
 local E_OK = 1
@@ -46,6 +48,7 @@ function smbios_service:ctor(db)
     self.smbios_object_collection = {}
     self.data_operator_collection = {}
     self.export_data_collection = {}
+    self.smbios_handler_collection = {}
 end
 
 function smbios_service:add_obj(sys_id, smbios_gen_obj)
@@ -54,6 +57,8 @@ function smbios_service:add_obj(sys_id, smbios_gen_obj)
     end
 
     self.smbios_object_collection[tonumber(sys_id)] = smbios_object.new(self.db, tonumber(sys_id), smbios_gen_obj)
+    self.smbios_handler_collection[tonumber(sys_id)] = 
+        smbios_handler.new(tonumber(sys_id), bs_util.get_data_path(sys_id, prop_def.SMBIOS_CONF_FILE))
 end
 
 function smbios_service:register_object(bus)
@@ -116,12 +121,16 @@ function smbios_service:update_smbios_status(smbios_status, sys_id)
 
     smbios_obj:update_smbios_status(smbios_status)
 
+    local smbios_handler
     if smbios_status == bios_enum.SmbiosWriteStage.SMBIOS_WRITE_FINISH then
         log:running(log.RLOG_INFO,'Update SMBios Finished')
         local smbios_update_flag = smbios_obj:get_smbios_updated_flag()
         if smbios_update_flag == bios_enum.SmBiosUpdatedFlag.NO_ONCE_UPDATE_SMBIOS:value() then
             smbios_obj:update_smbios_updated_flag(bios_enum.SmBiosUpdatedFlag.UPDATED_SMBIOS_AT_LEASE_ONCE)
         end
+        skynet.fork(function()
+            self:update_firmware_date(sys_id)
+        end)
     end
 
     local bios_service = bios_factory.get_service('bios_service')
@@ -131,6 +140,17 @@ function smbios_service:update_smbios_status(smbios_status, sys_id)
     end
 
     bios_service:save_backup_bios_version(sys_id)
+end
+
+function smbios_service:update_firmware_date(sys_id)
+    -- 触发BIOS版本日期更新
+    smbios_handler = self.smbios_handler_collection[sys_id]
+    local bios_service = bios_factory.get_service('bios_service')
+    if smbios_handler and bios_service then
+        -- 0：SMBiosInfoType.BIOSInformation
+        smbios_handler:update(0)
+        bios_service:update_firmware_date(sys_id, smbios_handler)
+    end
 end
 
 function smbios_service:get_smbios_file_name(sys_id)

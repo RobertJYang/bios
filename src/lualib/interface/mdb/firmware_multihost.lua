@@ -195,6 +195,20 @@ function firmware:update_bios_version(version)
     end
 end
 
+function firmware:update_bios_firmware_date(date)
+    local obj = mdb.get_cached_object(self.bus, self.bios_path, BIOS_INTERFACE)
+    obj.ReleaseDate = date
+    local db_id = 'Bios'
+    if self.sysid ~= prop_def.DEFAULT_SYSTEM_ID then
+        db_id = 'Bios' .. self.sysid
+    end
+    local fw_table = self.db.BiosFwInfoTable({Id = db_id})
+    if fw_table and fw_table.Version then
+        fw_table.ReleaseDate = date
+        fw_table:save()
+    end
+end
+
 function firmware:get_activate_mode()
     local obj = mdb.get_cached_object(self.bus, BIOS_PATH, BIOS_INTERFACE)
     local parameters = obj.Parameters

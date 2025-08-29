@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.41] - 2025-08-29
+支持BIOS版本日期查询
+
 ## [1.80.40] - 2025-08-26
 bios版本不能恢复出厂设置
 
