@@ -1,6 +1,9 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 ## [1.80.41] - 2025-08-29
+修复 boot info acknowledge 设置值不符合ipmi规范问题
+
+## [1.80.41] - 2025-08-29
 支持BIOS版本日期查询
 
 ## [1.80.40] - 2025-08-26

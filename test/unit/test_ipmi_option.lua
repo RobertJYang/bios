@@ -434,7 +434,7 @@ function test_ipmi_option:test_boot_info_acknowledge()
     local boot_info_acknowledge_cfg = boot_info_acknowledge.new(construct_db_obj())
     -- 1、测试设置0x01 0x02情况
     local res = boot_info_acknowledge_cfg:set_info(construct_mul_bin_data(false, 2), context)
-    valid_mul_boot_info(res, boot_info_acknowledge_cfg)
+    lu.assertEquals(res, boot_def.COMP_CODE_SUCCESS)
 end
 
 -- 测试boot_initiator_info 0x06

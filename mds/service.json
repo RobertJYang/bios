@@ -1,6 +1,6 @@
 {
     "name": "bios",
-    "version": "1.80.41",
+    "version": "1.80.42",
     "type": "application",
     "deployConfig": "ras.service",
     "author": "Huawei",
@@ -22,7 +22,7 @@
                 "conan": "fructrl/[>=1.0.0]"
             },
             {
-                "conan": "hwdiscovery/[>=1.0.0]"
+                "conan": "hwdiscovery/[>=1.0.0, <1.90.0]"
             },
             {
                 "conan": "ipmi_core/[>=1.60.3]"

@@ -13,6 +13,7 @@ local abstract_cfg = require "pojo.boot.abstract_boot_option"
 local boot_def = require "macros.boot_def"
 local log = require "mc.logging"
 local bios_factory = require 'factory.bios_factory'
+local ENABLE_BIT_MASK<const> = 0x1f
 
 local boot_info_acknowledge = class(abstract_cfg)
 
@@ -28,11 +29,13 @@ function boot_info_acknowledge:operate_info(config_data)
     if #config_data > boot_def.BIOS_BOOT_ACK_INFO_NUM and customer == 'ByteDance' then
         return boot_def.COMP_CODE_LEN_INVALID
     end
-    for i = 1, boot_def.BIOS_BOOT_ACK_INFO_NUM do
-        local bin_byte = string.sub(config_data, i, i):byte()
-        self.data[i - 1] = bin_byte
-        log:info("boot_info_acknowledge[%d]: %d", i - 1, bin_byte)
-    end
+
+    local mask = string.sub(config_data, 1, 1):byte()
+    local new_value = (string.sub(config_data, 2, 2):byte() & ENABLE_BIT_MASK)
+    local pre_value = self.data[1]
+
+    self.data[1] = ((mask & new_value) | (~mask & pre_value))
+    self.data[0] = 0
 
     return boot_def.COMP_CODE_SUCCESS
 end
