@@ -37,6 +37,7 @@ local utils_core = require 'utils.core'
 local comp_code = ipmi.types.Cc
 local UpgradeService = class()
 local spi_def = require 'macros.spi_def'
+local bios_flash = require 'libmgmt_protocol.bios.domain.pfr.flash'
 
 local MANUFACTUREID<const> = 0x0007db
 
@@ -1203,6 +1204,12 @@ local function download_one_bios(self, sysid, task_id, process_bar_start_point, 
         bios_ser:set_spi_channel_direction(sysid)
 
         self:download_bios(export_path, frequency_mhz, firmware_size)
+        pcall(function ()
+            if self:get_package_snapshot(SYSTEM_ID):get_period() ~= bios_enum.PackagePeriod.Period2 then
+                log:notice('remove sensitive')
+                bios_flash:remove_sensitive_info(export_path)
+            end
+        end)
     end)
     self:reset_driver()
     task_mgmt.update_task(task_id, {State = task_state.Running,
@@ -1214,6 +1221,7 @@ local function download_one_bios(self, sysid, task_id, process_bar_start_point, 
     log:notice('download bios %s firmware successfully', sysid)
     return REPLY_OK
 end
+UpgradeService.mock_download_one_bios = download_one_bios
 
 -- 开始下载bios固件
 local function process_download_action(self, task_id, err_msg)

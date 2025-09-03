@@ -1,6 +1,9 @@
 # Changelog
 All notable changes to this project will be documented in this file.
-## [1.80.41] - 2025-08-29
+## [1.80.43] - 2025-09-03
+导出bios Flash 文件清楚敏感信息
+
+## [1.80.42] - 2025-08-29
 修复 boot info acknowledge 设置值不符合ipmi规范问题
 
 ## [1.80.41] - 2025-08-29
