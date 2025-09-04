@@ -40,6 +40,16 @@ local table_cache = require 'mc.table_cache'
 local tbl_cache = table_cache.new()
 
 local service_map = {}
+local default_value_list = {
+    ['BootSourceOverrideTarget'] = '',
+    ['BootSourceOverrideEnabled'] = '',
+    ['BootSourceOverrideMode'] = 0,
+    ['BootModeSupport'] = 0,
+    ['BootModeIpmiSettable'] = 0,
+    ['Version'] = '',
+    ['SKUNumber'] = '',
+    ['Family'] = ''
+}
 
 local function throws_import_exception(ctx, err)
     log:operation(ctx:get_initiator(), 'BIOS', "Import BIOS configuration failed")
@@ -577,7 +587,8 @@ function export_import_engine.export_sevice_cfg(export_list, service, system_id)
     for user_prop_name, bmc_prop_name in pairs(export_list) do
         local ok, _ = pcall(function()
             service.export_data_collection[system_id][user_prop_name] =
-                config_util.get_user_prop_val(user_prop_name, service:get_prop(bmc_prop_name, system_id)) or ''
+                config_util.get_user_prop_val(user_prop_name, service:get_prop(bmc_prop_name, system_id)) or
+                    default_value_list[bmc_prop_name]
         end)
         if not ok then
             log:error("[bios]export bios config: export property(%s) fail", bmc_prop_name)
