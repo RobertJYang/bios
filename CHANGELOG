@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.45] - 2025-09-03
+自动生成代码冗余描述信息处理
+
 ## [1.80.44] - 2025-09-04
 修复配置导出后导入失败的问题
 

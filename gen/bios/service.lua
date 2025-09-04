@@ -185,22 +185,6 @@ function bios_service:ImplBiosRetirementGetReport(cb)
     model.ImplBiosRetirementGetReport(cb)
 end
 
-function bios_service:ImplBiosPropertiesGetOptions(cb)
-    model.ImplBiosPropertiesGetOptions(cb)
-end
-
-function bios_service:ImplBiosPropertiesGetPropertiesByOptions(cb)
-    model.ImplBiosPropertiesGetPropertiesByOptions(cb)
-end
-
-function bios_service:ImplSmBiosPropertiesGetOptions(cb)
-    model.ImplSmBiosPropertiesGetOptions(cb)
-end
-
-function bios_service:ImplSmBiosPropertiesGetPropertiesByOptions(cb)
-    model.ImplSmBiosPropertiesGetPropertiesByOptions(cb)
-end
-
 function bios_service:ImplBootOptionsBootOptionsShieldIpmiModifyBootModeSupport(cb)
     model.ImplBootOptionsBootOptionsShieldIpmiModifyBootModeSupport(cb)
 end
@@ -241,14 +225,6 @@ function bios_service:ImplBootOptionsBootOptionsGetCertificate(cb)
     model.ImplBootOptionsBootOptionsGetCertificate(cb)
 end
 
-function bios_service:ImplBootOptionsPropertiesGetOptions(cb)
-    model.ImplBootOptionsPropertiesGetOptions(cb)
-end
-
-function bios_service:ImplBootOptionsPropertiesGetPropertiesByOptions(cb)
-    model.ImplBootOptionsPropertiesGetPropertiesByOptions(cb)
-end
-
 function bios_service:ImplSecureBootOptionsSecureBootOptionsImportCertificate(cb)
     model.ImplSecureBootOptionsSecureBootOptionsImportCertificate(cb)
 end
@@ -261,14 +237,6 @@ function bios_service:ImplSecureBootOptionsSecureBootOptionsGetCertificate(cb)
     model.ImplSecureBootOptionsSecureBootOptionsGetCertificate(cb)
 end
 
-function bios_service:ImplSecureBootOptionsPropertiesGetOptions(cb)
-    model.ImplSecureBootOptionsPropertiesGetOptions(cb)
-end
-
-function bios_service:ImplSecureBootOptionsPropertiesGetPropertiesByOptions(cb)
-    model.ImplSecureBootOptionsPropertiesGetPropertiesByOptions(cb)
-end
-
 function bios_service:ImplBiosUpgradeServiceBiosUpgradeServiceActivateFirmware(cb)
     model.ImplBiosUpgradeServiceBiosUpgradeServiceActivateFirmware(cb)
 end
@@ -279,30 +247,6 @@ end
 
 function bios_service:ImplBiosUpgradeServiceBiosUpgradeServiceGetFirmwareInfo(cb)
     model.ImplBiosUpgradeServiceBiosUpgradeServiceGetFirmwareInfo(cb)
-end
-
-function bios_service:ImplBiosUpgradeServicePropertiesGetOptions(cb)
-    model.ImplBiosUpgradeServicePropertiesGetOptions(cb)
-end
-
-function bios_service:ImplBiosUpgradeServicePropertiesGetPropertiesByOptions(cb)
-    model.ImplBiosUpgradeServicePropertiesGetPropertiesByOptions(cb)
-end
-
-function bios_service:ImplSystemFirmwareProgressPropertiesGetOptions(cb)
-    model.ImplSystemFirmwareProgressPropertiesGetOptions(cb)
-end
-
-function bios_service:ImplSystemFirmwareProgressPropertiesGetPropertiesByOptions(cb)
-    model.ImplSystemFirmwareProgressPropertiesGetPropertiesByOptions(cb)
-end
-
-function bios_service:ImplBaseOSBootPropertiesGetOptions(cb)
-    model.ImplBaseOSBootPropertiesGetOptions(cb)
-end
-
-function bios_service:ImplBaseOSBootPropertiesGetPropertiesByOptions(cb)
-    model.ImplBaseOSBootPropertiesGetPropertiesByOptions(cb)
 end
 
 function bios_service:get_bus()
