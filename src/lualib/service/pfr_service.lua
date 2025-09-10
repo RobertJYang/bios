@@ -41,6 +41,14 @@ function PfrService:ctor(db)
     self.gold_package_collection = {}
 end
 
+function PfrService:delete_gold_package(system_id)
+    local gold_obj = self:get_gold_package(system_id)
+    if not gold_obj then
+        return
+    end
+    self.gold_package_collection[system_id] = nil
+end
+
 function PfrService:add_gold_package(system_id)
     if self.gold_package_collection[system_id] then
         return

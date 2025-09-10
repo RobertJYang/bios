@@ -11,8 +11,32 @@ local bios_app = require 'bios_app'
 local bios_service = require 'service.bios_service'
 local lu = require 'luaunit'
 local bios_factory = require 'factory.bios_factory'
+local smbios_service = require 'service.smbios_service'
+local boot_options_service = require 'service.boot_options_service'
+local upgrade_service = require 'service.upgrade_service'
+local pfr_service = require 'service.pfr_service'
+local secure_boot_options_service = require 'service.secure_boot_options_service'
+local boot_service = require 'service.boot_service'
+local firmware_collection = require 'interface.mdb.firmware_multihost_collection'
+local clsmgmt = require 'mc.class_mgnt'
+
+local open_db = require 'bios.db'
+local test_common = require 'test_common.utils'
+local bus = test_common.dbus_launch('../.dbus', nil, true)
+
 local PATH<const> = '/bmc/kepler/Systems/1/'
+
 TestBiosApp = {}
+
+local function construct_db()
+    local ok, datas = pcall(require, 'bios.datas')
+    if not ok then
+        -- 如果没有datas配置，证明当前组件不需要datas，仅打开数据库
+        datas = nil
+    end
+    local db = open_db(':memory:', datas)
+    return db
+end
 
 function TestBiosApp:test_ExportFirmware()
     local object = {
@@ -86,4 +110,78 @@ function TestBiosApp:test_get_preserved_config_cb()
         }
     }
     bios_app.get_preserved_config_cb(test_bios, test_table)
+end
+
+local CreateBootOptions = bios_app.CreateBootOptions
+local CreateSmBios = bios_app.CreateSmBios
+local CreateBiosUpgradeService = bios_app.CreateBiosUpgradeService
+local get_firmware = firmware_collection.get_firmware
+local clsmgmt_mock = clsmgmt
+
+local function init_service()
+    bios_app.CreateBootOptions = function ()
+        return {}
+    end
+    bios_app.CreateSmBios = function ()
+        return {}
+    end
+    bios_app.CreateBiosUpgradeService = function ()
+        return {}
+    end
+    clsmgmt('Bios', {})
+    clsmgmt('BootOptions', {})
+    clsmgmt('SecureBootOptions', {})
+    clsmgmt('SmBios', {})
+    clsmgmt('BiosUpgradeService', {})
+    bios_app.bios_service = bios_service.new(bus, construct_db())
+    bios_app.boot_service = boot_service.new(construct_db(), {})
+    bios_app.smbios_service = smbios_service.new(construct_db())
+    bios_app.boot_options_service = boot_options_service.new(construct_db())
+    bios_app.upgrade_service = upgrade_service.new(construct_db(), bus)
+    bios_app.pfr_service = pfr_service.new(construct_db())
+    bios_app.secure_boot_options_service = secure_boot_options_service.new(construct_db())
+    firmware_collection.get_firmware = function ()
+        return {}
+    end
+end
+
+local function recover_service()
+    bios_app.CreateBootOptions = CreateBootOptions
+    bios_app.CreateSmBios = CreateSmBios
+    bios_app.CreateBiosUpgradeService = CreateBiosUpgradeService
+    firmware_collection.get_firmware = get_firmware
+    clsmgmt = clsmgmt_mock
+end
+
+function TestBiosApp:test_on_delete_object()
+    init_service()
+    local object = {
+        Slot = 0,
+        get_system_id = function ()
+            return 1
+        end,
+        register_mdb_objects = function ()
+        end
+    }
+    bios_app:on_add_object('Bios', object, '010101')
+    lu.assertEquals(#bios_app.bios_service.bios_object_collection, 1)
+    lu.assertEquals(#bios_app.boot_service.boot_object_collection, 1)
+    lu.assertEquals(#bios_app.smbios_service.smbios_object_collection, 1)
+    lu.assertEquals(#bios_app.boot_options_service.boot_option_collection, 1)
+    lu.assertEquals(#bios_app.upgrade_service.package_snapshot_collection, 1)
+    lu.assertEquals(#bios_app.pfr_service.gold_package_collection, 1)
+    bios_app:on_add_object('SecureBootOptions', object, '010101')
+    lu.assertEquals(#bios_app.secure_boot_options_service.obj_collection, 1)
+
+    bios_app:on_delete_object('Bios', object, '010101')
+    lu.assertEquals(#bios_app.bios_service.bios_object_collection, 0)
+    lu.assertEquals(#bios_app.boot_service.boot_object_collection, 0)
+    lu.assertEquals(#bios_app.smbios_service.smbios_object_collection, 0)
+    lu.assertEquals(#bios_app.boot_options_service.boot_option_collection, 0)
+    lu.assertEquals(#bios_app.upgrade_service.package_snapshot_collection, 0)
+    lu.assertEquals(#bios_app.pfr_service.gold_package_collection, 0)
+    bios_app:on_delete_object('SecureBootOptions', object, '010101')
+    lu.assertEquals(#bios_app.secure_boot_options_service.obj_collection, 0)
+
+    recover_service()
 end

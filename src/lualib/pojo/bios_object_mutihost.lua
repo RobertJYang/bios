@@ -82,10 +82,11 @@ local SILK_FILES<const> = {
     SilkBakName = 'silkconfig_bak.json'
 }
 
-function bios_object:ctor(obj, db, bus)
+function bios_object:ctor(obj, db, bus, position)
     self.db = db
     self.obj = obj
     self.bus = bus
+    self.position = position
     self.system_id = obj:get_system_id()
     self.private_obj = get_private_obj()
     self.memory_info_path = string.format('/bmc/kepler/Systems/%s/Memory', self.system_id)

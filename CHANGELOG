@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.47] - 2025-09-10
+修复对象卸载后重新加载失败的问题
+
 ## [1.80.46] - 2025-09-09
 cleancode清理
 

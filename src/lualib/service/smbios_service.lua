@@ -32,6 +32,7 @@ local utils_core = require 'utils.core'
 local reset_lock = require 'infrastructure.reset_lock'
 local prop_def = require "macros.property_def"
 local smbios_handler = require 'bios.smbios'
+local clsmgmt = require 'mc.class_mgnt'
 local smbios_service = class()
 
 local E_OK = 1
@@ -49,6 +50,15 @@ function smbios_service:ctor(db)
     self.data_operator_collection = {}
     self.export_data_collection = {}
     self.smbios_handler_collection = {}
+end
+
+function smbios_service:delete_object(system_id)
+    local smbios_obj = self:get_obj(system_id)
+    if not smbios_obj then
+        return
+    end
+    clsmgmt('SmBios'):remove(smbios_obj)
+    self.smbios_object_collection[system_id] = nil
 end
 
 function smbios_service:add_obj(sys_id, smbios_gen_obj)

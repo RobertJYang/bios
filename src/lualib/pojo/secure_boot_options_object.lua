@@ -32,7 +32,8 @@ local function get_secure_boot_options_table(db, sys_id)
     return new_db_info
 end
 
-function secure_boot_options_object:ctor(db, sys_id, obj)
+function secure_boot_options_object:ctor(db, sys_id, obj, position)
+    self.position = position
     self.cert_db_obj = get_secure_boot_options_table(db, sys_id)
     -- 当前只有一个证书过期告警属性，无需新建对象，不作额外处理
     self.secure_boot_options_obj = obj

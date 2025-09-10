@@ -51,6 +51,7 @@ local bios_defs = require 'domain.bios_firmware.defs'
 local ipmi_req = require 'bios.ipmi.ipmi'
 local context = require 'mc.context'
 local prop_method_app = require 'macros.property_method_app'
+local clsmgmt = require 'mc.class_mgnt'
 
 local table_cache = require 'mc.table_cache'
 local tbl_cache = table_cache.new()
@@ -147,13 +148,6 @@ function bios_service:set_effective(system_id)
     log:notice('[bios]set setting effective status to Effective system is %s', system_id)
 end
 
-function bios_service:unregister_object_when_exist(system_id)
-    local obj = self.bios_object_collection[system_id]
-    if obj then
-        obj:get_bios_obj():unregister_mdb_objects()
-    end
-end
-
 function bios_service:add_mem_silk_from_cache(system_id)
     local mem_silks = self:get_mem_silk(system_id)
     if not mem_silks or not next(mem_silks) then
@@ -166,13 +160,34 @@ function bios_service:add_mem_silk_from_cache(system_id)
     self.mem_cache_collection[system_id or 1] = nil
 end
 
-function bios_service:add_object(obj)
+function bios_service:delete_object(system_id)
+    local bios_obj = self:get_obj(system_id)
+    if not bios_obj then
+        return
+    end
+    clsmgmt('Bios'):remove(bios_obj:get_bios_obj())
+    self.bios_object_collection[system_id] = nil
+end
+
+function bios_service:check_load_obj(obj, position)
+    local system_id = obj:get_system_id()
+    local bios_obj = self:get_obj(system_id)
+    if not bios_obj then
+        return false
+    end
+    if bios_obj.position == position then
+        return true
+    end
+    return false
+end
+
+function bios_service:add_object(obj, position)
     self.from_csr = true
     local system_id = obj:get_system_id()
     if self.bios_object_collection[system_id] then
         return
     end
-    self.bios_object_collection[system_id] = bios_object.new(obj, self.db, self.bus)
+    self.bios_object_collection[system_id] = bios_object.new(obj, self.db, self.bus, position)
     obj:register_mdb_objects()
     self:add_mem_silk_from_cache(system_id)
 end
