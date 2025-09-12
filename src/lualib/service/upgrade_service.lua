@@ -31,9 +31,9 @@ local prop_def = require 'macros.property_def'
 local spi_flash = require 'libmgmt_protocol.bios.infrastructure.spi_flash'
 local task_mgmt = require 'mc.mdb.task_mgmt'
 local client = require 'bios.client'
-local utils_core = require 'utils.core'
 local ipmi = require 'ipmi'
 local utils_core = require 'utils.core'
+local clsmgmt = require 'mc.class_mgnt'
 local comp_code = ipmi.types.Cc
 local UpgradeService = class()
 local spi_def = require 'macros.spi_def'
@@ -826,6 +826,15 @@ function UpgradeService:ctor(db, bus)
     self.package_snapshot_collection = {}
     self.multihost = false
     self.upgrade_mode = bios_enum.UpgradeMode.Cold
+end
+
+function UpgradeService:delete_snapshot(system_id)
+    local snapshot = self:get_package_snapshot(system_id)
+    if not snapshot then
+        return
+    end
+    clsmgmt('BiosUpgradeService'):remove(snapshot.obj)
+    self.package_snapshot_collection[system_id] = nil
 end
 
 function UpgradeService:add_snapshot(system_id, obj)

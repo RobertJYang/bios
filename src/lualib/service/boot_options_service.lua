@@ -47,6 +47,14 @@ function boot_options_service:ctor(db)
     self.boot_option_collection = {}
 end
 
+function boot_options_service:delete_object(system_id)
+    local boot_options_obj = self:get_obj(system_id)
+    if not boot_options_obj then
+        return
+    end
+    self.boot_option_collection[system_id] = nil
+end
+
 function boot_options_service:add_object(obj)
     local sysId = obj.SystemId
     if self.boot_option_collection[sysId] then

@@ -23,6 +23,7 @@ local custom_messages = require 'messages.custom'
 local secure_boot_options_object = require 'pojo.secure_boot_options_object'
 local utils = require 'mc.utils'
 local utils_core = require 'utils.core'
+local clsmgmt = require 'mc.class_mgnt'
 local comp_code = ipmi.types.Cc
 
 local CERTIFICATE_TYPE_SINGLE_PEM < const > = 'PEM'
@@ -34,13 +35,25 @@ function secure_boot_options_service:ctor(db)
     self.obj_collection = {}
 end
 
-function secure_boot_options_service:add_object(sys_id, obj)
+function secure_boot_options_service:delete_object(obj, position)
+    local system_id = obj:get_system_id()
+    local secure_boot_obj = self.obj_collection[system_id]
+    if not secure_boot_obj then
+        return
+    end
+    if secure_boot_obj.position == position then
+        clsmgmt('SecureBootOptions'):remove(secure_boot_obj.secure_boot_options_obj)
+        self.obj_collection[system_id] = nil
+    end
+end
+
+function secure_boot_options_service:add_object(sys_id, obj, position)
     if self.obj_collection[sys_id] then
         self.obj_collection[sys_id]:update_object(obj)
         return
     end
 
-    self.obj_collection[sys_id] = secure_boot_options_object.new(self.db, sys_id, obj)
+    self.obj_collection[sys_id] = secure_boot_options_object.new(self.db, sys_id, obj, position)
     obj:register_mdb_objects()
 end
 

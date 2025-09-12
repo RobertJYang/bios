@@ -35,6 +35,7 @@ local system_info_object = require 'pojo.system_info_object'
 local ipmi = require 'ipmi'
 local comp_code = ipmi.types.Cc
 local defs = require 'domain.system_info.defs'
+local clsmgmt = require 'mc.class_mgnt'
 
 local boot_service = class()
 
@@ -52,6 +53,15 @@ function boot_service:add_object(system_id, obj)
         return
     end
     self.boot_object_collection[system_id] = boot_object.new(obj, self.db, system_id)
+end
+
+function boot_service:delete_object(system_id)
+    local boot_obj = self:get_obj(system_id)
+    if not boot_obj then
+        return
+    end
+    clsmgmt('BootOptions'):remove(boot_obj:get_obj())
+    self.boot_object_collection[system_id] = nil
 end
 
 function boot_service:add_system_info_object(system_id)

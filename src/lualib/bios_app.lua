@@ -56,9 +56,9 @@ local boot_def = require "macros.boot_def"
 local system_info_def = require 'domain.system_info.defs'
 local reset_lock = require 'infrastructure.reset_lock'
 
-function app_bios:add_manual_obj(object)
+function app_bios:add_manual_obj(object, position)
     local system_id = object:get_system_id()
-    self.bios_service:add_object(object)
+    self.bios_service:add_object(object, position)
     self.boot_service:add_object(system_id, self:CreateBootOptions(system_id, function(obj)
         obj.ObjectName = 'BootOptions_' .. system_id
     end))
@@ -73,6 +73,16 @@ function app_bios:add_manual_obj(object)
     self.pfr_service:add_gold_package(system_id)
 end
 
+function app_bios:delete_manual_obj(object)
+    local system_id = object:get_system_id()
+    self.bios_service:delete_object(system_id)
+    self.boot_service:delete_object(system_id)
+    self.smbios_service:delete_object(system_id)
+    self.boot_options_service:delete_object(system_id)
+    self.upgrade_service:delete_snapshot(system_id)
+    self.pfr_service:delete_gold_package(system_id)
+end
+
 function app_bios:enable_multihost()
     self.is_multihost = true
     self.upgrade_service:enable_multihost()
@@ -80,28 +90,46 @@ function app_bios:enable_multihost()
     self.smbios_service:enable_multihost()
 end
 
+function app_bios:on_delete_object(class_name, object, position)
+    local switch = {
+        ['Bios'] = function()
+            if self.bios_service:check_load_obj(object, position) then
+                self:delete_manual_obj(object)
+            end
+        end,
+        ['SecureBootOptions'] = function()
+            self.secure_boot_options_service:delete_object(object, position)
+        end
+    }
+
+    if switch[class_name] then
+        switch[class_name]()
+        log:info('[app_bios] Delete object, object_name: %s', object.ObjectName)
+    end
+end
+
 function app_bios:on_add_object(class_name, object, position)
     local switch = {
         ['Bios'] = function()
             if object.Slot == 0 then
-                self:add_manual_obj(object)
+                self:add_manual_obj(object, position)
                 return
             end
             -- 主Bios上树，从Bios不上树
             if object.Slot % 2 == 1 then
-                self:add_manual_obj(object)
+                self:add_manual_obj(object, position)
             end
             self:enable_multihost()
         end,
         ['SecureBootOptions'] = function()
             local system_id = object:get_system_id()
             if object.Slot == 0 then
-                self.secure_boot_options_service:add_object(system_id, object)
+                self.secure_boot_options_service:add_object(system_id, object, position)
                 return
             end
             -- 主Bios上树，从Bios不上树
             if object.Slot % 2 == 1 then
-                self.secure_boot_options_service:add_object(system_id, object)
+                self.secure_boot_options_service:add_object(system_id, object, position)
             end
         end,
         ['CPUDie'] = function ()
@@ -425,6 +453,7 @@ function app_bios:register_object_callback()
         return false
     end)
     object_manage.on_delete_object(self.bus, function(class_name, object, position)
+        self:on_delete_object(class_name, object, position)
     end)
     object_manage.on_add_object_complete(self.bus, function(position)
     end)
