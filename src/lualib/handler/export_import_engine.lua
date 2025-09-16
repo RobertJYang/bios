@@ -560,7 +560,7 @@ function export_import_engine.import_sevice_cfg(ctx, obj_prop_list, service, cla
         local import_fun = prop_map[prop]
         if import_fun == nil then
             log:error('[bios] import bios config: get property(%s) fun fail', prop)
-            throws_import_exception(ctx, base_messages.InternalError())
+            goto continue
         end
 
         local current_bmc_form_val = service:get_prop(config_util.get_bmc_prop(prop), system_id)
@@ -576,6 +576,7 @@ function export_import_engine.import_sevice_cfg(ctx, obj_prop_list, service, cla
                 error(custom_messages.CollectingConfigurationErrorDesc(err_msg))
             end
         end
+        ::continue::
     end
 end
 
