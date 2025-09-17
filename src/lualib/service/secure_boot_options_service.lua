@@ -49,7 +49,7 @@ end
 
 function secure_boot_options_service:add_object(sys_id, obj, position)
     if self.obj_collection[sys_id] then
-        self.obj_collection[sys_id]:update_object(obj)
+        self.obj_collection[sys_id]:update_object(obj, position)
         return
     end
 
