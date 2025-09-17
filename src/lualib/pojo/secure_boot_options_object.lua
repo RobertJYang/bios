@@ -12,6 +12,7 @@ local prop_def = require "macros.property_def"
 local class = require 'mc.class'
 local log = require 'mc.logging'
 local bs_util = require 'util.base_util'
+local clsmgmt = require 'mc.class_mgnt'
 
 local secure_boot_options_object = class()
 
@@ -51,8 +52,11 @@ function secure_boot_options_object:ctor(db, sys_id, obj, position)
     end
 end
 
-function secure_boot_options_object:update_object(obj)
+function secure_boot_options_object:update_object(obj, position)
+    clsmgmt('SecureBootOptions'):remove(self.secure_boot_options_obj)
     self.secure_boot_options_obj = obj
+    obj:register_mdb_objects()
+    self.position = position
 
     if not self.cert_db_obj then
         log:error('get cert db obj failed')

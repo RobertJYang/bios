@@ -60,7 +60,7 @@ local function import_one_object(ctx, class_name, obj_json, system_id)
     local service = service_map[class_name]
     if not service then
         log:error("[bios]import bios json: class name(%s) no exist", class_name)
-        throws_import_exception(ctx, base_messages.InternalError())
+        return
     end
     service:import(ctx, obj_json, system_id)
 end
