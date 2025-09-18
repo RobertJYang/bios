@@ -9,8 +9,10 @@
 # See the Mulan PSL v2 for more details.
 from conanbase import ConanBase, copy, os
 
+required_conan_version = ">=1.60.0"
+
 
 class AppConan(ConanBase):
     def package(self):
         super().package()
-        copy(self, "permission.ini", src=os.path.join(self.source_folder, "dist"), dst=self.package_folder)
+        copy(self, "permissions.ini", src=os.path.join(self.source_folder, "dist"), dst=self.package_folder)
