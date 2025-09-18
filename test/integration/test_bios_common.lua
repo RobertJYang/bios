@@ -44,7 +44,7 @@ function test_bios_common.send_ipmi_core(ipmi_req)
             ip = 'xx.xxx.xx.xxx'
         }
     })
-    require 'mdb.bmc.kepler.IpmiCore'
+    require 'stub_service.IpmiCore'
     local ipmi_core = mdb.get_object(bus, '/bmc/kepler/IpmiCore', 'bmc.kepler.IpmiCore')
 
     local resp = ipmi_core:Route(context.new(), req, ctx)

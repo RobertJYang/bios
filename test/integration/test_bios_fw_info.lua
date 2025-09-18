@@ -13,7 +13,7 @@ local skynet = require 'skynet'
 local log = require 'mc.logging'
 local mdb_service = require 'mc.mdb.mdb_service'
 local mdb = require 'mc.mdb'
-require 'mdb.bmc.kepler.UpdateService.FirmwareInventory.FirmwareInfo'
+require 'stub_service.FirmwareInfo'
 
 local FWINVENTORY_PATH = '/bmc/kepler/UpdateService/FirmwareInventory'
 local FWINFO_INTERFACE = 'bmc.kepler.UpdateService.FirmwareInfo'
