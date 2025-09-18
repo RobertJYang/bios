@@ -58,9 +58,21 @@ function UpgradeStateMachaine:unlock()
     self.lock_machine = false
 end
 
+function UpgradeStateMachaine:wait_until_unlock(timeout)
+    while timeout > 0 do
+        if not self.lock_machine then
+            return
+        end
+        skynet.sleep(100)
+        timeout = timeout - 1
+    end
+    error('wait unlock upgrade machine timeout')
+end
+
 function UpgradeStateMachaine:run(event)
-    if self.lock_machine then
-        error('state machine run fail')
+    if self.lock_machine and self.state == UpgradeState.PREPARE_FINISH then
+        log:notice('state machine is locked, need wait')
+        self:wait_until_unlock(600)
     end
     local get_state_map = self.states_fun[self.state]
     local state_map = get_state_map(self)

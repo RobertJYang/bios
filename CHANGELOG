@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.50] - 2025-09-18
+修复AC后BIOS自愈升级失败
+
 ## [1.80.49] - 2025-09-17
 修复证书过期告警不产生问题
 
