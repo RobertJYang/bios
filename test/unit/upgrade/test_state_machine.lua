@@ -14,10 +14,6 @@ local bios_enum = require 'domain.bios_firmware.defs'
 local signal = require 'interface.signal'
 local upgrade_service = require 'service.upgrade_service'
 local open_db = require 'bios.db'
-local context = require 'mc.context'
-local signal = require 'interface.signal'
-local upgrade_service = require 'service.upgrade_service'
-local open_db = require 'bios.db'
 local client = require 'bios.client'
 local package_snapshot = require 'domain.bios_firmware.package.package_snapshot'
 
@@ -125,4 +121,18 @@ function TestStateMachine:test_state_machine_instance()
     upgrade_service_instance.multihost = true
     upgrade_service_instance:judge_active_register(1)
     upgrade_service_instance:judge_active_register(255)
+end
+
+function TestStateMachine:test_wait_until_unlock()
+    local machine = state_machine.new()
+    local ok = pcall(function ()
+        machine:wait_until_unlock(1)
+    end)
+    lu.assertEquals(ok, true)
+    machine.lock_machine = true
+    ok = pcall(function ()
+        machine:wait_until_unlock(1)
+    end)
+    lu.assertEquals(ok, false)
+    machine.lock_machine = false
 end
