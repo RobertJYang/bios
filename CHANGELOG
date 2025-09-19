@@ -1,5 +1,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.53] - 2025-09-19
+修复恢复出厂设置的未能成功问题
+
+## [1.80.52] - 2025-09-18
+conan2 适配
+
 ## [1.80.51] - 2025-09-18
 修改版本号
 
