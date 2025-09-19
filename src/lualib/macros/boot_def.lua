@@ -175,16 +175,16 @@ boot_def.start_option_tbl = {
     ["Floppy"] = boot_def.FORCE_FLOPPY_REMOVABLE_MEDIA
 }
 
-boot_def.start_option_flag_tbl = {
-    ["Disabled"] = boot_def.EFFECTIVE_NONE,
-    ["Once"] = boot_def.EFFECTIVE_ONCE,
-    ["Continuous"] = boot_def.EFFECTIVE_FOREVER
-}
-
 boot_def.TaskFlag = {
     Begin = 0,
     LastRpc = 1,
     LastIpmi = 2
+}
+
+boot_def.start_option_flag_tbl = {
+    ["Disabled"] = boot_def.EFFECTIVE_NONE,
+    ["Once"] = boot_def.EFFECTIVE_ONCE,
+    ["Continuous"] = boot_def.EFFECTIVE_FOREVER
 }
 
 return boot_def

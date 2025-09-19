@@ -61,6 +61,16 @@ function fructl.get_power_status(system_id)
     return obj.PowerState
 end
 
+function fructl.get_power_restart_cause(system_id)
+    system_id = system_id or 1
+    local obj = fructl.get_fructl_obj(system_id)
+    if not obj then
+        log:error("[bios]get_power_restart_cause: get power obj failed")
+        return nil
+    end
+    return obj.CurrentRestartCause
+end
+
 -- 获取上电策略
 function fructl.get_power_strategy(system_id)
     system_id = system_id or 1

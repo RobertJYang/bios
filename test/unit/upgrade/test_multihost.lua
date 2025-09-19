@@ -720,6 +720,23 @@ function TestMultihost:test_wait_until_power_off()
     fructl_handler.get_power_status = get_power_status
 end
 
+function TestMultihost:test_get_power_restart_cause()
+    local get_fructl_obj = fructl_handler.get_fructl_obj
+    fructl_handler.get_fructl_obj = function ()
+        return nil
+    end
+    local ret = fructl_handler.get_power_restart_cause()
+    lu.assertEquals(nil, ret)
+
+    fructl_handler.get_fructl_obj = function ()
+        return {CurrentRestartCause = 'CurrentRestartCause'}
+    end
+    ret = fructl_handler.get_power_restart_cause()
+    lu.assertEquals('CurrentRestartCause', ret)
+
+    fructl_handler.get_fructl_obj = get_fructl_obj
+end
+
 function TestMultihost:test_cache_pcie_info()
     bios_object.system_id = 1
     local ok, _ = pcall(function()

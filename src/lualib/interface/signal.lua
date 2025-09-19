@@ -27,6 +27,7 @@ local bios_service = require 'service.bios_service'
 local pro_global = require 'macros.property_global'
 local boot_def = require "macros.boot_def"
 local reset_lock = require 'infrastructure.reset_lock'
+local fructl = require 'infrastructure.fructl'
 
 local FRUCTRL_ITF = 'bmc.kepler.Systems.FruCtrl'
 local POWER_STATE_PROPERTY = 'PowerState'
@@ -131,9 +132,10 @@ function UpgradeSignal.init(bus, db)
     UpgradeSignal.listen_fructrl(bus, UpgradeSignal.activate_bios_fw_callback)
     log:notice('[bios]subscribe fructrl signal success')
     client:OnFruCtrlPropertiesChanged(function(values, path)
-        if values[POWER_STATE_PROPERTY] then
+        if values[POWER_STATE_PROPERTY] or values[SYS_RESET_FLAG] then
             local system_id = tonumber(string.match(path or '', '/bmc/kepler/Systems/(%d+)/FruCtrl'))
-            if system_id ~= active_enum.SINGLE_HOST_SYSTEM_ID then
+            if system_id ~= active_enum.SINGLE_HOST_SYSTEM_ID or
+                fructl.get_power_restart_cause(system_id) ~= 'ChassisControlCommand' then
                 return
             end
             UpgradeSignal.power_state_changed_callback()
