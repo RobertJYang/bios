@@ -43,6 +43,7 @@ local Package = require 'bios.json_types.Package'
 local SecureBoot = require 'bios.json_types.SecureBoot'
 local CPU = require 'bios.json_types.CPU'
 local SystemControl = require 'bios.json_types.SystemControl'
+local FirmwareMatchRules = require 'bios.json_types.FirmwareMatchRules'
 
 ---@class bios_client: BasicClient
 local bios_client = class(app_base.Client)
@@ -167,6 +168,15 @@ end
 
 function bios_client:ForeachSystemControlObjects(cb)
     return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.SystemControl', cb, true)
+end
+
+function bios_client:GetFirmwareMatchRulesObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.UpdateService.FirmwareMatchRules', true)
+end
+
+function bios_client:ForeachFirmwareMatchRulesObjects(cb)
+    return
+        foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.UpdateService.FirmwareMatchRules', cb, true)
 end
 
 function bios_client:GetUpdateServiceUpdateServiceObject()
@@ -516,6 +526,16 @@ end
 function bios_client:OnSystemControlInterfacesRemoved(cb)
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
         'bmc.kepler.SystemControl')
+end
+
+function bios_client:OnFirmwareMatchRulesInterfacesAdded(cb)
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.UpdateService.FirmwareMatchRules')
+end
+
+function bios_client:OnFirmwareMatchRulesInterfacesRemoved(cb)
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.UpdateService.FirmwareMatchRules')
 end
 
 ---@param FilePath string

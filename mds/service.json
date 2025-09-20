@@ -1,6 +1,6 @@
 {
     "name": "bios",
-    "version": "1.80.53",
+    "version": "1.80.54",
     "type": "application",
     "deployConfig": "ras.service",
     "author": "Huawei",
@@ -194,6 +194,11 @@
         {
             "path": "*",
             "interface": "bmc.kepler.SystemControl",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.UpdateService.FirmwareMatchRules",
             "properties": {}
         }
     ]
