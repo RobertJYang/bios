@@ -20,6 +20,31 @@ function reset_lock:ctor()
     self.count_down_task_list = {}
 end
 
+function reset_lock:lock_unlock_upgrade(type)
+    local match_rules_objs = client:GetFirmwareMatchRulesObjects()
+    local _, match_rules_obj = next(match_rules_objs)
+    if not match_rules_obj then
+        log:error('%s upgrade fail, get obj fail', type)
+        return
+    end
+    local ok, rsp
+    if type == 'Lock' then
+        ok, rsp = match_rules_obj.pcall:AddMatchRules(context.new(), {
+            BiosInPostStateBMC = 'BMC',
+            BiosInPostStateHWSR = 'HWSR'
+        })
+    elseif type == 'Unlock' then
+        ok, rsp = match_rules_obj.pcall:DeleteMatchRules(context.new(), {
+            'BiosInPostStateBMC', 'BiosInPostStateHWSR'
+        })
+    end
+    if ok then
+        log:notice('%s upgrade successfully', type)
+    else
+        log:error('%s upgrade fail, err: %s', type, rsp)
+    end
+end
+
 function reset_lock:lock_internel(type)
     local cnotrol_objs = client:GetSystemControlObjects()
     local _, cnotrol_obj = next(cnotrol_objs)
@@ -28,6 +53,7 @@ function reset_lock:lock_internel(type)
         return false
     end
     local ok, res = cnotrol_obj.pcall:SetResetLockStatus(context.new(), 'ForceReset', type, 300)
+    pcall(self.lock_unlock_upgrade, self, type)
     if not ok then
         return false, res
     end
@@ -50,7 +76,7 @@ function reset_lock:lock(system_id)
         local count = self:get_task_count()
         if count == 1 then
             log:notice('last host post time out, unlock bmc')
-            local ok, res = self:lock_internel('Unlock')
+            ok, res = self:lock_internel('Unlock')
             if ok then
                 log:notice('UnLock bmc success')
             else

@@ -19,10 +19,12 @@ test_reset_lock = {}
 function test_reset_lock:test_lock_internel()
     local reset_lock_instance = reset_lock.new()
     local GetSystemControlObjects = client.GetSystemControlObjects
-
+    local GetFirmwareMatchRulesObjects = client.GetFirmwareMatchRulesObjects
     client.GetSystemControlObjects = function()
-        local objs = {}
-        return objs
+        return {}
+    end
+    client.GetFirmwareMatchRulesObjects = function ()
+        return {}
     end
     local ok = reset_lock_instance:lock_internel('Lock')
     lu.assertEquals(ok, false)
@@ -36,7 +38,8 @@ function test_reset_lock:test_lock_internel()
         table.insert(objs, obj)
         return objs
     end
-    local ok = reset_lock_instance:lock_internel('Lock')
+
+    ok = reset_lock_instance:lock_internel('Lock')
     lu.assertEquals(ok, false)
 
     client.GetSystemControlObjects = function()
@@ -50,10 +53,25 @@ function test_reset_lock:test_lock_internel()
         return objs
     end
 
+    client.GetFirmwareMatchRulesObjects = function ()
+        local objs = {}
+        local obj = {}
+        obj.pcall = {}
+        obj.pcall.AddMatchRules = function()
+        end
+        obj.pcall.DeleteMatchRules = function()
+        end
+        table.insert(objs, obj)
+        return objs
+    end
+
+    ok = reset_lock_instance:lock_internel('Lock')
+    lu.assertEquals(ok, true)
     ok = reset_lock_instance:lock_internel('UnLock')
     lu.assertEquals(ok, true)
 
     client.GetSystemControlObjects = GetSystemControlObjects
+    client.GetFirmwareMatchRulesObjects = GetFirmwareMatchRulesObjects
 end
 
 function test_reset_lock:test_lock_and_unlock()

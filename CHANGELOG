@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.54] - 2025-09-20
+支持Bios重启的时候禁止会导致BMC重启的固件升级
+
 ## [1.80.53] - 2025-09-19
 修复恢复出厂设置的未能成功问题
 
