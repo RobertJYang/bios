@@ -13,6 +13,7 @@ local client = require 'bios.client'
 local context = require 'mc.context'
 local tasks = require 'mc.orm.tasks'
 local singleton = require 'mc.singleton'
+local SystemControl = require 'bios.json_types.SystemControl'
 
 local reset_lock = class()
 
@@ -52,7 +53,8 @@ function reset_lock:lock_internel(type)
         log:error('%s bmc fail, get control obj fail', type)
         return false
     end
-    local ok, res = cnotrol_obj.pcall:SetResetLockStatus(context.new(), 'ForceReset', type, 300)
+    local ok, res = cnotrol_obj.pcall:SetResetLockStatus(context.new(), 'ForceReset', type, 300,
+        SystemControl.LockCause.BiosDuringPost:value())
     pcall(self.lock_unlock_upgrade, self, type)
     if not ok then
         return false, res

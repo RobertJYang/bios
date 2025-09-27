@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.55] - 2025-09-27
+支持Bios POST对BMC复位锁定添加具体原因
+
 ## [1.80.54] - 2025-09-20
 支持Bios重启的时候禁止会导致BMC重启的固件升级
 
