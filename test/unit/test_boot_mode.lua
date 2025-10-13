@@ -33,6 +33,7 @@ local crypt = require 'utils.crypt'
 local lu = require 'luaunit'
 local signal = require 'interface.signal'
 local pro_global = require 'macros.property_global'
+local project_dir = os.getenv('PROJECT_DIR')
 
 local test_common = require 'test_common.utils'
 local smbios_object = require 'pojo.smbios_object'
@@ -72,11 +73,11 @@ function test_mode_ipmi:test_bean()
     bios_factory.register_bean('boot_service', boot_ser)
     bios_factory.register_bean('boot_option_service', boot_option_ser)
 
-    bios_ser:set_bios_prop('CurrentValueFileName', '../test_data/currentvalue.json')
-    bios_ser:set_bios_prop('ResultFileName', '../test_data/result.json')
+    bios_ser:set_bios_prop('CurrentValueFileName', project_dir .. '/test/test_data/currentvalue.json')
+    bios_ser:set_bios_prop('ResultFileName', project_dir .. '/test/test_data/result.json')
     os.execute('touch ../test_data/setting2.json')
-    bios_ser:set_bios_prop('SettingFileName', '../test_data/setting2.json')
-    bios_ser:set_bios_prop('RegistryFileName', '../test_data/registry.json')
+    bios_ser:set_bios_prop('SettingFileName', project_dir .. '/test/test_data/setting2.json')
+    bios_ser:set_bios_prop('RegistryFileName', project_dir .. '/test/test_data/registry.json')
 end
 
 function test_mode_ipmi:test_z_clear()

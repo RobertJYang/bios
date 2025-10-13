@@ -27,6 +27,7 @@ local import_export_eng = require 'handler.export_import_engine'
 local smbios_service = require 'service.smbios_service'
 local boot_config_activate_service = require 'service.boot_config_activate_service'
 local open_db = require 'bios.db'
+local project_dir = os.getenv('PROJECT_DIR')
 
 local test_common = require 'test_common.utils'
 local bus = test_common.dbus_launch('../.dbus', nil, true)
@@ -97,11 +98,11 @@ function test_zbios_conf:test_bean()
     import_export_eng.register_config_dealer('Bios', boot_ser)
     import_export_eng.register_config_dealer('SmBios', smbios_ser)
 
-    bios_ser:set_bios_prop('CurrentValueFileName', '../test_data/currentvalue.json')
-    bios_ser:set_bios_prop('ResultFileName', '../test_data/result.json')
+    bios_ser:set_bios_prop('CurrentValueFileName', project_dir .. '/test/test_data/currentvalue.json')
+    bios_ser:set_bios_prop('ResultFileName', project_dir .. '/test/test_data/result.json')
     os.execute('touch ../test_data/setting2.json')
-    bios_ser:set_bios_prop('SettingFileName', '../test_data/setting2.json')
-    bios_ser:set_bios_prop('RegistryFileName', '../test_data/registry.json')
+    bios_ser:set_bios_prop('SettingFileName', project_dir .. '/test/test_data/setting2.json')
+    bios_ser:set_bios_prop('RegistryFileName', project_dir .. '/test/test_data/registry.json')
 
     kmc.encrypt_data = function(domain_id, cipher_alg_id, hmac_alg_id, plaintext)
         return plaintext

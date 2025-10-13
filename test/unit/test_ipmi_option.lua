@@ -32,6 +32,7 @@ local open_db = require 'bios.db'
 local enums = require 'ipmi.enums'
 local CT = enums.ChannelId
 local context = require 'mc.context'
+local project_dir = os.getenv('PROJECT_DIR')
 
 local test_common = require 'test_common.utils'
 local bus = test_common.dbus_launch('../.dbus', nil, true)
@@ -114,11 +115,11 @@ function test_ipmi_option:test_bean()
     bios_factory.register_bean('boot_service', boot_ser)
     bios_factory.register_bean('boot_option_service', boot_option_ser)
 
-    bios_ser:set_bios_prop('CurrentValueFileName', '../test_data/currentvalue.json')
-    bios_ser:set_bios_prop('ResultFileName', '../test_data/result.json')
+    bios_ser:set_bios_prop('CurrentValueFileName', project_dir .. '/test/test_data/currentvalue.json')
+    bios_ser:set_bios_prop('ResultFileName', project_dir .. '/test/test_data/result.json')
     os.execute('touch ../test_data/setting2.json')
-    bios_ser:set_bios_prop('SettingFileName', '../test_data/setting2.json')
-    bios_ser:set_bios_prop('RegistryFileName', '../test_data/registry.json')
+    bios_ser:set_bios_prop('SettingFileName', project_dir .. '/test/test_data/setting2.json')
+    bios_ser:set_bios_prop('RegistryFileName', project_dir .. '/test/test_data/registry.json')
 end
 
 function test_ipmi_option:test_z_clear()
@@ -253,7 +254,7 @@ function test_ipmi_option:test_set_boot_effet()
     local boot_flag_cfg = self.boot_flag_cfg
     local boot_flag_valid_cfg = self.boot_flag_valid_cfg
     local context = {['ChanType'] = 1}
-    
+
     -- auto clear valid 设置1关闭
     boot_flag_valid_cfg:set_info('\x08', context)
 
