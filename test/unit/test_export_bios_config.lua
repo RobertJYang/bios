@@ -21,6 +21,7 @@ local bios_service = require 'service.bios_service'
 local prop_method_app = require 'macros.property_method_app'
 local bios_factory = require 'factory.bios_factory'
 local open_db = require 'bios.db'
+local project_dir = os.getenv('PROJECT_DIR')
 
 local test_common = require 'test_common.utils'
 local bus = test_common.dbus_launch('../.dbus', nil, true)
@@ -396,9 +397,9 @@ function test_export_bios_config:test_registry()
 end
 
 function test_export_bios_config:test_update_registry()
-    local registry_path = '../test_data/registry.json'
+    local registry_path = project_dir .. '/test/test_data/registry.json'
     local registry_json = bs_util.get_file_json(registry_path)
-    local current_path = '../test_data/currentvalue.json'
+    local current_path = project_dir .. '/test/test_data/currentvalue.json'
     local current_json = bs_util.get_file_json(current_path)
 
     local current = setting.new(current_json)
@@ -412,8 +413,8 @@ end
 
 function test_export_bios_config:test_get_file_json()
     local bios_ser = bios_service.get_instance(bus, {})
-    bios_ser:set_bios_prop('CurrentValueFileName', '../test_data/currentvalue.json')
-    bios_ser:set_bios_prop('RegistryFileName', '../test_data/registry.json')
+    bios_ser:set_bios_prop('CurrentValueFileName', project_dir .. '/test/test_data/currentvalue.json')
+    bios_ser:set_bios_prop('RegistryFileName', project_dir .. '/test/test_data/registry.json')
 
     local resp_data = file_service.get_file_json(prop_method_app.BIOS_FILE_REGISTRY_NAME)
     assert(resp_data.ErrCode == prop_def.E_OK)
@@ -422,7 +423,7 @@ end
 
 function test_export_bios_config:test_read_config_from_jsonfile()
     local bios_ser = bios_service.get_instance(bus, {})
-    bios_ser:set_bios_prop(prop_method_app.BIOS_FILE_SETTING_NAME, '../test_data/setting.json')
+    bios_ser:set_bios_prop(prop_method_app.BIOS_FILE_SETTING_NAME, project_dir .. '/test/test_data/setting.json')
 
     local file_ser = file_service.new()
 

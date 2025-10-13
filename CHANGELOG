@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.56] - 2025-10-10
+修复告警上报ipmi命令异常场景应返回0x80
+
 ## [1.80.55] - 2025-09-27
 支持Bios POST对BMC复位锁定添加具体原因
 

@@ -19,6 +19,7 @@ local bios_factory = require 'factory.bios_factory'
 local cfg_handler = require 'handler.config_handler'
 local pro_global = require 'macros.property_global'
 local struct = require 'pojo.struct_def'
+local project_dir = os.getenv('PROJECT_DIR')
 
 local test_common = require 'test_common.utils'
 local bus = test_common.dbus_launch('../.dbus', nil, true)
@@ -31,10 +32,10 @@ function test_import_bios_config:test_bean()
 
     bios_factory.register_bean('bios_service', bios_ser)
 
-    bios_ser:set_bios_prop('CurrentValueFileName', '../test_data/currentvalue.json')
-    bios_ser:set_bios_prop('ResultFileName', '../test_data/result.json')
-    bios_ser:set_bios_prop('SettingFileName', '../test_data/setting.json')
-    bios_ser:set_bios_prop('RegistryFileName', '../test_data/registry.json')
+    bios_ser:set_bios_prop('CurrentValueFileName', project_dir .. '/test/test_data/currentvalue.json')
+    bios_ser:set_bios_prop('ResultFileName', project_dir .. '/test/test_data/result.json')
+    bios_ser:set_bios_prop('SettingFileName', project_dir .. '/test/test_data/setting.json')
+    bios_ser:set_bios_prop('RegistryFileName', project_dir .. '/test/test_data/registry.json')
 
 end
 
@@ -52,11 +53,11 @@ function test_import_bios_config:test_xml_util()
     local message = xml_util.xml_2_json()
     assert(message.ErrCode == prop_def.RESPONSE_XML_CONTENT_NULL)
 
-    local registry_path = '../test_data/registry.json'
+    local registry_path = project_dir .. '/test/test_data/registry.json'
     local registry_json = bs_util.get_file_json(registry_path)
 
     local registry_ser = registry_service.new(registry_json)
-    message = xml_util.xml_2_json('../test_data/config.xml', registry_ser)
+    message = xml_util.xml_2_json(project_dir .. '/test/test_data/config.xml', registry_ser)
     assert(message.ErrCode == prop_def.E_OK)
     local res_data = message.Data
     local xml_json = res_data.xml_json_data
@@ -66,7 +67,7 @@ function test_import_bios_config:test_xml_util()
 end
 
 function test_import_bios_config:test_setting_service()
-    local setting_json = bs_util.get_file_json('../test_data/currentvalue.json')
+    local setting_json = bs_util.get_file_json(project_dir .. '/test/test_data/currentvalue.json')
     local setting_ser = setting_service.new(setting_json)
     assert(setting_ser ~= nil)
 

@@ -62,7 +62,7 @@ function TestJsonSetup:test_json_util()
 end
 
 function TestJsonSetup:test_get_dependency_msg()
-    local registry_path = '../test_data/registry.json'
+    local registry_path = project_dir .. '/test/test_data/registry.json'
     local registry_json = bs_util.get_file_json(registry_path)
 
     local registry_ser = registry_service.new(registry_json)

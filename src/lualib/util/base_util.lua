@@ -51,7 +51,7 @@ function base_util.judge_manu_id_valid(req, manu_id)
     end
 
     if req.ManufactureId ~= manu_id then
-        log:error("judge_manu_id_valid: manufacture_id:%u(ShouldBe:%u) is invalid!", req.ManufactureId, manu_id)
+        log:error("judge_manu_id_valid: manufacture_id:%s(ShouldBe:%s) is invalid!", req.ManufactureId, manu_id)
         return E_FAILED
     end
 

@@ -18,6 +18,7 @@ local lu = require 'luaunit'
 local open_db = require 'bios.db'
 local utils = require 'mc.utils'
 local client = require 'bios.client'
+local project_dir = os.getenv('PROJECT_DIR')
 
 local test_common = require 'test_common.utils'
 local bus = test_common.dbus_launch('../.dbus', nil, true)
@@ -52,10 +53,10 @@ function TestReadFromBmc:test_bean()
         OCPCardBDF = '',
         Slot = 1
     })
-    bios_ser:set_bios_prop('CurrentValueFileName', '../test_data/currentvalue.json')
-    bios_ser:set_bios_prop('ResultFileName', '../test_data/result.json')
-    bios_ser:set_bios_prop('SettingFileName', '../test_data/setting.json')
-    bios_ser:set_bios_prop('RegistryFileName', '../test_data/registry.json')
+    bios_ser:set_bios_prop('CurrentValueFileName', project_dir .. '/test/test_data/currentvalue.json')
+    bios_ser:set_bios_prop('ResultFileName', project_dir .. '/test/test_data/result.json')
+    bios_ser:set_bios_prop('SettingFileName', project_dir .. '/test/test_data/setting.json')
+    bios_ser:set_bios_prop('RegistryFileName', project_dir .. '/test/test_data/registry.json')
 end
 
 function TestReadFromBmc:test_z_clear()

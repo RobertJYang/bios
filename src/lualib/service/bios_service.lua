@@ -2031,7 +2031,10 @@ end
 function bios_service:notify_alarm(device_id, event_type, alarm_type, info, system_id)
     event_type = event_type & 0x80 ~= 0
     log:info('[bios]notify_alarm: alarm_type(%s) event_type(%s).', type, event_type)
-    local type, args = self:combine_alarm_args(device_id, alarm_type, info)
+    local ok, type, args = pcall(self.combine_alarm_args, self, device_id, alarm_type, info)
+    if not ok then
+        return ok, type
+    end
     local msg = {
         type = type,
         state = event_type,
@@ -2505,7 +2508,7 @@ function bios_service:get_bios_configuration(req, ctx)
 
     local err = bs_util.judge_manu_id_valid(req, manu_id)
     if err ~= E_OK then
-        log:error('[bios]get bios config: system %s judge manu id(%u) fail.', system_id, req.ManufactureId)
+        log:error('[bios]get bios config: system %s judge manu id(%s) fail.', system_id, req.ManufactureId)
         return comp_code.InvalidCommand, manu_id, 0, ''
     end
 
@@ -2581,7 +2584,7 @@ function bios_service:set_bios_configuration(req, ctx)
 
     local err = bs_util.judge_manu_id_valid(req, manu_id)
     if err ~= E_OK then
-        log:error('[bios]add bios log entry: system %s judge manu id(%u) fail.', system_id, req.ManufactureId)
+        log:error('[bios]add bios log entry: system %s judge manu id(%s) fail.', system_id, req.ManufactureId)
         return comp_code.InvalidCommand, manu_id
     end
 

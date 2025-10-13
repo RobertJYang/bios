@@ -13,6 +13,7 @@ local menu_config = require 'domain.config.Config'
 local json = require 'cjson'
 local bs_util = require 'util.base_util'
 local lu = require 'luaunit'
+local project_dir = os.getenv('PROJECT_DIR')
 TestConfig = {}
 
 function TestConfig:test_insert_node()
@@ -99,7 +100,8 @@ function TestConfig:test_update_value()
 end
 
 function TestConfig:test_config()
-    local config = menu_config.new('../test_data/registry.json', '../test_data/setting.json')
+    local config = menu_config.new(project_dir .. '/test/test_data/registry.json',
+        project_dir .. '/test/test_data/setting.json')
     local cfg_tbl = json.json_object_new_array()
     config:update_value({
         attribute_name = 'DDRDebugLevel',
