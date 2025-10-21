@@ -189,12 +189,14 @@ function test_ipmi_option:test_abstract_boot_option()
     lu.assertEquals(info, {})
 end
 
-local option_selectors = {
-    boot_def.BIOS_BOOT_PROGRESS_CMD, boot_def.BIOS_BOOT_PARTITION_SEL_CMD,
-    boot_def.BIOS_BOOT_PARTITION_SCAN_CMD, boot_def.BIOS_BOOT_FLAG_VALID_CMD,
-    boot_def.BIOS_BOOT_ACKNOWLEDGE_CMD, boot_def.BIOS_BOOT_INITIATOR_INFO_CMD,
-    boot_def.BIOS_BOOT_INITIATOR_MAILBOX_CMD
-}
+local option_selectors = {}
+option_selectors[boot_def.BIOS_BOOT_PROGRESS_CMD] = 1
+option_selectors[boot_def.BIOS_BOOT_PARTITION_SEL_CMD] = 1
+option_selectors[boot_def.BIOS_BOOT_PARTITION_SCAN_CMD] = 1
+option_selectors[boot_def.BIOS_BOOT_FLAG_VALID_CMD] = 1
+option_selectors[boot_def.BIOS_BOOT_ACKNOWLEDGE_CMD] = boot_def.BIOS_BOOT_ACK_INFO_NUM
+option_selectors[boot_def.BIOS_BOOT_INITIATOR_INFO_CMD] = boot_def.BIOS_BOOT_INIT_INFO_NUM
+option_selectors[boot_def.BIOS_BOOT_INITIATOR_MAILBOX_CMD] = boot_def.BIOS_BOOT_MAIBOX_SEG_LEN + 1
 
 local function judge_data(data)
     for i = 0, #data do
@@ -202,9 +204,9 @@ local function judge_data(data)
     end
 end
 
-local function get_bin_data(val)
+local function get_bin_data(val, cnt)
     local arr_data = {}
-    for i = 0, 16 do
+    for i = 0, cnt do
         arr_data[i] = val
     end
 
@@ -219,15 +221,14 @@ function test_ipmi_option:test_boot_options_object()
     }, construct_db())
     lu.assertNotIsNil(boot_options_obj)
 
-    local selectors_len = #option_selectors
-
-    for i = 1, selectors_len do
-        local res = boot_options_obj:parse_ipmi_data(option_selectors[i], get_bin_data(1), context)
+    for selector, cnt in pairs(option_selectors) do
+        local res = boot_options_obj:parse_ipmi_data(selector, get_bin_data(1, cnt - 1), context)
         lu.assertEquals(res, boot_def.COMP_CODE_SUCCESS)
     end
 
-    for i = 1, selectors_len do
-        local data = boot_options_obj:get_option_info(option_selectors[i], get_bin_data(1))
+    for selector, cnt in pairs(option_selectors) do
+
+        local data = boot_options_obj:get_option_info(selector, get_bin_data(1, cnt - 1))
         judge_data(data)
     end
 end

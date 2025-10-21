@@ -315,9 +315,7 @@ end
 
 -- IPMI设置启动参数
 function boot_flag:operate_info(config_data, ctx)
-    local boot_options_service = bios_factory.get_service('boot_options_service')
-    local customer = boot_options_service:get_customer() or ''
-    if #config_data > boot_def.BIOS_BOOT_VALID_NUM and customer == 'ByteDance' then
+    if #config_data > boot_def.BIOS_BOOT_VALID_NUM then
         return boot_def.COMP_CODE_LEN_INVALID
     end
     local result, params_info = self:set_boot_info(config_data, ctx)

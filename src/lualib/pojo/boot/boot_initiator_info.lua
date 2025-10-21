@@ -12,7 +12,6 @@ local class = require "mc.class"
 local abstract_cfg = require "pojo.boot.abstract_boot_option"
 local boot_def = require "macros.boot_def"
 local log = require "mc.logging"
-local bios_factory = require 'factory.bios_factory'
 
 local boot_initiator_info = class(abstract_cfg)
 
@@ -23,9 +22,7 @@ end
 
 -- 设置启动参数
 function boot_initiator_info:operate_info(config_data)
-    local boot_options_service = bios_factory.get_service('boot_options_service')
-    local customer = boot_options_service:get_customer() or ''
-    if #config_data > boot_def.BIOS_BOOT_INIT_INFO_NUM and customer == 'ByteDance' then
+    if #config_data > boot_def.BIOS_BOOT_INIT_INFO_NUM then
         return boot_def.COMP_CODE_LEN_INVALID
     end
     for i = 1, boot_def.BIOS_BOOT_INIT_INFO_NUM do

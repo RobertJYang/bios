@@ -1062,20 +1062,6 @@ function boot_options_service:modify_start_order(order_table, boot_order1)
     return json.encode(boot_order_tbl)
 end
 
-function boot_options_service:get_customer()
-    local package_objs = client:GetPackageObjects()[PACKAGE_PATH]
-    if package_objs == nil then
-        log:error('[bios]Get package objects failed')
-        return ''
-    end
-    local customer = package_objs.Customer
-    if customer == nil then
-        log:error('[bios]Get customer failed')
-        return ''
-    end
-    return customer
-end
-
 local trans_user_map = {
     ['on'] = '\x00',
     ['off'] = '\x08'
