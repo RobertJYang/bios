@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.59] - 2025-10-29
+安全切面排查
+
 ## [1.80.57] - 2025-10-21
 支持设置启动参数的ipmi命令去除定制场景
 
