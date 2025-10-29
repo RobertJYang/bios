@@ -122,9 +122,6 @@ function privilege_check.check(ctx)
     if sp_state and host_channel then
         log:notice('[bios]SP with inner token set bios setting, skip SecureMgmt')
         return true
-    elseif get_customer() == 'ByteDance' then
-        log:notice('[bios]ByteDance customer has privilege to set bios setting')
-        return true
     elseif (priv & UserMgmt) == 0 then
         log:error('[bios]current user has no privilege to set bios setting')
         return false

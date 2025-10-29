@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.60] - 2025-10-29
+支持Operator用户设置命令
+
 ## [1.80.59] - 2025-10-29
 安全切面排查
 
