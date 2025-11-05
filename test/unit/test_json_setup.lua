@@ -83,6 +83,10 @@ local function construct_ctx()
         return {}
     end
 
+    ctx.has_initiator = function()
+        return true
+    end
+
     return ctx
 end
 
