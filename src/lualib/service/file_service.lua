@@ -903,7 +903,7 @@ end
 function file_service:get_op_initiator()
     local op_initiator = {}
     local ctx = context.get_context()
-    if ctx and not ctx:is_empty() then
+    if ctx and ctx.has_initiator and ctx:has_initiator() then
         op_initiator = ctx:get_initiator()
     else
         local mc_initiator = require 'mc.initiator'
