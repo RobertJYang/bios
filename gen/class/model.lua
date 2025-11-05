@@ -414,11 +414,7 @@ local SmBios = {
                 ['validator'] = sm_bios_intf_types.SerialNumber
             },
             ['Version'] = {['baseType'] = 'String', ['readOnly'] = true, ['validator'] = sm_bios_intf_types.Version},
-            ['SKUNumber'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['validator'] = sm_bios_intf_types.SKUNumber
-            },
+            ['SKUNumber'] = {['baseType'] = 'String', ['readOnly'] = true, ['validator'] = sm_bios_intf_types.SKUNumber},
             ['Family'] = {['baseType'] = 'String', ['readOnly'] = true, ['validator'] = sm_bios_intf_types.Family},
             ['SmBiosStatus'] = {
                 ['baseType'] = 'U8',
@@ -543,12 +539,14 @@ local BootOptions = {
             ['BootOptionPolicy'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = false,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
                 ['default'] = 0,
                 ['validator'] = boot_options_intf_types.BootOptionPolicy
             },
             ['PreviousBootSourceOverrideTarget'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
                 ['default'] = '',
                 ['validator'] = boot_options_intf_types.PreviousBootSourceOverrideTarget
             }
@@ -1335,6 +1333,13 @@ local BiosUpgradeService = {
     ['default_props'] = {},
     ['mdb_prop_configs'] = {
         ['bmc.kepler.Systems.BiosUpgradeService'] = {
+            ['PreserveConfigEnabled'] = {
+                ['baseType'] = 'Boolean',
+                ['readOnly'] = false,
+                ['default'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = bios_upgrade_service_intf_types.PreserveConfigEnabled
+            },
             ['ActivatedStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
@@ -1389,7 +1394,11 @@ local BiosUpgradeService = {
     ['mdb_classes'] = mdb.get_class_obj('/bmc/kepler/Systems/:SystemId/BiosUpgradeService'),
     ['new_mdb_objects'] = mdb.new_objects_builder({
         ['bmc.kepler.Systems.BiosUpgradeService'] = {
-            ['property_defaults'] = {['ActivatedStatus'] = 0, ['FirmwareEffectiveStatus'] = 3},
+            ['property_defaults'] = {
+                ['PreserveConfigEnabled'] = true,
+                ['ActivatedStatus'] = 0,
+                ['FirmwareEffectiveStatus'] = 3
+            },
             ['privileges'] = {
                 ['path'] = privilege.ConfigureSelf,
                 ['methods'] = {
