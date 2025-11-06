@@ -152,6 +152,10 @@ function PackageSnapshot:get_slave_upgrade()
     return self.SlaveUpgrade
 end
 
+function PackageSnapshot:get_preserve_config_enabled()
+    return self.obj.PreserveConfigEnabled
+end
+
 local STATUS_INVALID = -1
 function PackageSnapshot:activate(bitmap)
     log:notice('[bios]package snapshot: effectivat status(%s)', self.EffectiveFlag)

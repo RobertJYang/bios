@@ -143,6 +143,30 @@ function Upgrade:update_tpcm_bios_measured_standard_digest()
     log:notice("[TPCM]refresh bios digest after upgrade bios success!")
 end
 
+function Upgrade:get_preserve_config_enabled(cfg)
+    local snapshots = cfg.Snapshots
+    if not snapshots or not next(snapshots) then
+        log:error('[bios]upgrade finish reset bios: get snapshots failed')
+        return true
+    end
+    for _, snapshot in pairs(snapshots) do
+        if snapshot:get_preserve_config_enabled() ~= nil then
+            return snapshot:get_preserve_config_enabled()
+        end
+    end
+    return true
+end
+
+function Upgrade:is_need_reset_bios(preserve_config_enabled)
+    if (next(self.para) ~= nil and self.para.RestoreFactorySettings and self.para.RestoreFactorySettings == 'true')
+        or not preserve_config_enabled then
+        log:notice('[bios] RestoreFactorySettings is %s, PreserveConfigEnabled is %s, need reset bios config',
+            self.para.RestoreFactorySettings, preserve_config_enabled)
+        return true
+    end
+    return false
+end
+
 local HpmUpgrade = class(Upgrade)
 
 function HpmUpgrade:init()
@@ -597,7 +621,8 @@ function HpmUpgrade:finish(cfg)
     log:notice('[bios]hpm upgrade: bios package upgrade successfully')
     skynet.fork_once(function()
         self:update_tpcm_bios_measured_standard_digest()
-        if next(self.para) ~= nil and self.para.RestoreFactorySettings then
+        local preserve_config_enabled = self:get_preserve_config_enabled(cfg)
+        if self:is_need_reset_bios(preserve_config_enabled) then
             self:multihost_reset_bios(cfg)
             self.para = {}
         end
@@ -702,7 +727,8 @@ function EffectiveUpgrade:_effective_finish(snapshot)
     self:_set_state_machine(bios_enum.UpgradeEvent.FimwareFinish)
     skynet.fork_once(function()
         self:update_tpcm_bios_measured_standard_digest()
-        if next(self.para) ~= nil and self.para.RestoreFactorySettings then
+        local preserve_config_enabled = snapshot:get_preserve_config_enabled()
+        if self:is_need_reset_bios(preserve_config_enabled) then
             local ctx = context.get_context()
             local bios_ser = bios_factory.get_service('bios_service')
             bios_ser:reset_bios(ctx, snapshot.SystemId)

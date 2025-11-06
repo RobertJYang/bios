@@ -993,6 +993,13 @@
         "privilege": ["ConfigureSelf"],
         "interfaces": {
             "bmc.kepler.Systems.BiosUpgradeService": {
+                "properties": {
+                    "PreserveConfigEnabled": {
+                        "baseType": "Boolean",
+                        "usage": [],
+                        "default": true
+                    }
+                },
                 "methods": {
                     "ActivateFirmware": {
                         "privilege": [

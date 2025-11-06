@@ -776,3 +776,49 @@ function TestMultihost:test_start_cache_pcie()
     end)
     lu.assertEquals(ok, true)
 end
+
+function TestMultihost:test_get_perserve_config_enabled()
+    local snapshot_obj = {
+        ActivatedStatus = 1,
+        PreserveConfigEnabled = true
+    }
+    local snapshot = package_snapshot.new(construct_db(), snapshot_obj, 1)
+    local upgrade_service_instance = upgrade_service.new(construct_db(), {})
+
+    local cfg = {
+        Snapshots = {}
+    }
+    local preserve_config_enabled = upgrade_service_instance.hpm_upgrade:get_preserve_config_enabled(cfg)
+    lu.assertEquals(preserve_config_enabled, true)
+
+    cfg = {
+        Snapshots = {snapshot}
+    }
+    preserve_config_enabled = upgrade_service_instance.hpm_upgrade:get_preserve_config_enabled(cfg)
+    lu.assertEquals(preserve_config_enabled, true)
+
+    snapshot_obj.PreserveConfigEnabled = false
+    preserve_config_enabled = upgrade_service_instance.hpm_upgrade:get_preserve_config_enabled(cfg)
+    lu.assertEquals(preserve_config_enabled, false)
+
+    snapshot_obj.PreserveConfigEnabled = nil
+    preserve_config_enabled = upgrade_service_instance.hpm_upgrade:get_preserve_config_enabled(cfg)
+    lu.assertEquals(preserve_config_enabled, true)
+end
+
+function TestMultihost:test_is_need_reset_bios()
+    local upgrade_service_instance = upgrade_service.new(construct_db(), {})
+    upgrade_service_instance.hpm_upgrade.para = {
+        RestoreFactorySettings = 'true'
+    }
+    local is_need_reset_bios = upgrade_service_instance.hpm_upgrade:is_need_reset_bios(true)
+    lu.assertEquals(is_need_reset_bios, true)
+    is_need_reset_bios = upgrade_service_instance.hpm_upgrade:is_need_reset_bios(false)
+    lu.assertEquals(is_need_reset_bios, true)
+
+    upgrade_service_instance.effective_upgrade.para = {}
+    is_need_reset_bios = upgrade_service_instance.effective_upgrade:is_need_reset_bios(true)
+    lu.assertEquals(is_need_reset_bios, false)
+    is_need_reset_bios = upgrade_service_instance.effective_upgrade:is_need_reset_bios(false)
+    lu.assertEquals(is_need_reset_bios, true)
+end
