@@ -198,6 +198,9 @@ function base_util.judge_write_file_selector_valid(file_selector)
 end
 
 local READ_WHITE_LIST = {
+    [prop_def.BIOS_FILE_SILK_CONFIG_NUM] = 1,
+    [prop_def.BIOS_FILE_NEW_SECUREBOOT_NUM] = 1,
+    [prop_def.BIOS_FILE_PSUINFO_NUM] = 1,
     [prop_def.BIOS_FILE_DISPLAY_NUM] = 1,
     [prop_def.BIOS_FILE_OPTION_NUM] = 1,
     [prop_def.BIOS_FILE_CHANGE_NUM] = 1,
@@ -206,10 +209,7 @@ local READ_WHITE_LIST = {
     [prop_def.BIOS_FILE_REGISTRY_NUM] = 1,
     [prop_def.BIOS_FILE_CURRENT_VALUE_NUM] = 1,
     [prop_def.BIOS_FILE_SETTING_NUM] = 1,
-    [prop_def.BIOS_FILE_RESULT_NUM] = 1,
-    [prop_def.BIOS_FILE_SILK_CONFIG_NUM] = 1,
-    [prop_def.BIOS_FILE_NEW_SECUREBOOT_NUM] = 1,
-    [prop_def.BIOS_FILE_PSUINFO_NUM] = 1
+    [prop_def.BIOS_FILE_RESULT_NUM] = 1
 }
 
 function base_util.judge_read_file_selector_valid(file_selector)
@@ -232,9 +232,9 @@ function base_util.get_file_json(file_path)
         return nil
     end
 
-    local file = file_sec.open_s(file_path, "rb")
+    local file, err = file_sec.open_s(file_path, "rb")
     if not file then
-        log:debug("get_file_json: open %s file fail!", file_path)
+        log:debug("get_file_json: open %s file fail!, err: %s", file_path, err)
         return nil
     end
 
@@ -271,9 +271,9 @@ function base_util.write_file_data(file_path, file_json)
         return E_FAILED
     end
 
-    local file = file_sec.open_s(file_path, "w+b")
+    local file, err = file_sec.open_s(file_path, "w+b")
     if not file then
-        log:debug("write_file_json: open %s file fail!", file_path)
+        log:debug("write_file_json: open %s file fail! err: %s", file_path, err)
         return E_FAILED
     end
 
@@ -507,9 +507,9 @@ function base_util.safe_get_file_json(file_path)
         return nil
     end
 
-    local file = file_sec.open_s(file_path, "rb")
+    local file, err = file_sec.open_s(file_path, "rb")
     if not file then
-        log:debug("safe_get_file_json: open %s file fail!", file_path)
+        log:debug("safe_get_file_json: open %s file fail!, err: %s", file_path, err)
         return nil
     end
 

@@ -358,9 +358,9 @@ end
 function smbios_service:update_smbios_file(sys_id, data_buf)
     local manu_id = self:get_manu_id(sys_id)
     local file_name = self:get_smbios_file_name(sys_id)
-    local file = file_sec.open_s(file_name, "w+b")
+    local file, err = file_sec.open_s(file_name, "w+b")
     if not file then
-        log:error("update_smbios_file: system %s open smbios file fail!", sys_id)
+        log:error("update_smbios_file: system %s open smbios file fail!, err: %s", sys_id, err)
         self:clear_data_operate_res(sys_id)
         return msg.WriteSmbiosDataRsp.new(bios_enum.SmbiosErrCode.SMBIOS_ERR_FM_FAIL:value(), manu_id, '')
     end

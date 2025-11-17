@@ -9,10 +9,10 @@
 -- See the Mulan PSL v2 for more details.
 
 local class = require 'mc.class'
+local imu_communicate = require 'domain.transport.imu_communicate'
 local process_channel = require 'domain.bios_firmware.package.channel.firmware_process_channel'
 local file_sec = require 'utils.file'
 local utils = require 'mc.utils'
-local imu_communicate = require 'domain.transport.imu_communicate'
 local IpmbChannel = class(process_channel)
 
 function IpmbChannel:ctor()
@@ -26,9 +26,9 @@ function IpmbChannel:upgrade(ctx, properties)
         error('ipmb channel: invalid param')
     end
 
-    local file_fd, _ = file_sec.open_s(ctx.BinPath, 'r')
+    local file_fd, err = file_sec.open_s(ctx.BinPath, 'r')
     if not file_fd then
-        error('ipmb channel: invalid file path')
+        error(string.format('ipmb channel: invalid file path, err: %s', err))
     end
     return utils.safe_close_file(file_fd, function()
         file_fd:seek('set', properties.Offset)

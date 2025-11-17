@@ -11,21 +11,22 @@
 local class = require 'mc.class'
 local fructl_handler = require 'infrastructure.fructl'
 local file_util = require 'infrastructure.file_util'
-local spi_flash = require 'libmgmt_protocol.bios.infrastructure.spi_flash'
-local log = require 'mc.logging'
-local file_sec = require 'utils.file'
-local utils = require 'mc.utils'
 local power_lock = require 'infrastructure.power_lock'
-local bs_util = require 'util.base_util'
+local channel_selector = require 'domain.bios_firmware.package.channel.channel_selector'
 local bios_enum = require 'domain.bios_firmware.defs'
 local package_validator = require 'domain.bios_firmware.package.package_validator'
 local bin_builder = require 'libmgmt_protocol.bios.bin_parser.bin_parser_builder'
-local channel_selector = require 'domain.bios_firmware.package.channel.channel_selector'
+local spi_flash = require 'libmgmt_protocol.bios.infrastructure.spi_flash'
 local imu_communicate = require 'domain.transport.imu_communicate'
-local client = require 'bios.client'
-local context = require 'mc.context'
 local bios_service = require 'service.bios_service'
 local spi_def = require 'macros.spi_def'
+local client = require 'bios.client'
+local context = require 'mc.context'
+local file_sec = require 'utils.file'
+local utils = require 'mc.utils'
+local bs_util = require 'util.base_util'
+local log = require 'mc.logging'
+
 local UpgradeExecutor = {}
 
 local ARM_ENABLE<const> = 1
@@ -94,9 +95,9 @@ function BackExecutor:execute(ctx, chain)
     end
 
     -- 检查upgrade升级目录是否存在
-    local file = file_sec.open_s(self.upgrade_dir, 'r')
+    local file, err = file_sec.open_s(self.upgrade_dir, 'r')
     if not file then
-        log:error('[bios]upgrade package: open dir fail')
+        log:error('[bios]upgrade package: open dir fail, err: %s', err)
         error('open dir fail')
     end
     file:close()

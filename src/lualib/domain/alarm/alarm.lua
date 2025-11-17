@@ -27,22 +27,6 @@ end
 -- 1、填充State
 -- 2、填充MessageArgs
 local AlarmTypes = {
-    [defs.AlarmType.MemoryLink] = {
-        MessageArgs = {
-            defs.MemaryLinkAlarmArgs.DimmIndex
-        },
-        EventMsg = {
-            ComponentName = 'Memory',
-            State = '',
-            EventKeyId = 'Memory.MemoryI2CI3CLinkAbnormal',
-            MessageArgs = '',
-            SystemId = '',
-            ManagerId = '1',
-            ChassisId = '',
-            NodeId = '',
-            SubjectType = '1'
-        }
-    },
     [defs.AlarmType.PowerLink] = {
         MessageArgs = {
             defs.PowerLinkAlarmArgs.CPU,
@@ -76,6 +60,22 @@ local AlarmTypes = {
             ManagerId = '1',
             ChassisId = '',
             NodeId = ''
+        }
+    },
+    [defs.AlarmType.MemoryLink] = {
+        MessageArgs = {
+            defs.MemaryLinkAlarmArgs.DimmIndex
+        },
+        EventMsg = {
+            ComponentName = 'Memory',
+            State = '',
+            EventKeyId = 'Memory.MemoryI2CI3CLinkAbnormal',
+            MessageArgs = '',
+            SystemId = '',
+            ManagerId = '1',
+            ChassisId = '',
+            NodeId = '',
+            SubjectType = '1'
         }
     }
 }
