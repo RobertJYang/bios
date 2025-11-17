@@ -99,6 +99,13 @@
                             "$ref": "base.json#/U8"
                         }
                     ]
+                },
+                "FlashChannelIds": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8[]"
+                        }
+                    ]
                 }
             },
             "type": "object",

@@ -26,6 +26,7 @@ local bios_factory = require 'factory.bios_factory'
 local pro_global = require 'macros.property_global'
 local client = require 'bios.client'
 local context = require 'mc.context'
+local obj_def = require 'macros.object_def'
 
 local GoldPackage = class()
 
@@ -84,7 +85,9 @@ function GoldPackage:get_prop(prop)
 end
 
 function GoldPackage:cache_hpm(hpm_path)
-    if self.SystemId ~= bios_enum.SINGLE_HOST_SYSTEM_ID then
+    local bios_ser = bios_factory.get_service('bios_service')
+    local flash_channel_ids = bios_ser:get_prop(obj_def.FLASH_CHANNEL_IDS, self.SystemId)
+    if #flash_channel_ids == 0 and self.SystemId ~= bios_enum.SINGLE_HOST_SYSTEM_ID then
         log:notice('[bios]gold package: cache_hpm return, system id is %s', self.SystemId)
         return
     end
@@ -174,8 +177,8 @@ function GoldPackage:set_verify_fail()
 end
 
 function GoldPackage:_confirm_power_off()
-    fructl_handler.try_set_power_state(FORCE_OFF_TIMES, 'ForceOff', 'Unknown')
-    fructl_handler.wait_until_power_off(WAIT_OFF_TIMES)
+    fructl_handler.try_set_power_state(FORCE_OFF_TIMES, 'ForceOff', 'Unknown', self.SystemId)
+    fructl_handler.wait_until_power_off(WAIT_OFF_TIMES, self.SystemId)
 end
 
 function GoldPackage:upgrade_post(valid_path)
@@ -256,7 +259,7 @@ function GoldPackage:secure_boot_verify_and_recover()
         log:notice('[GoldPackage]GoldPackage: upgrade from gold success')
     end
     ok, err = pcall(function()
-        return fructl_handler.try_set_power_state(POWER_ON_TIMES, 'On', 'Unknown')
+        return fructl_handler.try_set_power_state(POWER_ON_TIMES, 'On', 'Unknown', self.SystemId)
     end)
     if not ok then
         log:error('[GoldPackage]GoldPackage: power on after recover failed , err (%s)', err)

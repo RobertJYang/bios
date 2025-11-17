@@ -81,6 +81,7 @@ object_def.SECURE_BOOT_VERIFY_STATE = 'SecureBootVerifyState'
 object_def.FLASH_NUM = 'FlashNum'
 object_def.FLASH_CHANNEL = 'FlashChannel'
 object_def.FLASH_SIZE = 'FlashSize'
+object_def.FLASH_CHANNEL_IDS = 'FlashChannelIds'
 
 object_def.BOOT_GUARD = {
   ['CompletionCode'] = {

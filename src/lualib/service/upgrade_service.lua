@@ -418,11 +418,12 @@ function HpmUpgrade:multihost_upgrade(fru_state, startup_state, system_id, upgra
     end
 end
 
-function HpmUpgrade:multiflash_upgrade(upgrade_info, snapshot, system_id)
+function HpmUpgrade:multiflash_upgrade(upgrade_info, snapshot, system_id, flash_channel_ids)
     local bios_ser = bios_factory.get_service('bios_service')
     local flash_num = bios_ser:get_prop(obj_def.FLASH_NUM, system_id)
     for i = 1, flash_num, 1 do
-        bios_ser:set_prop(obj_def.FLASH_CHANNEL, i - 1, system_id)
+        local channel_id = flash_channel_ids[i] or i - 1
+        bios_ser:set_prop(obj_def.FLASH_CHANNEL, channel_id, system_id)
         pcall(function()
             spi_flash.rmmod_driver(spi_def.SPIKODRV, prop_def.DEVNAME_BIOS_V6, client, client.PProxyDriverRmmod)
         end)
@@ -435,18 +436,19 @@ function HpmUpgrade:_process_multihost(snapshot, cfg)
     local system_id = snapshot:get_system_id()
     local upgrade_info = self:build_info(cfg, system_id)
     local startup_state = bios_ser:get_prop('SystemStartupState', system_id) == START_FINISH
+    local flash_channel_ids = bios_ser:get_prop(obj_def.FLASH_CHANNEL_IDS, system_id) or {}
     upgrade_info.startup_finished = startup_state
     local fru_state = fructl_handler.get_power_status(system_id)
     log:notice('[bios] multihost upgrade process: system id: %s, upgrade mode: %s, power state: %s, startup state: %s',
         system_id, self.upgrade_mode, fru_state, startup_state)
     self:check_patch_version(system_id)
 
-    if cfg.Multihost then
-        self:multihost_upgrade(fru_state, startup_state, system_id, upgrade_info, snapshot)
-    else
-        self:multiflash_upgrade(upgrade_info, snapshot, system_id)
+    if not cfg.Multihost or #flash_channel_ids ~= 0 then
+        self:multiflash_upgrade(upgrade_info, snapshot, system_id, flash_channel_ids)
         --升级完成后通道切回
         bios_ser:set_prop(obj_def.FLASH_CHANNEL, 0, system_id)
+    else
+        self:multihost_upgrade(fru_state, startup_state, system_id, upgrade_info, snapshot)
     end
 
 end
@@ -631,7 +633,9 @@ function HpmUpgrade:finish(cfg)
 
         self:set_firmware_status_after_finish(cfg.Snapshots)
         local pfr_ser = bios_factory.get_service('pfr_service')
-        pfr_ser:try_unlock_forever()
+        for _, snapshot in pairs(cfg.Snapshots) do
+            pfr_ser:try_unlock_forever(snapshot.SystemId)
+        end
     end)
 end
 
@@ -676,10 +680,12 @@ function EffectiveUpgrade:check_multiflash_and_effective_process(upgrade_info, s
     local system_id = snapshot:get_system_id()
     local bios_ser = bios_factory.get_service('bios_service')
     local flash_num = bios_ser:get_prop(obj_def.FLASH_NUM, system_id)
-    if flash_num > 1 then
+    local flash_channel_ids = bios_ser:get_prop(obj_def.FLASH_CHANNEL_IDS, system_id) or {}
+    if flash_num > 1 or #flash_channel_ids ~= 0 then
         upgrade_info.hpm_delete_flag = false
         for i = 1, flash_num, 1 do
-            bios_ser:set_prop(obj_def.FLASH_CHANNEL, i - 1, system_id)
+            local channel_id = flash_channel_ids[i] or i - 1
+            bios_ser:set_prop(obj_def.FLASH_CHANNEL, channel_id, system_id)
             pcall(function ()
                 spi_flash.rmmod_driver(spi_def.SPIKODRV, prop_def.DEVNAME_BIOS_V6, client, client.PProxyDriverRmmod)
             end)
@@ -764,7 +770,7 @@ function EffectiveUpgrade:_effective_finish(snapshot)
         log:notice('[bios]FirmwareEffectiveStatus change to UnEffective')
 
         local pfr_ser = bios_factory.get_service('pfr_service')
-        pfr_ser:try_unlock_forever()
+        pfr_ser:try_unlock_forever(snapshot.SystemId)
     end)
 end
 

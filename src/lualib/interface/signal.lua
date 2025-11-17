@@ -10,7 +10,6 @@
 
 -- Description: 升级信号监听及回调处理
 local skynet = require 'skynet'
-local org_dbus = require 'sd_bus.org_freedesktop_dbus'
 local object_def = require "macros.object_def"
 local client = require 'bios.client'
 local log = require 'mc.logging'
@@ -497,10 +496,6 @@ function UpgradeSignal.verify_flash(timeout)
     skynet.fork_once(function()
         local alarm_mgr = alarm_manager.get_instance()
         alarm_mgr:recover()
-    end)
-    pcall(function()
-        local pfr_ser = bios_factory.get_service('pfr_service')
-        pfr_ser:start_verify()
     end)
 end
 

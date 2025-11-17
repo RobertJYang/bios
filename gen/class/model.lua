@@ -87,6 +87,11 @@ local Bios = {
             ['baseType'] = 'U8',
             ['default'] = 0,
             ['validator'] = bios_class_types.FlashChannel
+        },
+        ['FlashChannelIds'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U8[]',
+            ['validator'] = bios_class_types.FlashChannelIds
         }
     },
     ['default_props'] = {
@@ -99,7 +104,8 @@ local Bios = {
         ['Soc'] = bios_class_types.Soc.default[1],
         ['FlashNum'] = 1,
         ['FlashSize'] = 32,
-        ['FlashChannel'] = 0
+        ['FlashChannel'] = 0,
+        ['FlashChannelIds'] = bios_class_types.FlashChannelIds.default[1]
     },
     ['mdb_prop_configs'] = {
         ['bmc.kepler.Systems.Bios'] = {
