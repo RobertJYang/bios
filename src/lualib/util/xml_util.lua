@@ -58,9 +58,9 @@ function xml_util.write_xml(config_path, write_data)
         return bs_util.err_msg(prop_def.RESPONSE_XML_INFO_INVALID, prop_def.RESPONSE_INNER_ERROR)
     end
 
-    local file = file_sec.open_s(config_path, "w+b")
+    local file, err = file_sec.open_s(config_path, "w+b")
     if not file then
-        log:debug("write_xml: open %s file fail!", config_path)
+        log:debug("write_xml: open %s file fail! err: %s", config_path, err)
         return bs_util.err_msg(prop_def.RESPONSE_CONFIG_PATH_NULL, prop_def.RESPONSE_INNER_ERROR)
     end
 

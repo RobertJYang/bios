@@ -1083,9 +1083,9 @@ local function prepare_silk_config(data_opt, cached_mem_info, disk_info, system_
         file_obj[prop_def.BIOS_SILK_JSON_CPU_TITLE] = obj:get_cpu_info()
     end
     local file_string = json.encode(file_obj)
-    local silk_file = file_sec.open_s(silk_path, 'w')
+    local silk_file, err = file_sec.open_s(silk_path, 'w')
     if not silk_file then
-        log:error('system %s write silkconfig.json faild. %s', system_id, silk_path)
+        log:error('system %s write silkconfig.json faild. %s, err: %s', system_id, silk_path, err)
         return prop_def.E_ERR
     end
 
@@ -1113,9 +1113,9 @@ local function read_file_prepare(file_selector, file_path, data_opt)
         log:error('read_file_prepare: file path is invalid.')
         return bios_enum.BiosErrCode.BIOS_ERR_FM_FAIL:value()
     end
-    local file = file_sec.open_s(file_path, 'rb')
+    local file, err = file_sec.open_s(file_path, 'rb')
     if not file then
-        log:error('read_file_prepare: open %s file failed.', file_selector)
+        log:error('read_file_prepare: open %s file failed. err: %s', file_selector, err)
         return bios_enum.BiosErrCode.BIOS_ERR_FM_FAIL:value()
     end
     local file_string = file:read('*a')
@@ -2264,21 +2264,22 @@ function bios_service:write_firmware_data_to_bmc(req, src_data, data_real_len, c
     end
 
     if not self.upg_fw_file then
+        local err
         if data_opt:get_offset() == 0 then
             -- 第一帧创建文件，其他使用追加
             utils.remove_file(prop_def.UPLOAD_INSIDE_FW_HPM_NAME)
-            self.upg_fw_file = file_sec.open_s(prop_def.UPLOAD_INSIDE_FW_HPM_NAME, 'w+')
+            self.upg_fw_file, err = file_sec.open_s(prop_def.UPLOAD_INSIDE_FW_HPM_NAME, 'w+')
             if not self.upg_fw_file then
-                log:error('create image hpm fail')
+                log:error('create image hpm fail, err: %s', err)
                 return msg.WriteFileToBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_FM_FAIL:value(), manu_id, '')
             end
             utils_core.chmod_s(prop_def.UPLOAD_INSIDE_FW_HPM_NAME,
                 utils.S_IRUSR | utils.S_IWUSR | utils.S_IRGRP) -- 修改权限为640
             log:info('[bios] write_firmware_data_to_bmc, open w+ mode.')
         else
-            self.upg_fw_file = file_sec.open_s(prop_def.UPLOAD_INSIDE_FW_HPM_NAME, 'a+')
+            self.upg_fw_file, err = file_sec.open_s(prop_def.UPLOAD_INSIDE_FW_HPM_NAME, 'a+')
             if not self.upg_fw_file then
-                log:error('open image hpm fail, offset: (%d)', data_opt:get_offset())
+                log:error('open image hpm fail, offset: (%d), err: %s', data_opt:get_offset(), err)
                 return msg.WriteFileToBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_FM_FAIL:value(), manu_id, '')
             end
             log:info('[bios] write_firmware_data_to_bmc, open a+ mode.')
