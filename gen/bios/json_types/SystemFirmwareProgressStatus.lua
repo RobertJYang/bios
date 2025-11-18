@@ -106,8 +106,8 @@ end
 SystemFirmwareProgressStatus.KBCError = TKBCError
 
 SystemFirmwareProgressStatus.interface = mdb.register_interface('bmc.kepler.Systems.SystemFirmwareProgress.Status', {
-    KBCError = {'y', {'EMIT_CHANGE'}, true, nil, false},
-    VideoError = {'y', {'EMIT_CHANGE'}, true, nil, false}
+    KBCError = {'y', {'EMIT_CHANGE'}, true, nil},
+    VideoError = {'y', {'EMIT_CHANGE'}, true, nil}
 }, {}, {})
 
 return SystemFirmwareProgressStatus

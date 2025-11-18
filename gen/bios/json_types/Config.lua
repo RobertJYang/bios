@@ -13,144 +13,118 @@ local mdb = require 'mc.mdb'
 
 local Config = {}
 
----@class Config.MeasureControlPolicy
----@field MeasureControlPolicy boolean
-local TMeasureControlPolicy = {}
-TMeasureControlPolicy.__index = TMeasureControlPolicy
-TMeasureControlPolicy.group = {}
+---@class Config.SetStandardDigestRsp
+local TSetStandardDigestRsp = {}
+TSetStandardDigestRsp.__index = TSetStandardDigestRsp
+TSetStandardDigestRsp.group = {}
 
-local function TMeasureControlPolicy_from_obj(obj)
-    return setmetatable(obj, TMeasureControlPolicy)
+local function TSetStandardDigestRsp_from_obj(obj)
+    return setmetatable(obj, TSetStandardDigestRsp)
 end
 
-function TMeasureControlPolicy.new(MeasureControlPolicy)
-    return TMeasureControlPolicy_from_obj({MeasureControlPolicy = MeasureControlPolicy})
+function TSetStandardDigestRsp.new()
+    return TSetStandardDigestRsp_from_obj({})
 end
----@param obj Config.MeasureControlPolicy
-function TMeasureControlPolicy:init_from_obj(obj)
-    self.MeasureControlPolicy = obj.MeasureControlPolicy
-end
+---@param obj Config.SetStandardDigestRsp
+function TSetStandardDigestRsp:init_from_obj(obj)
 
-function TMeasureControlPolicy:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TMeasureControlPolicy.group)
 end
 
-TMeasureControlPolicy.from_obj = TMeasureControlPolicy_from_obj
+function TSetStandardDigestRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TSetStandardDigestRsp.group)
+end
 
-TMeasureControlPolicy.proto_property = {'MeasureControlPolicy'}
+TSetStandardDigestRsp.from_obj = TSetStandardDigestRsp_from_obj
 
-TMeasureControlPolicy.default = {false}
+TSetStandardDigestRsp.proto_property = {}
 
-TMeasureControlPolicy.struct = {{name = 'MeasureControlPolicy', is_array = false, struct = nil}}
+TSetStandardDigestRsp.default = {}
 
-function TMeasureControlPolicy:validate(prefix, errs, need_convert)
+TSetStandardDigestRsp.struct = {}
+
+function TSetStandardDigestRsp:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'MeasureControlPolicy', self.MeasureControlPolicy, 'bool', false, errs, need_convert)
-
-    TMeasureControlPolicy:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TMeasureControlPolicy.proto_property, errs, need_convert)
+    TSetStandardDigestRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TSetStandardDigestRsp.proto_property, errs, need_convert)
     return self
 end
 
-function TMeasureControlPolicy:unpack(_)
-    return self.MeasureControlPolicy
+function TSetStandardDigestRsp:unpack(_)
 end
 
-Config.MeasureControlPolicy = TMeasureControlPolicy
+Config.SetStandardDigestRsp = TSetStandardDigestRsp
 
----@class Config.MeasureEnable
----@field MeasureEnable boolean
-local TMeasureEnable = {}
-TMeasureEnable.__index = TMeasureEnable
-TMeasureEnable.group = {}
+---@class Config.SetStandardDigestReq
+---@field HostingSystemId integer
+---@field VMIds string[]
+---@field MeasureObject string
+---@field StandardDigest string
+local TSetStandardDigestReq = {}
+TSetStandardDigestReq.__index = TSetStandardDigestReq
+TSetStandardDigestReq.group = {}
 
-local function TMeasureEnable_from_obj(obj)
-    return setmetatable(obj, TMeasureEnable)
+local function TSetStandardDigestReq_from_obj(obj)
+    return setmetatable(obj, TSetStandardDigestReq)
 end
 
-function TMeasureEnable.new(MeasureEnable)
-    return TMeasureEnable_from_obj({MeasureEnable = MeasureEnable})
+function TSetStandardDigestReq.new(HostingSystemId, VMIds, MeasureObject, StandardDigest)
+    return TSetStandardDigestReq_from_obj({
+        HostingSystemId = HostingSystemId,
+        VMIds = VMIds,
+        MeasureObject = MeasureObject,
+        StandardDigest = StandardDigest
+    })
 end
----@param obj Config.MeasureEnable
-function TMeasureEnable:init_from_obj(obj)
-    self.MeasureEnable = obj.MeasureEnable
+---@param obj Config.SetStandardDigestReq
+function TSetStandardDigestReq:init_from_obj(obj)
+    self.HostingSystemId = obj.HostingSystemId
+    self.VMIds = obj.VMIds
+    self.MeasureObject = obj.MeasureObject
+    self.StandardDigest = obj.StandardDigest
 end
 
-function TMeasureEnable:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TMeasureEnable.group)
+function TSetStandardDigestReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TSetStandardDigestReq.group)
 end
 
-TMeasureEnable.from_obj = TMeasureEnable_from_obj
+TSetStandardDigestReq.from_obj = TSetStandardDigestReq_from_obj
 
-TMeasureEnable.proto_property = {'MeasureEnable'}
+TSetStandardDigestReq.proto_property = {'HostingSystemId', 'VMIds', 'MeasureObject', 'StandardDigest'}
 
-TMeasureEnable.default = {false}
+TSetStandardDigestReq.default = {0, {}, '', ''}
 
-TMeasureEnable.struct = {{name = 'MeasureEnable', is_array = false, struct = nil}}
+TSetStandardDigestReq.struct = {
+    {name = 'HostingSystemId', is_array = false, struct = nil}, {name = 'VMIds', is_array = true, struct = nil},
+    {name = 'MeasureObject', is_array = false, struct = nil}, {name = 'StandardDigest', is_array = false, struct = nil}
+}
 
-function TMeasureEnable:validate(prefix, errs, need_convert)
+function TSetStandardDigestReq:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'MeasureEnable', self.MeasureEnable, 'bool', false, errs, need_convert)
+    validate.Optional(prefix .. 'HostingSystemId', self.HostingSystemId, 'uint8', false, errs, need_convert)
+    validate.OptionalArray(prefix .. 'VMIds', self.VMIds, 'string', false, errs, need_convert)
+    validate.Optional(prefix .. 'MeasureObject', self.MeasureObject, 'string', false, errs, need_convert)
+    validate.Optional(prefix .. 'StandardDigest', self.StandardDigest, 'string', false, errs, need_convert)
 
-    TMeasureEnable:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TMeasureEnable.proto_property, errs, need_convert)
+    if self.MeasureObject ~= nil then
+        validate.Enum(prefix .. 'MeasureObject', self.MeasureObject, '',
+            {'Bios', 'Shim', 'Grub', 'Grub.Cfg', 'Kernel', 'Initrd'}, errs, need_convert)
+    end
+    if self.StandardDigest ~= nil then
+        validate.lens(prefix .. 'StandardDigest', self.StandardDigest, 64, 64, errs, need_convert)
+    end
+
+    TSetStandardDigestReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TSetStandardDigestReq.proto_property, errs, need_convert)
     return self
 end
 
-function TMeasureEnable:unpack(_)
-    return self.MeasureEnable
+function TSetStandardDigestReq:unpack(_)
+    return self.HostingSystemId, self.VMIds, self.MeasureObject, self.StandardDigest
 end
 
-Config.MeasureEnable = TMeasureEnable
-
----@class Config.TrustedCenterServerAddr
----@field TrustedCenterServerAddr string
-local TTrustedCenterServerAddr = {}
-TTrustedCenterServerAddr.__index = TTrustedCenterServerAddr
-TTrustedCenterServerAddr.group = {}
-
-local function TTrustedCenterServerAddr_from_obj(obj)
-    return setmetatable(obj, TTrustedCenterServerAddr)
-end
-
-function TTrustedCenterServerAddr.new(TrustedCenterServerAddr)
-    return TTrustedCenterServerAddr_from_obj({TrustedCenterServerAddr = TrustedCenterServerAddr})
-end
----@param obj Config.TrustedCenterServerAddr
-function TTrustedCenterServerAddr:init_from_obj(obj)
-    self.TrustedCenterServerAddr = obj.TrustedCenterServerAddr
-end
-
-function TTrustedCenterServerAddr:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TTrustedCenterServerAddr.group)
-end
-
-TTrustedCenterServerAddr.from_obj = TTrustedCenterServerAddr_from_obj
-
-TTrustedCenterServerAddr.proto_property = {'TrustedCenterServerAddr'}
-
-TTrustedCenterServerAddr.default = {''}
-
-TTrustedCenterServerAddr.struct = {{name = 'TrustedCenterServerAddr', is_array = false, struct = nil}}
-
-function TTrustedCenterServerAddr:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    validate.Optional(prefix .. 'TrustedCenterServerAddr', self.TrustedCenterServerAddr, 'string', false, errs,
-        need_convert)
-
-    TTrustedCenterServerAddr:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TTrustedCenterServerAddr.proto_property, errs, need_convert)
-    return self
-end
-
-function TTrustedCenterServerAddr:unpack(_)
-    return self.TrustedCenterServerAddr
-end
-
-Config.TrustedCenterServerAddr = TTrustedCenterServerAddr
+Config.SetStandardDigestReq = TSetStandardDigestReq
 
 ---@class Config.RefreshComponentStandardDigestRsp
 local TRefreshComponentStandardDigestRsp = {}
@@ -422,15 +396,17 @@ end
 Config.RefreshBIOSDigestReq = TRefreshBIOSDigestReq
 
 Config.interface = mdb.register_interface('bmc.kepler.Managers.TPCM.Config', {
-    TrustedCenterServerAddr = {'s', {'EMIT_CHANGE'}, false, nil, false},
-    MeasureEnable = {'b', {'EMIT_CHANGE'}, false, nil, false},
-    MeasureControlPolicy = {'b', {'EMIT_CHANGE'}, false, nil, false}
+    TrustedCenterServerAddr = {'s', {['emitsChangedSignal'] = 'true'}, false, nil},
+    MeasureEnable = {'b', {['emitsChangedSignal'] = 'true'}, false, nil},
+    MeasureControlPolicy = {'b', {['emitsChangedSignal'] = 'true'}, false, nil},
+    vTPCMSupported = {'b', {['emitsChangedSignal'] = 'false'}, true, nil}
 }, {
     RefreshBIOSDigest = {'a{ss}', 'y', TRefreshBIOSDigestReq, TRefreshBIOSDigestRsp},
     GetTsbLicense = {'a{ss}', 'us', TGetTsbLicenseReq, TGetTsbLicenseRsp},
     RefreshComponentStandardDigest = {
         'a{ss}y', '', TRefreshComponentStandardDigestReq, TRefreshComponentStandardDigestRsp
-    }
+    },
+    SetStandardDigest = {'a{ss}yasss', '', TSetStandardDigestReq, TSetStandardDigestRsp}
 }, {})
 
 return Config

@@ -428,9 +428,9 @@ end
 BiosUpgradeService.ActivateFirmwareReq = TActivateFirmwareReq
 
 BiosUpgradeService.interface = mdb.register_interface('bmc.kepler.Systems.BiosUpgradeService', {
-    PreserveConfigEnabled = {'b', {}, false, true, false},
-    ActivatedStatus = {'y', {}, true, 0, false},
-    FirmwareEffectiveStatus = {'y', {}, true, 3, false}
+    PreserveConfigEnabled = {'b', {}, false, true},
+    ActivatedStatus = {'y', {}, true, 0},
+    FirmwareEffectiveStatus = {'y', {}, true, 3}
 }, {
     ActivateFirmware = {'a{ss}as', '', TActivateFirmwareReq, TActivateFirmwareRsp},
     ExportBiosFirmware = {'a{ss}', 'u', TExportBiosFirmwareReq, TExportBiosFirmwareRsp},

@@ -71,9 +71,11 @@ function BiosDBDatabasePoweroff:delete(table, ...)
     return self.db:delete(table, ...)
 end
 
-function BiosDBDatabasePoweroff:exec(...) return self.db:exec(...) end
+function BiosDBDatabasePoweroff:exec(...)
+    return self.db:exec(...)
+end
 
-db_selector["poweroff"] = BiosDBDatabasePoweroff.new
+db_selector['poweroff'] = BiosDBDatabasePoweroff.new
 
 ---@class SystemInfoTableTable: Table
 ---@field SystemId FieldBase
@@ -114,21 +116,27 @@ function BiosDBDatabaseReset.new(path, datas)
     return setmetatable(obj, BiosDBDatabaseReset)
 end
 
-function BiosDBDatabaseReset:select(table, ...) return
-    self.db:select(table, ...) end
+function BiosDBDatabaseReset:select(table, ...)
+    return self.db:select(table, ...)
+end
 
-function BiosDBDatabaseReset:update(table, ...) return
-    self.db:update(table, ...) end
+function BiosDBDatabaseReset:update(table, ...)
+    return self.db:update(table, ...)
+end
 
-function BiosDBDatabaseReset:insert(table, ...) return
-    self.db:insert(table, ...) end
+function BiosDBDatabaseReset:insert(table, ...)
+    return self.db:insert(table, ...)
+end
 
-function BiosDBDatabaseReset:delete(table, ...) return
-    self.db:delete(table, ...) end
+function BiosDBDatabaseReset:delete(table, ...)
+    return self.db:delete(table, ...)
+end
 
-function BiosDBDatabaseReset:exec(...) return self.db:exec(...) end
+function BiosDBDatabaseReset:exec(...)
+    return self.db:exec(...)
+end
 
-db_selector["reset"] = BiosDBDatabaseReset.new
+db_selector['reset'] = BiosDBDatabaseReset.new
 
 local BiosDBDatabase = {}
 BiosDBDatabase.__index = BiosDBDatabase

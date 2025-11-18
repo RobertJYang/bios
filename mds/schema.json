@@ -358,7 +358,8 @@
                         {
                             "options": {
                                 "emitsChangedSignal": "const"
-                            }
+                            },
+                            "example": 30
                         }
                     ]
                 },
@@ -370,7 +371,8 @@
                         {
                             "options": {
                                 "emitsChangedSignal": "false"
-                            }
+                            },
+                            "example": 111
                         }
                     ]
                 },
@@ -378,6 +380,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U32"
+                        },
+                        {
+                            "example": 4294967295
                         }
                     ]
                 },

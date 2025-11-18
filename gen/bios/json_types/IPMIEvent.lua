@@ -152,9 +152,9 @@ end
 IPMIEvent.SensorType = TSensorType
 
 IPMIEvent.interface = mdb.register_interface('bmc.kepler.Systems.IPMIEvent', {
-    SensorType = {'y', {'CONST'}, true, 31, false},
-    ReadingType = {'y', {}, true, 111, false},
-    EventData = {'u', nil, true, 4294967295, false}
+    SensorType = {'y', {'CONST'}, true, 31},
+    ReadingType = {'y', {}, true, 111},
+    EventData = {'u', nil, true, 4294967295}
 }, {}, {})
 
 return IPMIEvent

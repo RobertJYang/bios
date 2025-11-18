@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.64] - 2025-11-18
+使用最新模版 支持自动生成代码
+
 ## [1.80.63] - 2025-11-12
 bios 打开文件失败，日志添加具体错误信息
 

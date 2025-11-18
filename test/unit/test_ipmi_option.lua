@@ -361,19 +361,23 @@ function test_ipmi_option:test_set_in_progress()
     local context = {['ChanType'] = 1}
     local boot_progress_cfg = boot_progress.new(construct_db_obj())
     -- 1、测试设置BOOTOPTION_SET_COMPLETE情况
-    local res = boot_progress_cfg:set_info(construct_flag_bin(0x00), context)
+    local bin_data = bs_util.unit_arr_to_bin({[0] = 0x00})
+    local res = boot_progress_cfg:set_info(bin_data, context)
     valid_boot_info(res, boot_progress_cfg, 0x00)
 
     -- 2、测试设置BOOTOPTION_SET_INPROGRESS情况
-    res = boot_progress_cfg:set_info(construct_flag_bin(0x01), context)
+    bin_data = bs_util.unit_arr_to_bin({[0] = 0x01})
+    res = boot_progress_cfg:set_info(bin_data, context)
     valid_boot_info(res, boot_progress_cfg, 0x01)
 
     -- 3、测试非法取值
-    res = boot_progress_cfg:set_info(construct_flag_bin(0x03), context)
+    bin_data = bs_util.unit_arr_to_bin({[0] = 0x03})
+    res = boot_progress_cfg:set_info(bin_data, context)
     lu.assertEquals(res, boot_def.COMP_CODE_OUTOF_RANGE)
 
     -- 4、测试设置非法情况:再次设置BOOTOPTION_SET_INPROGRESS
-    res = boot_progress_cfg:set_info(construct_flag_bin(0x01), context)
+    bin_data = bs_util.unit_arr_to_bin({[0] =0x01})
+    res = boot_progress_cfg:set_info(bin_data, context)
     lu.assertEquals(res, boot_def.COMP_CODE_SET_IN_PROGRESS)
 end
 
@@ -382,7 +386,8 @@ function test_ipmi_option:test_service_partition_selector()
     local context = {['ChanType'] = 1}
     local boot_partition_selector_cfg = boot_partition_selector.new(construct_db_obj())
     -- 1、测试设置0x66情况
-    local res = boot_partition_selector_cfg:set_info(construct_flag_bin(0x66), context)
+    local bin_data = bs_util.unit_arr_to_bin({[0] =0x66})
+    local res = boot_partition_selector_cfg:set_info(bin_data, context)
     valid_boot_info(res, boot_partition_selector_cfg, 0x66)
 end
 
@@ -391,7 +396,8 @@ function test_ipmi_option:test_service_partition_scan()
     local context = {['ChanType'] = 1}
     local boot_partition_scan_cfg = boot_partition_scan.new(construct_db_obj())
     -- 1、测试设置0x66情况
-    local res = boot_partition_scan_cfg:set_info(construct_flag_bin(0x66), context)
+    local bin_data = bs_util.unit_arr_to_bin({[0] =0x66})
+    local res = boot_partition_scan_cfg:set_info(bin_data, context)
     valid_boot_info(res, boot_partition_scan_cfg, 0x66)
 end
 
@@ -400,11 +406,13 @@ function test_ipmi_option:test_boot_flag_valid_bit_clearing()
     local context = {['ChanType'] = 1}
     local boot_flag_valid_cfg = boot_flag_valid.new(construct_db_obj())
     -- 1、测试设置0x66情况, auto clear valid功能打开
-    local res = boot_flag_valid_cfg:set_info(construct_flag_bin(0x66), context)
+    local bin_data = bs_util.unit_arr_to_bin({[0] =0x66})
+    local res = boot_flag_valid_cfg:set_info(bin_data, context)
     valid_boot_info(res, boot_flag_valid_cfg, 0x66)
     lu.assertEquals(boot_flag_valid_cfg:auto_clear_valid(), true)
     -- 2、测试0x08情况, auto clear valid功能关闭
-    res = boot_flag_valid_cfg:set_info(construct_flag_bin(0x08), context)
+    local bin_data = bs_util.unit_arr_to_bin({[0] =0x08})
+    res = boot_flag_valid_cfg:set_info(bin_data, context)
     valid_boot_info(res, boot_flag_valid_cfg, 0x08)
     lu.assertEquals(boot_flag_valid_cfg:auto_clear_valid(), false)
 end

@@ -24,7 +24,7 @@ end
 
 local BiosTypes = require 'bios.json_types.Bios'
 local RetirementTypes = require 'bios.json_types.Retirement'
-local PropertiesTypes = require 'bios.json_types.Properties'
+local PropertiesTypes = require 'mdb.bmc.kepler.Object.PropertiesInterface'
 local SmBiosTypes = require 'bios.json_types.SmBios'
 local BootOptionsTypes = require 'bios.json_types.BootOptions'
 local SecureBootOptionsTypes = require 'bios.json_types.SecureBootOptions'

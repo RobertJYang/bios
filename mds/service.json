@@ -1,13 +1,13 @@
 {
     "name": "bios",
-    "version": "1.80.63",
+    "version": "1.80.64",
     "type": "application",
     "deployConfig": "ras.service",
     "author": "Huawei",
     "license": "Mulan PSL v2",
     "description": "bios management component",
-    "codegen_policy":{
-        "version": "18"
+    "codeGenPolicy":{
+        "version": "20"
     },
     "options": {
         "chipv2_enable":{
@@ -177,6 +177,11 @@
             "properties": {}
         },
         {
+            "path": "/bmc/kepler/Systems/:Id/BootOptions",
+            "interface": "bmc.kepler.Systems.BootOptions",
+            "properties": {}
+        },
+        {
             "path": "*",
             "interface": "bmc.kepler.Managers.Package",
             "properties": {}
@@ -195,7 +200,7 @@
             "path": "*",
             "interface": "bmc.kepler.SystemControl",
             "properties": {}
-        },
+        },        
         {
             "path": "*",
             "interface": "bmc.kepler.UpdateService.FirmwareMatchRules",
