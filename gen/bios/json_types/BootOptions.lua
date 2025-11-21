@@ -25,45 +25,34 @@ end
 
 function TPreviousBootSourceOverrideTarget.new(PreviousBootSourceOverrideTarget)
     return TPreviousBootSourceOverrideTarget_from_obj({
-        PreviousBootSourceOverrideTarget = PreviousBootSourceOverrideTarget or
-            [=[]=]
+        PreviousBootSourceOverrideTarget = PreviousBootSourceOverrideTarget or [=[]=]
     })
 end
 ---@param obj BootOptions.PreviousBootSourceOverrideTarget
 function TPreviousBootSourceOverrideTarget:init_from_obj(obj)
-    self.PreviousBootSourceOverrideTarget =
-        obj.PreviousBootSourceOverrideTarget or [=[]=]
+    self.PreviousBootSourceOverrideTarget = obj.PreviousBootSourceOverrideTarget or [=[]=]
 end
 
 function TPreviousBootSourceOverrideTarget:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs,
-                                    TPreviousBootSourceOverrideTarget.group)
+    utils.remove_obj_error_property(obj, errs, TPreviousBootSourceOverrideTarget.group)
 end
 
-TPreviousBootSourceOverrideTarget.from_obj =
-    TPreviousBootSourceOverrideTarget_from_obj
+TPreviousBootSourceOverrideTarget.from_obj = TPreviousBootSourceOverrideTarget_from_obj
 
-TPreviousBootSourceOverrideTarget.proto_property = {
-    'PreviousBootSourceOverrideTarget'
-}
+TPreviousBootSourceOverrideTarget.proto_property = {'PreviousBootSourceOverrideTarget'}
 
 TPreviousBootSourceOverrideTarget.default = {''}
 
-TPreviousBootSourceOverrideTarget.struct = {
-    {name = 'PreviousBootSourceOverrideTarget', is_array = false, struct = nil}
-}
+TPreviousBootSourceOverrideTarget.struct = {{name = 'PreviousBootSourceOverrideTarget', is_array = false, struct = nil}}
 
 function TPreviousBootSourceOverrideTarget:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'PreviousBootSourceOverrideTarget',
-                      self.PreviousBootSourceOverrideTarget, "string", true,
-                      errs, need_convert)
+    validate.Optional(prefix .. 'PreviousBootSourceOverrideTarget', self.PreviousBootSourceOverrideTarget, 'string',
+        true, errs, need_convert)
 
     TPreviousBootSourceOverrideTarget:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self,
-                                 TPreviousBootSourceOverrideTarget.proto_property,
-                                 errs, need_convert)
+    validate.CheckUnknowProperty(self, TPreviousBootSourceOverrideTarget.proto_property, errs, need_convert)
     return self
 end
 
@@ -84,8 +73,7 @@ local function TBootOptionPolicy_from_obj(obj)
 end
 
 function TBootOptionPolicy.new(BootOptionPolicy)
-    return
-        TBootOptionPolicy_from_obj({BootOptionPolicy = BootOptionPolicy or 0})
+    return TBootOptionPolicy_from_obj({BootOptionPolicy = BootOptionPolicy or 0})
 end
 ---@param obj BootOptions.BootOptionPolicy
 function TBootOptionPolicy:init_from_obj(obj)
@@ -102,23 +90,21 @@ TBootOptionPolicy.proto_property = {'BootOptionPolicy'}
 
 TBootOptionPolicy.default = {0}
 
-TBootOptionPolicy.struct = {
-    {name = 'BootOptionPolicy', is_array = false, struct = nil}
-}
+TBootOptionPolicy.struct = {{name = 'BootOptionPolicy', is_array = false, struct = nil}}
 
 function TBootOptionPolicy:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'BootOptionPolicy', self.BootOptionPolicy,
-                      "uint8", false, errs, need_convert)
+    validate.Optional(prefix .. 'BootOptionPolicy', self.BootOptionPolicy, 'uint8', false, errs, need_convert)
 
     TBootOptionPolicy:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TBootOptionPolicy.proto_property, errs,
-                                 need_convert)
+    validate.CheckUnknowProperty(self, TBootOptionPolicy.proto_property, errs, need_convert)
     return self
 end
 
-function TBootOptionPolicy:unpack(_) return self.BootOptionPolicy end
+function TBootOptionPolicy:unpack(_)
+    return self.BootOptionPolicy
+end
 
 BootOptions.BootOptionPolicy = TBootOptionPolicy
 
@@ -1370,15 +1356,15 @@ end
 BootOptions.ShieldIpmiModifyBootModeSupportReq = TShieldIpmiModifyBootModeSupportReq
 
 BootOptions.interface = mdb.register_interface('bmc.kepler.Systems.BootOptions', {
-    BootSourceOverrideMode = {'s', nil, true, 'UEFI', false},
-    BootSourceOverrideEnabled = {'s', nil, true, 'Disabled', false},
-    BootSourceOverrideTarget = {'s', nil, true, 'HDD', false},
-    BootOptionReference = {'as', nil, true, nil, false},
-    BootOrder = {'as', nil, true, nil, false},
-    BootModeSupport = {'b', nil, true, true, false},
-    BootModeIpmiSettable = {'b', nil, true, true, false},
-    BootOptionPolicy = {'y', nil, false, 0, false},
-    PreviousBootSourceOverrideTarget = {'s', nil, true, '', false}
+    BootSourceOverrideMode = {'s', nil, true, 'UEFI'},
+    BootSourceOverrideEnabled = {'s', nil, true, 'Disabled'},
+    BootSourceOverrideTarget = {'s', nil, true, 'HDD'},
+    BootOptionReference = {'as', nil, true, nil},
+    BootOrder = {'as', nil, true, nil},
+    BootModeSupport = {'b', nil, true, true},
+    BootModeIpmiSettable = {'b', nil, true, true},
+    BootOptionPolicy = {'y', {}, false, 0},
+    PreviousBootSourceOverrideTarget = {'s', {}, true, ''}
 }, {
     ShieldIpmiModifyBootModeSupport = {
         'a{ss}b', 'i', TShieldIpmiModifyBootModeSupportReq, TShieldIpmiModifyBootModeSupportRsp

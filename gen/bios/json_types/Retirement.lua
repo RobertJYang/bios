@@ -586,13 +586,13 @@ end
 Retirement.GetReportRsp = TGetReportRsp
 
 Retirement.interface = mdb.register_interface('bmc.kepler.LifeCycle.Retirement', {
-    Media = {'s', {}, true, nil, false},
-    Source = {'s', {}, true, nil, false},
-    Description = {'s', {}, true, nil, false},
-    Method = {'s', {}, true, nil, false},
-    Result = {'s', {}, true, nil, false},
-    Progress = {'y', {}, true, nil, false},
-    State = {'s', nil, true, 'Idle', false}
+    Media = {'s', {}, true, nil},
+    Source = {'s', {}, true, nil},
+    Description = {'s', {}, true, nil},
+    Method = {'s', {}, true, nil},
+    Result = {'s', {}, true, nil},
+    Progress = {'y', {}, true, nil},
+    State = {'s', nil, true, 'Idle'}
 }, {DataWipe = {'a{ss}', '', TDataWipeReq, TDataWipeRsp}, GetReport = {'a{ss}', 'a{ss}', TGetReportReq, TGetReportRsp}},
     {})
 

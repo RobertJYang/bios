@@ -40,38 +40,29 @@ function TGetSystemFirmwareVersionReq:init_from_obj(obj)
 end
 
 function TGetSystemFirmwareVersionReq:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs,
-                                    TGetSystemFirmwareVersionReq.group)
+    utils.remove_obj_error_property(obj, errs, TGetSystemFirmwareVersionReq.group)
 end
 
 TGetSystemFirmwareVersionReq.from_obj = TGetSystemFirmwareVersionReq_from_obj
 
-TGetSystemFirmwareVersionReq.proto_property = {
-    'GetOption', 'SetSelector', 'BlockSelector'
-}
+TGetSystemFirmwareVersionReq.proto_property = {'GetOption', 'SetSelector', 'BlockSelector'}
 
 TGetSystemFirmwareVersionReq.default = {0, 0, 0}
 
 TGetSystemFirmwareVersionReq.struct = {
-    {name = 'GetOption', is_array = false, struct = nil},
-    {name = 'SetSelector', is_array = false, struct = nil},
+    {name = 'GetOption', is_array = false, struct = nil}, {name = 'SetSelector', is_array = false, struct = nil},
     {name = 'BlockSelector', is_array = false, struct = nil}
 }
 
 function TGetSystemFirmwareVersionReq:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'GetOption', self.GetOption, "uint8", false,
-                      errs, need_convert)
-    validate.Optional(prefix .. 'SetSelector', self.SetSelector, "uint8", false,
-                      errs, need_convert)
-    validate.Optional(prefix .. 'BlockSelector', self.BlockSelector, "uint8",
-                      false, errs, need_convert)
+    validate.Optional(prefix .. 'GetOption', self.GetOption, 'uint8', false, errs, need_convert)
+    validate.Optional(prefix .. 'SetSelector', self.SetSelector, 'uint8', false, errs, need_convert)
+    validate.Optional(prefix .. 'BlockSelector', self.BlockSelector, 'uint8', false, errs, need_convert)
 
     TGetSystemFirmwareVersionReq:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self,
-                                 TGetSystemFirmwareVersionReq.proto_property,
-                                 errs, need_convert)
+    validate.CheckUnknowProperty(self, TGetSystemFirmwareVersionReq.proto_property, errs, need_convert)
     return self
 end
 
@@ -79,8 +70,7 @@ function TGetSystemFirmwareVersionReq:unpack(_)
     return self.GetOption, self.SetSelector, self.BlockSelector
 end
 
-GetSystemFirmwareVersion.GetSystemFirmwareVersionReq =
-    TGetSystemFirmwareVersionReq
+GetSystemFirmwareVersion.GetSystemFirmwareVersionReq = TGetSystemFirmwareVersionReq
 
 ---@class BiosIpmiCmds.GetSystemFirmwareVersionRsp
 ---@field CompletionCode integer
@@ -94,8 +84,7 @@ local function TGetSystemFirmwareVersionRsp_from_obj(obj)
     return setmetatable(obj, TGetSystemFirmwareVersionRsp)
 end
 
-function TGetSystemFirmwareVersionRsp.new(CompletionCode, ParameterRevision,
-                                          Info)
+function TGetSystemFirmwareVersionRsp.new(CompletionCode, ParameterRevision, Info)
     return TGetSystemFirmwareVersionRsp_from_obj({
         CompletionCode = CompletionCode,
         ParameterRevision = ParameterRevision,
@@ -110,38 +99,29 @@ function TGetSystemFirmwareVersionRsp:init_from_obj(obj)
 end
 
 function TGetSystemFirmwareVersionRsp:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs,
-                                    TGetSystemFirmwareVersionRsp.group)
+    utils.remove_obj_error_property(obj, errs, TGetSystemFirmwareVersionRsp.group)
 end
 
 TGetSystemFirmwareVersionRsp.from_obj = TGetSystemFirmwareVersionRsp_from_obj
 
-TGetSystemFirmwareVersionRsp.proto_property = {
-    'CompletionCode', 'ParameterRevision', 'Info'
-}
+TGetSystemFirmwareVersionRsp.proto_property = {'CompletionCode', 'ParameterRevision', 'Info'}
 
 TGetSystemFirmwareVersionRsp.default = {0, 0, ''}
 
 TGetSystemFirmwareVersionRsp.struct = {
     {name = 'CompletionCode', is_array = false, struct = nil},
-    {name = 'ParameterRevision', is_array = false, struct = nil},
-    {name = 'Info', is_array = false, struct = nil}
+    {name = 'ParameterRevision', is_array = false, struct = nil}, {name = 'Info', is_array = false, struct = nil}
 }
 
 function TGetSystemFirmwareVersionRsp:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'CompletionCode', self.CompletionCode, "uint8",
-                      false, errs, need_convert)
-    validate.Optional(prefix .. 'ParameterRevision', self.ParameterRevision,
-                      "uint8", false, errs, need_convert)
-    validate.Optional(prefix .. 'Info', self.Info, "string", false, errs,
-                      need_convert)
+    validate.Optional(prefix .. 'CompletionCode', self.CompletionCode, 'uint8', false, errs, need_convert)
+    validate.Optional(prefix .. 'ParameterRevision', self.ParameterRevision, 'uint8', false, errs, need_convert)
+    validate.Optional(prefix .. 'Info', self.Info, 'string', false, errs, need_convert)
 
     TGetSystemFirmwareVersionRsp:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self,
-                                 TGetSystemFirmwareVersionRsp.proto_property,
-                                 errs, need_convert)
+    validate.CheckUnknowProperty(self, TGetSystemFirmwareVersionRsp.proto_property, errs, need_convert)
     return self
 end
 
@@ -149,7 +129,6 @@ function TGetSystemFirmwareVersionRsp:unpack(_)
     return self.CompletionCode, self.ParameterRevision, self.Info
 end
 
-GetSystemFirmwareVersion.GetSystemFirmwareVersionRsp =
-    TGetSystemFirmwareVersionRsp
+GetSystemFirmwareVersion.GetSystemFirmwareVersionRsp = TGetSystemFirmwareVersionRsp
 
 return GetSystemFirmwareVersion

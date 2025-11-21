@@ -384,8 +384,8 @@ end
 SecureBootOptions.ImportCertificateReq = TImportCertificateReq
 
 SecureBootOptions.interface = mdb.register_interface('bmc.kepler.Systems.SecureBootOptions', {
-    SystemId = {'y', nil, true, nil, false},
-    CertificateExpired = {'y', nil, true, 0, false}
+    SystemId = {'y', nil, true, nil},
+    CertificateExpired = {'y', nil, true, 0}
 }, {
     ImportCertificate = {'a{ss}sss', '', TImportCertificateReq, TImportCertificateRsp},
     ResetCertificate = {'a{ss}ss', '', TResetCertificateReq, TResetCertificateRsp},

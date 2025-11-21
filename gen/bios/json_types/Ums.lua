@@ -13,98 +13,6 @@ local mdb = require 'mc.mdb'
 
 local Ums = {}
 
----@class Ums.Enabled
----@field Enabled boolean
-local TEnabled = {}
-TEnabled.__index = TEnabled
-TEnabled.group = {}
-
-local function TEnabled_from_obj(obj)
-    return setmetatable(obj, TEnabled)
-end
-
-function TEnabled.new(Enabled)
-    return TEnabled_from_obj({Enabled = Enabled})
-end
----@param obj Ums.Enabled
-function TEnabled:init_from_obj(obj)
-    self.Enabled = obj.Enabled
-end
-
-function TEnabled:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TEnabled.group)
-end
-
-TEnabled.from_obj = TEnabled_from_obj
-
-TEnabled.proto_property = {'Enabled'}
-
-TEnabled.default = {false}
-
-TEnabled.struct = {{name = 'Enabled', is_array = false, struct = nil}}
-
-function TEnabled:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    validate.Optional(prefix .. 'Enabled', self.Enabled, 'bool', false, errs, need_convert)
-
-    TEnabled:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TEnabled.proto_property, errs, need_convert)
-    return self
-end
-
-function TEnabled:unpack(_)
-    return self.Enabled
-end
-
-Ums.Enabled = TEnabled
-
----@class Ums.ConnectState
----@field ConnectState integer
-local TConnectState = {}
-TConnectState.__index = TConnectState
-TConnectState.group = {}
-
-local function TConnectState_from_obj(obj)
-    return setmetatable(obj, TConnectState)
-end
-
-function TConnectState.new(ConnectState)
-    return TConnectState_from_obj({ConnectState = ConnectState})
-end
----@param obj Ums.ConnectState
-function TConnectState:init_from_obj(obj)
-    self.ConnectState = obj.ConnectState
-end
-
-function TConnectState:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TConnectState.group)
-end
-
-TConnectState.from_obj = TConnectState_from_obj
-
-TConnectState.proto_property = {'ConnectState'}
-
-TConnectState.default = {0}
-
-TConnectState.struct = {{name = 'ConnectState', is_array = false, struct = nil}}
-
-function TConnectState:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    validate.Optional(prefix .. 'ConnectState', self.ConnectState, 'uint32', true, errs, need_convert)
-
-    TConnectState:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TConnectState.proto_property, errs, need_convert)
-    return self
-end
-
-function TConnectState:unpack(_)
-    return self.ConnectState
-end
-
-Ums.ConnectState = TConnectState
-
 ---@class Ums.DisconnectRsp
 local TDisconnectRsp = {}
 TDisconnectRsp.__index = TDisconnectRsp
@@ -286,10 +194,10 @@ end
 
 Ums.ConnectReq = TConnectReq
 
-Ums.interface = mdb.register_interface('bmc.kepler.Managers.UsbDevice.Ums', {
-    ConnectState = {'u', nil, true, nil, false},
-    Enabled = {'b', nil, false, nil, false}
-}, {Connect = {'a{ss}s', 'uu', TConnectReq, TConnectRsp}, Disconnect = {'a{ss}', '', TDisconnectReq, TDisconnectRsp}},
-    {})
+Ums.interface = mdb.register_interface('bmc.kepler.Managers.UsbDevice.Ums',
+    {ConnectState = {'u', nil, true, nil}, Enabled = {'b', nil, false, nil}}, {
+        Connect = {'a{ss}s', 'uu', TConnectReq, TConnectRsp},
+        Disconnect = {'a{ss}', '', TDisconnectReq, TDisconnectRsp}
+    }, {})
 
 return Ums

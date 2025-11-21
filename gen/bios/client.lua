@@ -39,6 +39,7 @@ local Multihost = require 'bios.json_types.Multihost'
 local Component = require 'bios.json_types.Component'
 local File = require 'bios.json_types.File'
 local Driver = require 'bios.json_types.Driver'
+local BootOptions = require 'bios.json_types.BootOptions'
 local Package = require 'bios.json_types.Package'
 local SecureBoot = require 'bios.json_types.SecureBoot'
 local CPU = require 'bios.json_types.CPU'
@@ -218,16 +219,26 @@ function bios_client:GetFirmwareInfoFirmwareInfoObject(path_params)
             '/bmc/kepler/UpdateService/FirmwareInventory/:Id', 'bmc.kepler.UpdateService.FirmwareInfo')
 end
 
+function bios_client:GetFirmwareInfoObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.UpdateService.FirmwareInfo', true,
+        {'/bmc/kepler/UpdateService/FirmwareInventory/:Id'})
+end
+
+function bios_client:ForeachFirmwareInfoObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.UpdateService.FirmwareInfo', cb, true,
+        {'/bmc/kepler/UpdateService/FirmwareInventory/:Id'})
+end
+
 function bios_client:OnFirmwareInfoInterfacesAdded(cb, path_params)
     local path_namespace = path_params and ('/bmc/kepler/UpdateService/FirmwareInventory/' .. path_params['Id']) or
-                               '/bmc/kepler/UpdateService/FirmwareInventory'
+                               '/bmc/kepler/UpdateService/FirmwareInventory/:Id'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
         'bmc.kepler.UpdateService.FirmwareInfo')
 end
 
 function bios_client:OnFirmwareInfoInterfacesRemoved(cb, path_params)
     local path_namespace = path_params and ('/bmc/kepler/UpdateService/FirmwareInventory/' .. path_params['Id']) or
-                               '/bmc/kepler/UpdateService/FirmwareInventory'
+                               '/bmc/kepler/UpdateService/FirmwareInventory/:Id'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
         cb, 'bmc.kepler.UpdateService.FirmwareInfo')
 end
@@ -238,10 +249,20 @@ function bios_client:GetFruCtrlFruCtrlObject(path_params)
             '/bmc/kepler/Systems/:SystemId/FruCtrl/:Id', 'bmc.kepler.Systems.FruCtrl')
 end
 
+function bios_client:GetFruCtrlObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.FruCtrl', true,
+        {'/bmc/kepler/Systems/:SystemId/FruCtrl/:Id'})
+end
+
+function bios_client:ForeachFruCtrlObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.FruCtrl', cb, true,
+        {'/bmc/kepler/Systems/:SystemId/FruCtrl/:Id'})
+end
+
 function bios_client:OnFruCtrlPropertiesChanged(cb, path_params)
     local path_namespace = path_params and
                                ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/FruCtrl/' .. path_params['Id']) or
-                               '/bmc/kepler/Systems'
+                               '/bmc/kepler/Systems/:SystemId/FruCtrl/:Id'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_properties_changed(self:get_bus(), path_namespace,
         cb, 'bmc.kepler.Systems.FruCtrl', {'PowerState', 'SysResetDetected'})
 end
@@ -249,7 +270,7 @@ end
 function bios_client:OnFruCtrlInterfacesAdded(cb, path_params)
     local path_namespace = path_params and
                                ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/FruCtrl/' .. path_params['Id']) or
-                               '/bmc/kepler/Systems'
+                               '/bmc/kepler/Systems/:SystemId/FruCtrl/:Id'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
         'bmc.kepler.Systems.FruCtrl')
 end
@@ -257,7 +278,7 @@ end
 function bios_client:OnFruCtrlInterfacesRemoved(cb, path_params)
     local path_namespace = path_params and
                                ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/FruCtrl/' .. path_params['Id']) or
-                               '/bmc/kepler/Systems'
+                               '/bmc/kepler/Systems/:SystemId/FruCtrl/:Id'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
         cb, 'bmc.kepler.Systems.FruCtrl')
 end
@@ -297,14 +318,23 @@ function bios_client:GetAccessorAccessorObject(path_params)
         '/bmc/kepler/Accessor/:Id', 'bmc.kepler.Accessor')
 end
 
+function bios_client:GetAccessorObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Accessor', true, {'/bmc/kepler/Accessor/:Id'})
+end
+
+function bios_client:ForeachAccessorObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Accessor', cb, true,
+        {'/bmc/kepler/Accessor/:Id'})
+end
+
 function bios_client:OnAccessorInterfacesAdded(cb, path_params)
-    local path_namespace = path_params and ('/bmc/kepler/Accessor/' .. path_params['Id']) or '/bmc/kepler/Accessor'
+    local path_namespace = path_params and ('/bmc/kepler/Accessor/' .. path_params['Id']) or '/bmc/kepler/Accessor/:Id'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
         'bmc.kepler.Accessor')
 end
 
 function bios_client:OnAccessorInterfacesRemoved(cb, path_params)
-    local path_namespace = path_params and ('/bmc/kepler/Accessor/' .. path_params['Id']) or '/bmc/kepler/Accessor'
+    local path_namespace = path_params and ('/bmc/kepler/Accessor/' .. path_params['Id']) or '/bmc/kepler/Accessor/:Id'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
         cb, 'bmc.kepler.Accessor')
 end
@@ -325,16 +355,26 @@ function bios_client:GetEventsEventsObject(path_params)
             '/bmc/kepler/Systems/:SystemId/Events', 'bmc.kepler.Systems.Events')
 end
 
+function bios_client:GetEventsObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Events', true,
+        {'/bmc/kepler/Systems/:SystemId/Events'})
+end
+
+function bios_client:ForeachEventsObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Events', cb, true,
+        {'/bmc/kepler/Systems/:SystemId/Events'})
+end
+
 function bios_client:OnEventsInterfacesAdded(cb, path_params)
     local path_namespace = path_params and ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/Events') or
-                               '/bmc/kepler/Systems'
+                               '/bmc/kepler/Systems/:SystemId/Events'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
         'bmc.kepler.Systems.Events')
 end
 
 function bios_client:OnEventsInterfacesRemoved(cb, path_params)
     local path_namespace = path_params and ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/Events') or
-                               '/bmc/kepler/Systems'
+                               '/bmc/kepler/Systems/:SystemId/Events'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
         cb, 'bmc.kepler.Systems.Events')
 end
@@ -355,10 +395,20 @@ function bios_client:GetDriveAddrInfoObject(path_params)
             '/bmc/kepler/Systems/:SystemId/Storage/Drives/:Id', 'bmc.kepler.Systems.Storage.Drive.AddrInfo')
 end
 
+function bios_client:GetAddrInfoObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Storage.Drive.AddrInfo', true,
+        {'/bmc/kepler/Systems/:SystemId/Storage/Drives/:Id'})
+end
+
+function bios_client:ForeachAddrInfoObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Storage.Drive.AddrInfo', cb, true,
+        {'/bmc/kepler/Systems/:SystemId/Storage/Drives/:Id'})
+end
+
 function bios_client:OnAddrInfoInterfacesAdded(cb, path_params)
     local path_namespace = path_params and
                                ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/Storage/Drives/' ..
-                                   path_params['Id']) or '/bmc/kepler/Systems'
+                                   path_params['Id']) or '/bmc/kepler/Systems/:SystemId/Storage/Drives/:Id'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
         'bmc.kepler.Systems.Storage.Drive.AddrInfo')
 end
@@ -366,7 +416,7 @@ end
 function bios_client:OnAddrInfoInterfacesRemoved(cb, path_params)
     local path_namespace = path_params and
                                ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/Storage/Drives/' ..
-                                   path_params['Id']) or '/bmc/kepler/Systems'
+                                   path_params['Id']) or '/bmc/kepler/Systems/:SystemId/Storage/Drives/:Id'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
         cb, 'bmc.kepler.Systems.Storage.Drive.AddrInfo')
 end
@@ -454,16 +504,26 @@ function bios_client:GetFileFileObject(path_params)
             '/bmc/kepler/Managers/:Id/Security/File', 'bmc.kepler.Managers.Security.File')
 end
 
+function bios_client:GetFileObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Security.File', true,
+        {'/bmc/kepler/Managers/:Id/Security/File'})
+end
+
+function bios_client:ForeachFileObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Security.File', cb, true,
+        {'/bmc/kepler/Managers/:Id/Security/File'})
+end
+
 function bios_client:OnFileInterfacesAdded(cb, path_params)
     local path_namespace = path_params and ('/bmc/kepler/Managers/' .. path_params['Id'] .. '/Security/File') or
-                               '/bmc/kepler/Managers'
+                               '/bmc/kepler/Managers/:Id/Security/File'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
         'bmc.kepler.Managers.Security.File')
 end
 
 function bios_client:OnFileInterfacesRemoved(cb, path_params)
     local path_namespace = path_params and ('/bmc/kepler/Managers/' .. path_params['Id'] .. '/Security/File') or
-                               '/bmc/kepler/Managers'
+                               '/bmc/kepler/Managers/:Id/Security/File'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
         cb, 'bmc.kepler.Managers.Security.File')
 end
@@ -474,18 +534,58 @@ function bios_client:GetProxyDriverObject(path_params)
             '/bmc/kepler/Managers/:Id/Security/Proxy', 'bmc.kepler.Managers.Security.Proxy.Driver')
 end
 
+function bios_client:GetDriverObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Security.Proxy.Driver', true,
+        {'/bmc/kepler/Managers/:Id/Security/Proxy'})
+end
+
+function bios_client:ForeachDriverObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Security.Proxy.Driver', cb, true,
+        {'/bmc/kepler/Managers/:Id/Security/Proxy'})
+end
+
 function bios_client:OnDriverInterfacesAdded(cb, path_params)
     local path_namespace = path_params and ('/bmc/kepler/Managers/' .. path_params['Id'] .. '/Security/Proxy') or
-                               '/bmc/kepler/Managers'
+                               '/bmc/kepler/Managers/:Id/Security/Proxy'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
         'bmc.kepler.Managers.Security.Proxy.Driver')
 end
 
 function bios_client:OnDriverInterfacesRemoved(cb, path_params)
     local path_namespace = path_params and ('/bmc/kepler/Managers/' .. path_params['Id'] .. '/Security/Proxy') or
-                               '/bmc/kepler/Managers'
+                               '/bmc/kepler/Managers/:Id/Security/Proxy'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
         cb, 'bmc.kepler.Managers.Security.Proxy.Driver')
+end
+
+function bios_client:GetBootOptionsBootOptionsObject(path_params)
+    return mdb.try_get_object(self:get_bus(),
+        path_params and ('/bmc/kepler/Systems/' .. path_params['Id'] .. '/BootOptions') or
+            '/bmc/kepler/Systems/:Id/BootOptions', 'bmc.kepler.Systems.BootOptions')
+end
+
+function bios_client:GetBootOptionsObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.BootOptions', true,
+        {'/bmc/kepler/Systems/:Id/BootOptions'})
+end
+
+function bios_client:ForeachBootOptionsObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.BootOptions', cb, true,
+        {'/bmc/kepler/Systems/:Id/BootOptions'})
+end
+
+function bios_client:OnBootOptionsInterfacesAdded(cb, path_params)
+    local path_namespace = path_params and ('/bmc/kepler/Systems/' .. path_params['Id'] .. '/BootOptions') or
+                               '/bmc/kepler/Systems/:Id/BootOptions'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
+        'bmc.kepler.Systems.BootOptions')
+end
+
+function bios_client:OnBootOptionsInterfacesRemoved(cb, path_params)
+    local path_namespace = path_params and ('/bmc/kepler/Systems/' .. path_params['Id'] .. '/BootOptions') or
+                               '/bmc/kepler/Systems/:Id/BootOptions'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.Systems.BootOptions')
 end
 
 function bios_client:OnPackageInterfacesAdded(cb)
@@ -1439,6 +1539,25 @@ function bios_client:PFileFileIsPermitted(ctx, path_params, DstFile, Permission)
     end)
 end
 
+---@param Path string
+---@param Mode integer
+---@return File.AccessRsp
+function bios_client:FileFileAccess(ctx, path_params, Path, Mode)
+    local req = File.AccessReq.new(Path, Mode):validate()
+    local obj = self:GetFileFileObject(path_params)
+
+    return File.AccessRsp.new(obj:Access(ctx, req:unpack(true)))
+end
+
+function bios_client:PFileFileAccess(ctx, path_params, Path, Mode)
+    return pcall(function()
+        local req = File.AccessReq.new(Path, Mode):validate()
+        local obj = self:GetFileFileObject(path_params)
+
+        return File.AccessRsp.new(obj:Access(ctx, req:unpack(true)))
+    end)
+end
+
 ---@param ModulePath string
 ---@param ExtendParams Driver.ExtendParams
 ---@return Driver.InsmodRsp
@@ -1474,6 +1593,187 @@ function bios_client:PProxyDriverRmmod(ctx, path_params, ModulePath, ExtendParam
         local obj = self:GetProxyDriverObject(path_params)
 
         return Driver.RmmodRsp.new(obj:Rmmod(ctx, req:unpack(true)))
+    end)
+end
+
+---@param ModeSwitch boolean
+---@return BootOptions.ShieldIpmiModifyBootModeSupportRsp
+function bios_client:BootOptionsBootOptionsShieldIpmiModifyBootModeSupport(ctx, path_params, ModeSwitch)
+    local req = BootOptions.ShieldIpmiModifyBootModeSupportReq.new(ModeSwitch):validate()
+    local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+    return BootOptions.ShieldIpmiModifyBootModeSupportRsp
+               .new(obj:ShieldIpmiModifyBootModeSupport(ctx, req:unpack(true)))
+end
+
+function bios_client:PBootOptionsBootOptionsShieldIpmiModifyBootModeSupport(ctx, path_params, ModeSwitch)
+    return pcall(function()
+        local req = BootOptions.ShieldIpmiModifyBootModeSupportReq.new(ModeSwitch):validate()
+        local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+        return BootOptions.ShieldIpmiModifyBootModeSupportRsp.new(
+            obj:ShieldIpmiModifyBootModeSupport(ctx, req:unpack(true)))
+    end)
+end
+
+---@param CertString string
+---@param CertType string
+---@return BootOptions.ImportCertificateRsp
+function bios_client:BootOptionsBootOptionsImportCertificate(ctx, path_params, CertString, CertType)
+    local req = BootOptions.ImportCertificateReq.new(CertString, CertType):validate()
+    local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+    return BootOptions.ImportCertificateRsp.new(obj:ImportCertificate(ctx, req:unpack(true)))
+end
+
+function bios_client:PBootOptionsBootOptionsImportCertificate(ctx, path_params, CertString, CertType)
+    return pcall(function()
+        local req = BootOptions.ImportCertificateReq.new(CertString, CertType):validate()
+        local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+        return BootOptions.ImportCertificateRsp.new(obj:ImportCertificate(ctx, req:unpack(true)))
+    end)
+end
+
+---@param CertString string
+---@param CertType string
+---@return BootOptions.ImportCrlRsp
+function bios_client:BootOptionsBootOptionsImportCrl(ctx, path_params, CertString, CertType)
+    local req = BootOptions.ImportCrlReq.new(CertString, CertType):validate()
+    local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+    return BootOptions.ImportCrlRsp.new(obj:ImportCrl(ctx, req:unpack(true)))
+end
+
+function bios_client:PBootOptionsBootOptionsImportCrl(ctx, path_params, CertString, CertType)
+    return pcall(function()
+        local req = BootOptions.ImportCrlReq.new(CertString, CertType):validate()
+        local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+        return BootOptions.ImportCrlRsp.new(obj:ImportCrl(ctx, req:unpack(true)))
+    end)
+end
+
+---@param ResetType string
+---@return BootOptions.ResetCrlRsp
+function bios_client:BootOptionsBootOptionsResetCrl(ctx, path_params, ResetType)
+    local req = BootOptions.ResetCrlReq.new(ResetType):validate()
+    local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+    return BootOptions.ResetCrlRsp.new(obj:ResetCrl(ctx, req:unpack(true)))
+end
+
+function bios_client:PBootOptionsBootOptionsResetCrl(ctx, path_params, ResetType)
+    return pcall(function()
+        local req = BootOptions.ResetCrlReq.new(ResetType):validate()
+        local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+        return BootOptions.ResetCrlRsp.new(obj:ResetCrl(ctx, req:unpack(true)))
+    end)
+end
+
+---@param ResetType string
+---@return BootOptions.ResetCertificateRsp
+function bios_client:BootOptionsBootOptionsResetCertificate(ctx, path_params, ResetType)
+    local req = BootOptions.ResetCertificateReq.new(ResetType):validate()
+    local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+    return BootOptions.ResetCertificateRsp.new(obj:ResetCertificate(ctx, req:unpack(true)))
+end
+
+function bios_client:PBootOptionsBootOptionsResetCertificate(ctx, path_params, ResetType)
+    return pcall(function()
+        local req = BootOptions.ResetCertificateReq.new(ResetType):validate()
+        local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+        return BootOptions.ResetCertificateRsp.new(obj:ResetCertificate(ctx, req:unpack(true)))
+    end)
+end
+
+---@return BootOptions.GetCertificateRsp
+function bios_client:BootOptionsBootOptionsGetCertificate(ctx, path_params)
+    local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+    return BootOptions.GetCertificateRsp.new(obj:GetCertificate(ctx))
+end
+
+function bios_client:PBootOptionsBootOptionsGetCertificate(ctx, path_params)
+    return pcall(function()
+        local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+        return BootOptions.GetCertificateRsp.new(obj:GetCertificate(ctx))
+    end)
+end
+
+---@param BootOrderJson string
+---@return BootOptions.SetBootOrderRsp
+function bios_client:BootOptionsBootOptionsSetBootOrder(ctx, path_params, BootOrderJson)
+    local req = BootOptions.SetBootOrderReq.new(BootOrderJson):validate()
+    local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+    return BootOptions.SetBootOrderRsp.new(obj:SetBootOrder(ctx, req:unpack(true)))
+end
+
+function bios_client:PBootOptionsBootOptionsSetBootOrder(ctx, path_params, BootOrderJson)
+    return pcall(function()
+        local req = BootOptions.SetBootOrderReq.new(BootOrderJson):validate()
+        local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+        return BootOptions.SetBootOrderRsp.new(obj:SetBootOrder(ctx, req:unpack(true)))
+    end)
+end
+
+---@param StartOption string
+---@return BootOptions.SetStartOptionRsp
+function bios_client:BootOptionsBootOptionsSetStartOption(ctx, path_params, StartOption)
+    local req = BootOptions.SetStartOptionReq.new(StartOption):validate()
+    local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+    return BootOptions.SetStartOptionRsp.new(obj:SetStartOption(ctx, req:unpack(true)))
+end
+
+function bios_client:PBootOptionsBootOptionsSetStartOption(ctx, path_params, StartOption)
+    return pcall(function()
+        local req = BootOptions.SetStartOptionReq.new(StartOption):validate()
+        local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+        return BootOptions.SetStartOptionRsp.new(obj:SetStartOption(ctx, req:unpack(true)))
+    end)
+end
+
+---@param StartOptionFlag string
+---@return BootOptions.SetStartOptionFlagRsp
+function bios_client:BootOptionsBootOptionsSetStartOptionFlag(ctx, path_params, StartOptionFlag)
+    local req = BootOptions.SetStartOptionFlagReq.new(StartOptionFlag):validate()
+    local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+    return BootOptions.SetStartOptionFlagRsp.new(obj:SetStartOptionFlag(ctx, req:unpack(true)))
+end
+
+function bios_client:PBootOptionsBootOptionsSetStartOptionFlag(ctx, path_params, StartOptionFlag)
+    return pcall(function()
+        local req = BootOptions.SetStartOptionFlagReq.new(StartOptionFlag):validate()
+        local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+        return BootOptions.SetStartOptionFlagRsp.new(obj:SetStartOptionFlag(ctx, req:unpack(true)))
+    end)
+end
+
+---@param mode string
+---@return BootOptions.SetBootModeRsp
+function bios_client:BootOptionsBootOptionsSetBootMode(ctx, path_params, mode)
+    local req = BootOptions.SetBootModeReq.new(mode):validate()
+    local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+    return BootOptions.SetBootModeRsp.new(obj:SetBootMode(ctx, req:unpack(true)))
+end
+
+function bios_client:PBootOptionsBootOptionsSetBootMode(ctx, path_params, mode)
+    return pcall(function()
+        local req = BootOptions.SetBootModeReq.new(mode):validate()
+        local obj = self:GetBootOptionsBootOptionsObject(path_params)
+
+        return BootOptions.SetBootModeRsp.new(obj:SetBootMode(ctx, req:unpack(true)))
     end)
 end
 

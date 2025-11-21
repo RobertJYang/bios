@@ -23,52 +23,6 @@ ELockCause.BiosDuringPost = ELockCause.new('BIOS POST stage does not support the
 
 SystemControl.LockCause = ELockCause
 
----@class SystemControl.ResetLockStatus
----@field ResetLockStatus string
-local TResetLockStatus = {}
-TResetLockStatus.__index = TResetLockStatus
-TResetLockStatus.group = {}
-
-local function TResetLockStatus_from_obj(obj)
-    return setmetatable(obj, TResetLockStatus)
-end
-
-function TResetLockStatus.new(ResetLockStatus)
-    return TResetLockStatus_from_obj({ResetLockStatus = ResetLockStatus})
-end
----@param obj SystemControl.ResetLockStatus
-function TResetLockStatus:init_from_obj(obj)
-    self.ResetLockStatus = obj.ResetLockStatus
-end
-
-function TResetLockStatus:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TResetLockStatus.group)
-end
-
-TResetLockStatus.from_obj = TResetLockStatus_from_obj
-
-TResetLockStatus.proto_property = {'ResetLockStatus'}
-
-TResetLockStatus.default = {''}
-
-TResetLockStatus.struct = {{name = 'ResetLockStatus', is_array = false, struct = nil}}
-
-function TResetLockStatus:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    validate.Optional(prefix .. 'ResetLockStatus', self.ResetLockStatus, 'string', true, errs, need_convert)
-
-    TResetLockStatus:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TResetLockStatus.proto_property, errs, need_convert)
-    return self
-end
-
-function TResetLockStatus:unpack(_)
-    return self.ResetLockStatus
-end
-
-SystemControl.ResetLockStatus = TResetLockStatus
-
 ---@class SystemControl.SetResetLockStatusRsp
 local TSetResetLockStatusRsp = {}
 TSetResetLockStatusRsp.__index = TSetResetLockStatusRsp
@@ -176,6 +130,196 @@ function TSetResetLockStatusReq:unpack(raw)
 end
 
 SystemControl.SetResetLockStatusReq = TSetResetLockStatusReq
+
+---@class SystemControl.GracefulResetWithCauseRsp
+---@field OutData integer
+local TGracefulResetWithCauseRsp = {}
+TGracefulResetWithCauseRsp.__index = TGracefulResetWithCauseRsp
+TGracefulResetWithCauseRsp.group = {}
+
+local function TGracefulResetWithCauseRsp_from_obj(obj)
+    return setmetatable(obj, TGracefulResetWithCauseRsp)
+end
+
+function TGracefulResetWithCauseRsp.new(OutData)
+    return TGracefulResetWithCauseRsp_from_obj({OutData = OutData})
+end
+---@param obj SystemControl.GracefulResetWithCauseRsp
+function TGracefulResetWithCauseRsp:init_from_obj(obj)
+    self.OutData = obj.OutData
+end
+
+function TGracefulResetWithCauseRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TGracefulResetWithCauseRsp.group)
+end
+
+TGracefulResetWithCauseRsp.from_obj = TGracefulResetWithCauseRsp_from_obj
+
+TGracefulResetWithCauseRsp.proto_property = {'OutData'}
+
+TGracefulResetWithCauseRsp.default = {0}
+
+TGracefulResetWithCauseRsp.struct = {{name = 'OutData', is_array = false, struct = nil}}
+
+function TGracefulResetWithCauseRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'OutData', self.OutData, 'int32', false, errs, need_convert)
+
+    TGracefulResetWithCauseRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TGracefulResetWithCauseRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TGracefulResetWithCauseRsp:unpack(_)
+    return self.OutData
+end
+
+SystemControl.GracefulResetWithCauseRsp = TGracefulResetWithCauseRsp
+
+---@class SystemControl.GracefulResetWithCauseReq
+---@field ResetType integer
+---@field ResetCause integer
+local TGracefulResetWithCauseReq = {}
+TGracefulResetWithCauseReq.__index = TGracefulResetWithCauseReq
+TGracefulResetWithCauseReq.group = {}
+
+local function TGracefulResetWithCauseReq_from_obj(obj)
+    return setmetatable(obj, TGracefulResetWithCauseReq)
+end
+
+function TGracefulResetWithCauseReq.new(ResetType, ResetCause)
+    return TGracefulResetWithCauseReq_from_obj({ResetType = ResetType, ResetCause = ResetCause})
+end
+---@param obj SystemControl.GracefulResetWithCauseReq
+function TGracefulResetWithCauseReq:init_from_obj(obj)
+    self.ResetType = obj.ResetType
+    self.ResetCause = obj.ResetCause
+end
+
+function TGracefulResetWithCauseReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TGracefulResetWithCauseReq.group)
+end
+
+TGracefulResetWithCauseReq.from_obj = TGracefulResetWithCauseReq_from_obj
+
+TGracefulResetWithCauseReq.proto_property = {'ResetType', 'ResetCause'}
+
+TGracefulResetWithCauseReq.default = {0, 0}
+
+TGracefulResetWithCauseReq.struct = {
+    {name = 'ResetType', is_array = false, struct = nil}, {name = 'ResetCause', is_array = false, struct = nil}
+}
+
+function TGracefulResetWithCauseReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'ResetType', self.ResetType, 'uint8', false, errs, need_convert)
+    validate.Optional(prefix .. 'ResetCause', self.ResetCause, 'uint8', false, errs, need_convert)
+
+    TGracefulResetWithCauseReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TGracefulResetWithCauseReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TGracefulResetWithCauseReq:unpack(_)
+    return self.ResetType, self.ResetCause
+end
+
+SystemControl.GracefulResetWithCauseReq = TGracefulResetWithCauseReq
+
+---@class SystemControl.ForceResetWithCauseRsp
+local TForceResetWithCauseRsp = {}
+TForceResetWithCauseRsp.__index = TForceResetWithCauseRsp
+TForceResetWithCauseRsp.group = {}
+
+local function TForceResetWithCauseRsp_from_obj(obj)
+    return setmetatable(obj, TForceResetWithCauseRsp)
+end
+
+function TForceResetWithCauseRsp.new()
+    return TForceResetWithCauseRsp_from_obj({})
+end
+---@param obj SystemControl.ForceResetWithCauseRsp
+function TForceResetWithCauseRsp:init_from_obj(obj)
+
+end
+
+function TForceResetWithCauseRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TForceResetWithCauseRsp.group)
+end
+
+TForceResetWithCauseRsp.from_obj = TForceResetWithCauseRsp_from_obj
+
+TForceResetWithCauseRsp.proto_property = {}
+
+TForceResetWithCauseRsp.default = {}
+
+TForceResetWithCauseRsp.struct = {}
+
+function TForceResetWithCauseRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    TForceResetWithCauseRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TForceResetWithCauseRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TForceResetWithCauseRsp:unpack(_)
+end
+
+SystemControl.ForceResetWithCauseRsp = TForceResetWithCauseRsp
+
+---@class SystemControl.ForceResetWithCauseReq
+---@field ResetType integer
+---@field ResetCause integer
+local TForceResetWithCauseReq = {}
+TForceResetWithCauseReq.__index = TForceResetWithCauseReq
+TForceResetWithCauseReq.group = {}
+
+local function TForceResetWithCauseReq_from_obj(obj)
+    return setmetatable(obj, TForceResetWithCauseReq)
+end
+
+function TForceResetWithCauseReq.new(ResetType, ResetCause)
+    return TForceResetWithCauseReq_from_obj({ResetType = ResetType, ResetCause = ResetCause})
+end
+---@param obj SystemControl.ForceResetWithCauseReq
+function TForceResetWithCauseReq:init_from_obj(obj)
+    self.ResetType = obj.ResetType
+    self.ResetCause = obj.ResetCause
+end
+
+function TForceResetWithCauseReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TForceResetWithCauseReq.group)
+end
+
+TForceResetWithCauseReq.from_obj = TForceResetWithCauseReq_from_obj
+
+TForceResetWithCauseReq.proto_property = {'ResetType', 'ResetCause'}
+
+TForceResetWithCauseReq.default = {0, 0}
+
+TForceResetWithCauseReq.struct = {
+    {name = 'ResetType', is_array = false, struct = nil}, {name = 'ResetCause', is_array = false, struct = nil}
+}
+
+function TForceResetWithCauseReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'ResetType', self.ResetType, 'uint8', false, errs, need_convert)
+    validate.Optional(prefix .. 'ResetCause', self.ResetCause, 'uint8', false, errs, need_convert)
+
+    TForceResetWithCauseReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TForceResetWithCauseReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TForceResetWithCauseReq:unpack(_)
+    return self.ResetType, self.ResetCause
+end
+
+SystemControl.ForceResetWithCauseReq = TForceResetWithCauseReq
 
 ---@class SystemControl.WarmResetRsp
 local TWarmResetRsp = {}
@@ -441,12 +585,16 @@ end
 
 SystemControl.ForceResetReq = TForceResetReq
 
-SystemControl.interface = mdb.register_interface('bmc.kepler.SystemControl',
-    {ResetLockStatus = {'s', nil, true, nil, false}}, {
-        ForceReset = {'a{ss}y', '', TForceResetReq, TForceResetRsp},
-        GracefulReset = {'a{ss}y', 'i', TGracefulResetReq, TGracefulResetRsp},
-        WarmReset = {'a{ss}', '', TWarmResetReq, TWarmResetRsp},
-        SetResetLockStatus = {'a{ss}ssus', '', TSetResetLockStatusReq, TSetResetLockStatusRsp}
-    }, {})
+SystemControl.interface = mdb.register_interface('bmc.kepler.SystemControl', {
+    ResetLockStatus = {'s', nil, true, nil},
+    ResetCause = {'y', nil, true, nil}
+}, {
+    ForceReset = {'a{ss}y', '', TForceResetReq, TForceResetRsp},
+    GracefulReset = {'a{ss}y', 'i', TGracefulResetReq, TGracefulResetRsp},
+    WarmReset = {'a{ss}', '', TWarmResetReq, TWarmResetRsp},
+    ForceResetWithCause = {'a{ss}yy', '', TForceResetWithCauseReq, TForceResetWithCauseRsp},
+    GracefulResetWithCause = {'a{ss}yy', 'i', TGracefulResetWithCauseReq, TGracefulResetWithCauseRsp},
+    SetResetLockStatus = {'a{ss}ssus', '', TSetResetLockStatusReq, TSetResetLockStatusRsp}
+}, {})
 
 return SystemControl

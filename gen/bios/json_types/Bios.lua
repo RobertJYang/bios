@@ -1397,6 +1397,7 @@ end
 Bios.ExportFirmwareRsp = TExportFirmwareRsp
 
 ---@class Bios.ExportFirmwareReq
+---@field OutputFilePath string
 local TExportFirmwareReq = {}
 TExportFirmwareReq.__index = TExportFirmwareReq
 TExportFirmwareReq.group = {}
@@ -1405,12 +1406,12 @@ local function TExportFirmwareReq_from_obj(obj)
     return setmetatable(obj, TExportFirmwareReq)
 end
 
-function TExportFirmwareReq.new()
-    return TExportFirmwareReq_from_obj({})
+function TExportFirmwareReq.new(OutputFilePath)
+    return TExportFirmwareReq_from_obj({OutputFilePath = OutputFilePath})
 end
 ---@param obj Bios.ExportFirmwareReq
 function TExportFirmwareReq:init_from_obj(obj)
-
+    self.OutputFilePath = obj.OutputFilePath
 end
 
 function TExportFirmwareReq:remove_error_props(errs, obj)
@@ -1419,14 +1420,16 @@ end
 
 TExportFirmwareReq.from_obj = TExportFirmwareReq_from_obj
 
-TExportFirmwareReq.proto_property = {}
+TExportFirmwareReq.proto_property = {'OutputFilePath'}
 
-TExportFirmwareReq.default = {}
+TExportFirmwareReq.default = {''}
 
-TExportFirmwareReq.struct = {}
+TExportFirmwareReq.struct = {{name = 'OutputFilePath', is_array = false, struct = nil}}
 
 function TExportFirmwareReq:validate(prefix, errs, need_convert)
     prefix = prefix or ''
+
+    validate.Optional(prefix .. 'OutputFilePath', self.OutputFilePath, 'string', false, errs, need_convert)
 
     TExportFirmwareReq:remove_error_props(errs, self)
     validate.CheckUnknowProperty(self, TExportFirmwareReq.proto_property, errs, need_convert)
@@ -1434,6 +1437,7 @@ function TExportFirmwareReq:validate(prefix, errs, need_convert)
 end
 
 function TExportFirmwareReq:unpack(_)
+    return self.OutputFilePath
 end
 
 Bios.ExportFirmwareReq = TExportFirmwareReq
@@ -1997,29 +2001,29 @@ end
 Bios.ClearCmosReq = TClearCmosReq
 
 Bios.interface = mdb.register_interface('bmc.kepler.Systems.Bios', {
-    SystemStartupState = {'y', nil, true, nil, false},
-    SystemId = {'y', nil, true, nil, false},
-    Version = {'s', nil, true, nil, false},
-    BackupVersion = {'s', nil, true, nil, false},
-    CurrentValueFileName = {'s', nil, true, nil, false},
-    ResultFileName = {'s', nil, true, nil, false},
-    SettingFileName = {'s', nil, true, nil, false},
-    RegistryFileName = {'s', nil, true, nil, false},
-    MenuData = {'s', nil, true, nil, false},
-    MenuChangeFlag = {'y', nil, true, nil, false},
-    RegistryVersion = {'s', nil, true, nil, false},
-    DEMTConfig = {'y', nil, true, nil, false},
-    PcieCardBDF = {'ay', nil, true, nil, false},
-    PcieDiskBDF = {'ay', nil, true, nil, false},
-    OCPCardBDF = {'ay', nil, true, nil, false},
-    BiosBootStage = {'y', nil, true, nil, false},
-    UpgradeFailed = {'y', nil, true, nil, false},
-    RecoverFailed = {'y', nil, true, nil, false},
-    BiosLogPrintEnabled = {'y', nil, true, nil, false},
-    BiosConfigActiveMode = {'t', nil, true, nil, false},
-    ResetBiosToDefaultsPending = {'b', nil, true, nil, false},
-    SettingsEffectiveStatus = {'s', nil, true, nil, false},
-    TeeOSVersion = {'s', nil, true, nil, false}
+    SystemStartupState = {'y', nil, true, nil},
+    SystemId = {'y', nil, true, nil},
+    Version = {'s', nil, true, nil},
+    BackupVersion = {'s', nil, true, nil},
+    CurrentValueFileName = {'s', nil, true, nil},
+    ResultFileName = {'s', nil, true, nil},
+    SettingFileName = {'s', nil, true, nil},
+    RegistryFileName = {'s', nil, true, nil},
+    MenuData = {'s', nil, true, nil},
+    MenuChangeFlag = {'y', nil, true, nil},
+    RegistryVersion = {'s', nil, true, nil},
+    DEMTConfig = {'y', nil, true, nil},
+    PcieCardBDF = {'ay', nil, true, nil},
+    PcieDiskBDF = {'ay', nil, true, nil},
+    OCPCardBDF = {'ay', nil, true, nil},
+    BiosBootStage = {'y', nil, true, nil},
+    UpgradeFailed = {'y', nil, true, nil},
+    RecoverFailed = {'y', nil, true, nil},
+    BiosLogPrintEnabled = {'y', nil, true, nil},
+    BiosConfigActiveMode = {'t', nil, true, nil},
+    ResetBiosToDefaultsPending = {'b', nil, true, nil},
+    SettingsEffectiveStatus = {'s', nil, true, nil},
+    TeeOSVersion = {'s', nil, true, nil}
 }, {
     ClearCmos = {'a{ss}', 'i', TClearCmosReq, TClearCmosRsp},
     ResetSetupConfig = {'a{ss}', 'i', TResetSetupConfigReq, TResetSetupConfigRsp},
@@ -2027,7 +2031,7 @@ Bios.interface = mdb.register_interface('bmc.kepler.Systems.Bios', {
     ImportBiosSetup = {'a{ss}ss', 'i', TImportBiosSetupReq, TImportBiosSetupRsp},
     GetCurrentValueSetting = {'a{ss}s', 's', TGetCurrentValueSettingReq, TGetCurrentValueSettingRsp},
     RemoveCachedSettings = {'a{ss}', 'i', TRemoveCachedSettingsReq, TRemoveCachedSettingsRsp},
-    ExportFirmware = {'a{ss}', 'u', TExportFirmwareReq, TExportFirmwareRsp},
+    ExportFirmware = {'a{ss}s', 'u', TExportFirmwareReq, TExportFirmwareRsp},
     SetBiosConfigActiveMode = {'a{ss}t', '', TSetBiosConfigActiveModeReq, TSetBiosConfigActiveModeRsp},
     SetBiosLogEnabled = {'a{ss}y', 'i', TSetBiosLogEnabledReq, TSetBiosLogEnabledRsp},
     ExportBiosSetup = {'a{ss}s', 's', TExportBiosSetupReq, TExportBiosSetupRsp}

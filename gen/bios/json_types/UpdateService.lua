@@ -13,6 +13,127 @@ local mdb = require 'mc.mdb'
 
 local UpdateService = {}
 
+---@class UpdateService.PendingFirmware
+---@field SystemId integer
+---@field Firmware string
+---@field FirmwareInstance string
+---@field ActiveStatus string
+---@field ActiveAction string
+local TPendingFirmware = {}
+TPendingFirmware.__index = TPendingFirmware
+TPendingFirmware.group = {}
+
+local function TPendingFirmware_from_obj(obj)
+    return setmetatable(obj, TPendingFirmware)
+end
+
+function TPendingFirmware.new(SystemId, Firmware, FirmwareInstance, ActiveStatus, ActiveAction)
+    return TPendingFirmware_from_obj({
+        SystemId = SystemId,
+        Firmware = Firmware,
+        FirmwareInstance = FirmwareInstance,
+        ActiveStatus = ActiveStatus,
+        ActiveAction = ActiveAction
+    })
+end
+---@param obj UpdateService.PendingFirmware
+function TPendingFirmware:init_from_obj(obj)
+    self.SystemId = obj.SystemId
+    self.Firmware = obj.Firmware
+    self.FirmwareInstance = obj.FirmwareInstance
+    self.ActiveStatus = obj.ActiveStatus
+    self.ActiveAction = obj.ActiveAction
+end
+
+function TPendingFirmware:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TPendingFirmware.group)
+end
+
+TPendingFirmware.from_obj = TPendingFirmware_from_obj
+
+TPendingFirmware.proto_property = {'SystemId', 'Firmware', 'FirmwareInstance', 'ActiveStatus', 'ActiveAction'}
+
+TPendingFirmware.default = {0, '', '', '', ''}
+
+TPendingFirmware.struct = {
+    {name = 'SystemId', is_array = false, struct = nil}, {name = 'Firmware', is_array = false, struct = nil},
+    {name = 'FirmwareInstance', is_array = false, struct = nil},
+    {name = 'ActiveStatus', is_array = false, struct = nil}, {name = 'ActiveAction', is_array = false, struct = nil}
+}
+
+function TPendingFirmware:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'SystemId', self.SystemId, 'uint8', false, errs, need_convert)
+    validate.Optional(prefix .. 'Firmware', self.Firmware, 'string', false, errs, need_convert)
+    validate.Optional(prefix .. 'FirmwareInstance', self.FirmwareInstance, 'string', false, errs, need_convert)
+    validate.Optional(prefix .. 'ActiveStatus', self.ActiveStatus, 'string', false, errs, need_convert)
+    validate.Optional(prefix .. 'ActiveAction', self.ActiveAction, 'string', false, errs, need_convert)
+
+    TPendingFirmware:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TPendingFirmware.proto_property, errs, need_convert)
+    return self
+end
+
+function TPendingFirmware:unpack(_)
+    return self.SystemId, self.Firmware, self.FirmwareInstance, self.ActiveStatus, self.ActiveAction
+end
+
+UpdateService.PendingFirmware = TPendingFirmware
+
+---@class UpdateService.UpdateProgress
+---@field key string
+---@field value string
+local TUpdateProgress = {}
+TUpdateProgress.__index = TUpdateProgress
+TUpdateProgress.group = {}
+
+local function TUpdateProgress_from_obj(obj)
+    return setmetatable(obj, TUpdateProgress)
+end
+
+function TUpdateProgress.new(dict)
+    return TUpdateProgress_from_obj(dict)
+end
+
+---@param obj UpdateService.UpdateProgress
+function TUpdateProgress:init_from_obj(obj)
+    self = obj
+end
+
+function TUpdateProgress:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TUpdateProgress.group)
+end
+
+TUpdateProgress.from_obj = TUpdateProgress_from_obj
+
+TUpdateProgress.proto_property = {}
+
+TUpdateProgress.default = {}
+
+TUpdateProgress.struct = {}
+
+function TUpdateProgress:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    for k, v in pairs(self) do
+
+        validate.Optional(prefix .. 'key', k, 'string', false, errs, need_convert)
+
+        validate.Optional(prefix .. 'value', v, 'string', false, errs, need_convert)
+
+    end
+
+    TUpdateProgress:remove_error_props(errs, self)
+    return self
+end
+
+function TUpdateProgress:unpack(_)
+    return self
+end
+
+UpdateService.UpdateProgress = TUpdateProgress
+
 ---@class UpdateService.Object
 ---@field key string
 ---@field value string
@@ -118,440 +239,6 @@ function TParallelUpgradePackages:unpack(_)
 end
 
 UpdateService.ParallelUpgradePackages = TParallelUpgradePackages
-
----@class UpdateService.ParallelSupported
----@field ParallelSupported boolean
-local TParallelSupported = {}
-TParallelSupported.__index = TParallelSupported
-TParallelSupported.group = {}
-
-local function TParallelSupported_from_obj(obj)
-    return setmetatable(obj, TParallelSupported)
-end
-
-function TParallelSupported.new(ParallelSupported)
-    return TParallelSupported_from_obj({ParallelSupported = ParallelSupported})
-end
----@param obj UpdateService.ParallelSupported
-function TParallelSupported:init_from_obj(obj)
-    self.ParallelSupported = obj.ParallelSupported
-end
-
-function TParallelSupported:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TParallelSupported.group)
-end
-
-TParallelSupported.from_obj = TParallelSupported_from_obj
-
-TParallelSupported.proto_property = {'ParallelSupported'}
-
-TParallelSupported.default = {false}
-
-TParallelSupported.struct = {{name = 'ParallelSupported', is_array = false, struct = nil}}
-
-function TParallelSupported:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    validate.Optional(prefix .. 'ParallelSupported', self.ParallelSupported, 'bool', true, errs, need_convert)
-
-    TParallelSupported:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TParallelSupported.proto_property, errs, need_convert)
-    return self
-end
-
-function TParallelSupported:unpack(_)
-    return self.ParallelSupported
-end
-
-UpdateService.ParallelSupported = TParallelSupported
-
----@class UpdateService.UpgradingFlag
----@field UpgradingFlag boolean
-local TUpgradingFlag = {}
-TUpgradingFlag.__index = TUpgradingFlag
-TUpgradingFlag.group = {}
-
-local function TUpgradingFlag_from_obj(obj)
-    return setmetatable(obj, TUpgradingFlag)
-end
-
-function TUpgradingFlag.new(UpgradingFlag)
-    return TUpgradingFlag_from_obj({UpgradingFlag = UpgradingFlag})
-end
----@param obj UpdateService.UpgradingFlag
-function TUpgradingFlag:init_from_obj(obj)
-    self.UpgradingFlag = obj.UpgradingFlag
-end
-
-function TUpgradingFlag:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TUpgradingFlag.group)
-end
-
-TUpgradingFlag.from_obj = TUpgradingFlag_from_obj
-
-TUpgradingFlag.proto_property = {'UpgradingFlag'}
-
-TUpgradingFlag.default = {false}
-
-TUpgradingFlag.struct = {{name = 'UpgradingFlag', is_array = false, struct = nil}}
-
-function TUpgradingFlag:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    validate.Optional(prefix .. 'UpgradingFlag', self.UpgradingFlag, 'bool', true, errs, need_convert)
-
-    TUpgradingFlag:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TUpgradingFlag.proto_property, errs, need_convert)
-    return self
-end
-
-function TUpgradingFlag:unpack(_)
-    return self.UpgradingFlag
-end
-
-UpdateService.UpgradingFlag = TUpgradingFlag
-
----@class UpdateService.UpgradeKeyDomainId
----@field UpgradeKeyDomainId integer
-local TUpgradeKeyDomainId = {}
-TUpgradeKeyDomainId.__index = TUpgradeKeyDomainId
-TUpgradeKeyDomainId.group = {}
-
-local function TUpgradeKeyDomainId_from_obj(obj)
-    return setmetatable(obj, TUpgradeKeyDomainId)
-end
-
-function TUpgradeKeyDomainId.new(UpgradeKeyDomainId)
-    return TUpgradeKeyDomainId_from_obj({UpgradeKeyDomainId = UpgradeKeyDomainId})
-end
----@param obj UpdateService.UpgradeKeyDomainId
-function TUpgradeKeyDomainId:init_from_obj(obj)
-    self.UpgradeKeyDomainId = obj.UpgradeKeyDomainId
-end
-
-function TUpgradeKeyDomainId:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TUpgradeKeyDomainId.group)
-end
-
-TUpgradeKeyDomainId.from_obj = TUpgradeKeyDomainId_from_obj
-
-TUpgradeKeyDomainId.proto_property = {'UpgradeKeyDomainId'}
-
-TUpgradeKeyDomainId.default = {0}
-
-TUpgradeKeyDomainId.struct = {{name = 'UpgradeKeyDomainId', is_array = false, struct = nil}}
-
-function TUpgradeKeyDomainId:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    validate.Optional(prefix .. 'UpgradeKeyDomainId', self.UpgradeKeyDomainId, 'uint32', true, errs, need_convert)
-
-    TUpgradeKeyDomainId:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TUpgradeKeyDomainId.proto_property, errs, need_convert)
-    return self
-end
-
-function TUpgradeKeyDomainId:unpack(_)
-    return self.UpgradeKeyDomainId
-end
-
-UpdateService.UpgradeKeyDomainId = TUpgradeKeyDomainId
-
----@class UpdateService.ExportSignalSignature
----@field SystemId integer
----@field Id string
-local TExportSignalSignature = {}
-TExportSignalSignature.__index = TExportSignalSignature
-TExportSignalSignature.group = {}
-
-local function TExportSignalSignature_from_obj(obj)
-    return setmetatable(obj, TExportSignalSignature)
-end
-
-function TExportSignalSignature.new(SystemId, Id)
-    return TExportSignalSignature_from_obj({SystemId = SystemId, Id = Id})
-end
----@param obj UpdateService.ExportSignalSignature
-function TExportSignalSignature:init_from_obj(obj)
-    self.SystemId = obj.SystemId
-    self.Id = obj.Id
-end
-
-function TExportSignalSignature:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TExportSignalSignature.group)
-end
-
-TExportSignalSignature.from_obj = TExportSignalSignature_from_obj
-
-TExportSignalSignature.proto_property = {'SystemId', 'Id'}
-
-TExportSignalSignature.default = {0, ''}
-
-TExportSignalSignature.struct = {
-    {name = 'SystemId', is_array = false, struct = nil}, {name = 'Id', is_array = false, struct = nil}
-}
-
-function TExportSignalSignature:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    validate.Optional(prefix .. 'SystemId', self.SystemId, 'int32', false, errs, need_convert)
-    validate.Optional(prefix .. 'Id', self.Id, 'string', false, errs, need_convert)
-
-    TExportSignalSignature:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TExportSignalSignature.proto_property, errs, need_convert)
-    return self
-end
-
-function TExportSignalSignature:unpack(_)
-    return self.SystemId, self.Id
-end
-
-UpdateService.ExportSignalSignature = TExportSignalSignature
-
----@class UpdateService.RollbackSignalSignature
----@field SystemId integer
----@field Id string
-local TRollbackSignalSignature = {}
-TRollbackSignalSignature.__index = TRollbackSignalSignature
-TRollbackSignalSignature.group = {}
-
-local function TRollbackSignalSignature_from_obj(obj)
-    return setmetatable(obj, TRollbackSignalSignature)
-end
-
-function TRollbackSignalSignature.new(SystemId, Id)
-    return TRollbackSignalSignature_from_obj({SystemId = SystemId, Id = Id})
-end
----@param obj UpdateService.RollbackSignalSignature
-function TRollbackSignalSignature:init_from_obj(obj)
-    self.SystemId = obj.SystemId
-    self.Id = obj.Id
-end
-
-function TRollbackSignalSignature:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TRollbackSignalSignature.group)
-end
-
-TRollbackSignalSignature.from_obj = TRollbackSignalSignature_from_obj
-
-TRollbackSignalSignature.proto_property = {'SystemId', 'Id'}
-
-TRollbackSignalSignature.default = {0, ''}
-
-TRollbackSignalSignature.struct = {
-    {name = 'SystemId', is_array = false, struct = nil}, {name = 'Id', is_array = false, struct = nil}
-}
-
-function TRollbackSignalSignature:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    validate.Optional(prefix .. 'SystemId', self.SystemId, 'int32', false, errs, need_convert)
-    validate.Optional(prefix .. 'Id', self.Id, 'string', false, errs, need_convert)
-
-    TRollbackSignalSignature:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TRollbackSignalSignature.proto_property, errs, need_convert)
-    return self
-end
-
-function TRollbackSignalSignature:unpack(_)
-    return self.SystemId, self.Id
-end
-
-UpdateService.RollbackSignalSignature = TRollbackSignalSignature
-
----@class UpdateService.UpgradeFinishSignalSignature
----@field SystemId integer
----@field FirmwareType string
----@field AdditionalOptions UpdateService.Object
-local TUpgradeFinishSignalSignature = {}
-TUpgradeFinishSignalSignature.__index = TUpgradeFinishSignalSignature
-TUpgradeFinishSignalSignature.group = {}
-
-local function TUpgradeFinishSignalSignature_from_obj(obj)
-    return setmetatable(obj, TUpgradeFinishSignalSignature)
-end
-
-function TUpgradeFinishSignalSignature.new(SystemId, FirmwareType, AdditionalOptions)
-    return TUpgradeFinishSignalSignature_from_obj({
-        SystemId = SystemId,
-        FirmwareType = FirmwareType,
-        AdditionalOptions = AdditionalOptions
-    })
-end
----@param obj UpdateService.UpgradeFinishSignalSignature
-function TUpgradeFinishSignalSignature:init_from_obj(obj)
-    self.SystemId = obj.SystemId
-    self.FirmwareType = obj.FirmwareType
-    self.AdditionalOptions = obj.AdditionalOptions
-end
-
-function TUpgradeFinishSignalSignature:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TUpgradeFinishSignalSignature.group)
-end
-
-TUpgradeFinishSignalSignature.from_obj = TUpgradeFinishSignalSignature_from_obj
-
-TUpgradeFinishSignalSignature.proto_property = {'SystemId', 'FirmwareType', 'AdditionalOptions'}
-
-TUpgradeFinishSignalSignature.default = {0, '', UpdateService.Object.default}
-
-TUpgradeFinishSignalSignature.struct = {
-    {name = 'SystemId', is_array = false, struct = nil}, {name = 'FirmwareType', is_array = false, struct = nil},
-    {name = 'AdditionalOptions', is_array = false, struct = UpdateService.Object.struct}
-}
-
-function TUpgradeFinishSignalSignature:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    UpdateService.Object.new(self.AdditionalOptions):validate(prefix, errs, need_convert)
-
-    validate.Optional(prefix .. 'SystemId', self.SystemId, 'int32', false, errs, need_convert)
-    validate.Optional(prefix .. 'FirmwareType', self.FirmwareType, 'string', false, errs, need_convert)
-
-    TUpgradeFinishSignalSignature:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TUpgradeFinishSignalSignature.proto_property, errs, need_convert)
-    return self
-end
-
-function TUpgradeFinishSignalSignature:unpack(_)
-    return self.SystemId, self.FirmwareType, self.AdditionalOptions
-end
-
-UpdateService.UpgradeFinishSignalSignature = TUpgradeFinishSignalSignature
-
----@class UpdateService.UpgradeProcessSignalSignature
----@field SystemId integer
----@field FirmwareType string
----@field FileName string
----@field AdditionalOptions UpdateService.Object
-local TUpgradeProcessSignalSignature = {}
-TUpgradeProcessSignalSignature.__index = TUpgradeProcessSignalSignature
-TUpgradeProcessSignalSignature.group = {}
-
-local function TUpgradeProcessSignalSignature_from_obj(obj)
-    return setmetatable(obj, TUpgradeProcessSignalSignature)
-end
-
-function TUpgradeProcessSignalSignature.new(SystemId, FirmwareType, FileName, AdditionalOptions)
-    return TUpgradeProcessSignalSignature_from_obj({
-        SystemId = SystemId,
-        FirmwareType = FirmwareType,
-        FileName = FileName,
-        AdditionalOptions = AdditionalOptions
-    })
-end
----@param obj UpdateService.UpgradeProcessSignalSignature
-function TUpgradeProcessSignalSignature:init_from_obj(obj)
-    self.SystemId = obj.SystemId
-    self.FirmwareType = obj.FirmwareType
-    self.FileName = obj.FileName
-    self.AdditionalOptions = obj.AdditionalOptions
-end
-
-function TUpgradeProcessSignalSignature:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TUpgradeProcessSignalSignature.group)
-end
-
-TUpgradeProcessSignalSignature.from_obj = TUpgradeProcessSignalSignature_from_obj
-
-TUpgradeProcessSignalSignature.proto_property = {'SystemId', 'FirmwareType', 'FileName', 'AdditionalOptions'}
-
-TUpgradeProcessSignalSignature.default = {0, '', '', UpdateService.Object.default}
-
-TUpgradeProcessSignalSignature.struct = {
-    {name = 'SystemId', is_array = false, struct = nil}, {name = 'FirmwareType', is_array = false, struct = nil},
-    {name = 'FileName', is_array = false, struct = nil},
-    {name = 'AdditionalOptions', is_array = false, struct = UpdateService.Object.struct}
-}
-
-function TUpgradeProcessSignalSignature:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    UpdateService.Object.new(self.AdditionalOptions):validate(prefix, errs, need_convert)
-
-    validate.Optional(prefix .. 'SystemId', self.SystemId, 'int32', false, errs, need_convert)
-    validate.Optional(prefix .. 'FirmwareType', self.FirmwareType, 'string', false, errs, need_convert)
-    validate.Optional(prefix .. 'FileName', self.FileName, 'string', false, errs, need_convert)
-
-    TUpgradeProcessSignalSignature:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TUpgradeProcessSignalSignature.proto_property, errs, need_convert)
-    return self
-end
-
-function TUpgradeProcessSignalSignature:unpack(_)
-    return self.SystemId, self.FirmwareType, self.FileName, self.AdditionalOptions
-end
-
-UpdateService.UpgradeProcessSignalSignature = TUpgradeProcessSignalSignature
-
----@class UpdateService.UpgradePrepareSignalSignature
----@field SystemId integer
----@field FirmwareType string
----@field CfgPath string
----@field FilePath string
----@field AdditionalOptions UpdateService.Object
-local TUpgradePrepareSignalSignature = {}
-TUpgradePrepareSignalSignature.__index = TUpgradePrepareSignalSignature
-TUpgradePrepareSignalSignature.group = {}
-
-local function TUpgradePrepareSignalSignature_from_obj(obj)
-    return setmetatable(obj, TUpgradePrepareSignalSignature)
-end
-
-function TUpgradePrepareSignalSignature.new(SystemId, FirmwareType, CfgPath, FilePath, AdditionalOptions)
-    return TUpgradePrepareSignalSignature_from_obj({
-        SystemId = SystemId,
-        FirmwareType = FirmwareType,
-        CfgPath = CfgPath,
-        FilePath = FilePath,
-        AdditionalOptions = AdditionalOptions
-    })
-end
----@param obj UpdateService.UpgradePrepareSignalSignature
-function TUpgradePrepareSignalSignature:init_from_obj(obj)
-    self.SystemId = obj.SystemId
-    self.FirmwareType = obj.FirmwareType
-    self.CfgPath = obj.CfgPath
-    self.FilePath = obj.FilePath
-    self.AdditionalOptions = obj.AdditionalOptions
-end
-
-function TUpgradePrepareSignalSignature:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TUpgradePrepareSignalSignature.group)
-end
-
-TUpgradePrepareSignalSignature.from_obj = TUpgradePrepareSignalSignature_from_obj
-
-TUpgradePrepareSignalSignature.proto_property = {'SystemId', 'FirmwareType', 'CfgPath', 'FilePath', 'AdditionalOptions'}
-
-TUpgradePrepareSignalSignature.default = {0, '', '', '', UpdateService.Object.default}
-
-TUpgradePrepareSignalSignature.struct = {
-    {name = 'SystemId', is_array = false, struct = nil}, {name = 'FirmwareType', is_array = false, struct = nil},
-    {name = 'CfgPath', is_array = false, struct = nil}, {name = 'FilePath', is_array = false, struct = nil},
-    {name = 'AdditionalOptions', is_array = false, struct = UpdateService.Object.struct}
-}
-
-function TUpgradePrepareSignalSignature:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    UpdateService.Object.new(self.AdditionalOptions):validate(prefix, errs, need_convert)
-
-    validate.Optional(prefix .. 'SystemId', self.SystemId, 'int32', false, errs, need_convert)
-    validate.Optional(prefix .. 'FirmwareType', self.FirmwareType, 'string', false, errs, need_convert)
-    validate.Optional(prefix .. 'CfgPath', self.CfgPath, 'string', false, errs, need_convert)
-    validate.Optional(prefix .. 'FilePath', self.FilePath, 'string', false, errs, need_convert)
-
-    TUpgradePrepareSignalSignature:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TUpgradePrepareSignalSignature.proto_property, errs, need_convert)
-    return self
-end
-
-function TUpgradePrepareSignalSignature:unpack(_)
-    return self.SystemId, self.FirmwareType, self.CfgPath, self.FilePath, self.AdditionalOptions
-end
-
-UpdateService.UpgradePrepareSignalSignature = TUpgradePrepareSignalSignature
 
 ---@class UpdateService.ParseFirmwarePackageRsp
 ---@field FirmwareType string
@@ -931,6 +618,197 @@ function TRollbackReq:unpack(_)
 end
 
 UpdateService.RollbackReq = TRollbackReq
+
+---@class UpdateService.GetPendingFirmwareListRsp
+---@field PendingFirmwareList UpdateService.PendingFirmware[]
+local TGetPendingFirmwareListRsp = {}
+TGetPendingFirmwareListRsp.__index = TGetPendingFirmwareListRsp
+TGetPendingFirmwareListRsp.group = {}
+
+local function TGetPendingFirmwareListRsp_from_obj(obj)
+    obj.PendingFirmwareList = utils.from_obj(UpdateService.PendingFirmware, obj.PendingFirmwareList, true)
+    return setmetatable(obj, TGetPendingFirmwareListRsp)
+end
+
+function TGetPendingFirmwareListRsp.new(PendingFirmwareList)
+    return TGetPendingFirmwareListRsp_from_obj({PendingFirmwareList = PendingFirmwareList})
+end
+---@param obj UpdateService.GetPendingFirmwareListRsp
+function TGetPendingFirmwareListRsp:init_from_obj(obj)
+    self.PendingFirmwareList = obj.PendingFirmwareList
+end
+
+function TGetPendingFirmwareListRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TGetPendingFirmwareListRsp.group)
+end
+
+TGetPendingFirmwareListRsp.from_obj = TGetPendingFirmwareListRsp_from_obj
+
+TGetPendingFirmwareListRsp.proto_property = {'PendingFirmwareList'}
+
+TGetPendingFirmwareListRsp.default = {{}}
+
+TGetPendingFirmwareListRsp.struct = {
+    {name = 'PendingFirmwareList', is_array = true, struct = UpdateService.PendingFirmware.struct}
+}
+
+function TGetPendingFirmwareListRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    for _, v in pairs(self.PendingFirmwareList) do
+        UpdateService.PendingFirmware.new(v.SystemId, v.Firmware, v.FirmwareInstance, v.ActiveStatus, v.ActiveAction):validate(
+            prefix, errs, need_convert)
+    end
+
+    TGetPendingFirmwareListRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TGetPendingFirmwareListRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TGetPendingFirmwareListRsp:unpack(raw)
+    return utils.unpack(raw, self.PendingFirmwareList, true)
+end
+
+UpdateService.GetPendingFirmwareListRsp = TGetPendingFirmwareListRsp
+
+---@class UpdateService.GetPendingFirmwareListReq
+local TGetPendingFirmwareListReq = {}
+TGetPendingFirmwareListReq.__index = TGetPendingFirmwareListReq
+TGetPendingFirmwareListReq.group = {}
+
+local function TGetPendingFirmwareListReq_from_obj(obj)
+    return setmetatable(obj, TGetPendingFirmwareListReq)
+end
+
+function TGetPendingFirmwareListReq.new()
+    return TGetPendingFirmwareListReq_from_obj({})
+end
+---@param obj UpdateService.GetPendingFirmwareListReq
+function TGetPendingFirmwareListReq:init_from_obj(obj)
+
+end
+
+function TGetPendingFirmwareListReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TGetPendingFirmwareListReq.group)
+end
+
+TGetPendingFirmwareListReq.from_obj = TGetPendingFirmwareListReq_from_obj
+
+TGetPendingFirmwareListReq.proto_property = {}
+
+TGetPendingFirmwareListReq.default = {}
+
+TGetPendingFirmwareListReq.struct = {}
+
+function TGetPendingFirmwareListReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    TGetPendingFirmwareListReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TGetPendingFirmwareListReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TGetPendingFirmwareListReq:unpack(_)
+end
+
+UpdateService.GetPendingFirmwareListReq = TGetPendingFirmwareListReq
+
+---@class UpdateService.GetUpdateProgressRsp
+---@field UpgradeMode string
+---@field UpgradeTasks UpdateService.UpdateProgress[]
+local TGetUpdateProgressRsp = {}
+TGetUpdateProgressRsp.__index = TGetUpdateProgressRsp
+TGetUpdateProgressRsp.group = {}
+
+local function TGetUpdateProgressRsp_from_obj(obj)
+    return setmetatable(obj, TGetUpdateProgressRsp)
+end
+
+function TGetUpdateProgressRsp.new(UpgradeMode, UpgradeTasks)
+    return TGetUpdateProgressRsp_from_obj({UpgradeMode = UpgradeMode, UpgradeTasks = UpgradeTasks})
+end
+---@param obj UpdateService.GetUpdateProgressRsp
+function TGetUpdateProgressRsp:init_from_obj(obj)
+    self.UpgradeMode = obj.UpgradeMode
+    self.UpgradeTasks = obj.UpgradeTasks
+end
+
+function TGetUpdateProgressRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TGetUpdateProgressRsp.group)
+end
+
+TGetUpdateProgressRsp.from_obj = TGetUpdateProgressRsp_from_obj
+
+TGetUpdateProgressRsp.proto_property = {'UpgradeMode', 'UpgradeTasks'}
+
+TGetUpdateProgressRsp.default = {'', {}}
+
+TGetUpdateProgressRsp.struct = {
+    {name = 'UpgradeMode', is_array = false, struct = nil},
+    {name = 'UpgradeTasks', is_array = true, struct = UpdateService.UpdateProgress.struct}
+}
+
+function TGetUpdateProgressRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    for _, v in pairs(self.UpgradeTasks) do
+        UpdateService.UpdateProgress.new(v):validate(prefix, errs, need_convert)
+    end
+
+    validate.Optional(prefix .. 'UpgradeMode', self.UpgradeMode, 'string', false, errs, need_convert)
+
+    TGetUpdateProgressRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TGetUpdateProgressRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TGetUpdateProgressRsp:unpack(_)
+    return self.UpgradeMode, self.UpgradeTasks
+end
+
+UpdateService.GetUpdateProgressRsp = TGetUpdateProgressRsp
+
+---@class UpdateService.GetUpdateProgressReq
+local TGetUpdateProgressReq = {}
+TGetUpdateProgressReq.__index = TGetUpdateProgressReq
+TGetUpdateProgressReq.group = {}
+
+local function TGetUpdateProgressReq_from_obj(obj)
+    return setmetatable(obj, TGetUpdateProgressReq)
+end
+
+function TGetUpdateProgressReq.new()
+    return TGetUpdateProgressReq_from_obj({})
+end
+---@param obj UpdateService.GetUpdateProgressReq
+function TGetUpdateProgressReq:init_from_obj(obj)
+
+end
+
+function TGetUpdateProgressReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TGetUpdateProgressReq.group)
+end
+
+TGetUpdateProgressReq.from_obj = TGetUpdateProgressReq_from_obj
+
+TGetUpdateProgressReq.proto_property = {}
+
+TGetUpdateProgressReq.default = {}
+
+TGetUpdateProgressReq.struct = {}
+
+function TGetUpdateProgressReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    TGetUpdateProgressReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TGetUpdateProgressReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TGetUpdateProgressReq:unpack(_)
+end
+
+UpdateService.GetUpdateProgressReq = TGetUpdateProgressReq
 
 ---@class UpdateService.GetUpgradeStatusRsp
 ---@field FirmwareType string
@@ -1704,9 +1582,12 @@ end
 UpdateService.StartUpgradeReq = TStartUpgradeReq
 
 UpdateService.interface = mdb.register_interface('bmc.kepler.UpdateService', {
-    UpgradeKeyDomainId = {'u', {}, true, nil, false},
-    UpgradingFlag = {'b', nil, true, nil, false},
-    ParallelSupported = {'b', nil, true, nil, false}
+    UpgradeKeyDomainId = {'u', {['emitsChangedSignal'] = 'false'}, true, nil},
+    UpgradingFlag = {'b', nil, true, nil},
+    ParallelSupported = {'b', nil, true, nil},
+    UpgradeMode = {'s', {['emitsChangedSignal'] = 'false'}, true, nil},
+    TimeoutPolicy = {'y', {['emitsChangedSignal'] = 'false'}, true, nil},
+    ManufacturerValidateEnabled = {'b', {['emitsChangedSignal'] = 'false'}, false, nil}
 }, {
     StartUpgrade = {'a{ss}sa{ss}', 'u', TStartUpgradeReq, TStartUpgradeRsp},
     ParallelUpdate = {'a{ss}a{ss}a(sa{ss})', 'uau', TParallelUpdateReq, TParallelUpdateRsp},
@@ -1715,6 +1596,8 @@ UpdateService.interface = mdb.register_interface('bmc.kepler.UpdateService', {
     FinishReply = {'a{ss}isia{ss}', '', TFinishReplyReq, TFinishReplyRsp},
     UpdateUpgradeStatus = {'a{ss}isiisa{ss}', '', TUpdateUpgradeStatusReq, TUpdateUpgradeStatusRsp},
     GetUpgradeStatus = {'a{ss}u', 'siis', TGetUpgradeStatusReq, TGetUpgradeStatusRsp},
+    GetUpdateProgress = {'a{ss}', 'saa{ss}', TGetUpdateProgressReq, TGetUpdateProgressRsp},
+    GetPendingFirmwareList = {'a{ss}', 'a(yssss)', TGetPendingFirmwareListReq, TGetPendingFirmwareListRsp},
     Rollback = {'a{ss}is', '', TRollbackReq, TRollbackRsp},
     Export = {'a{ss}is', '', TExportReq, TExportRsp},
     CheckFirmwareType = {'a{ss}ss', 'b', TCheckFirmwareTypeReq, TCheckFirmwareTypeRsp},

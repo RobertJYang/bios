@@ -474,16 +474,16 @@ end
 SmBios.SerialNumber = TSerialNumber
 
 SmBios.interface = mdb.register_interface('bmc.kepler.Systems.SmBios', {
-    SerialNumber = {'s', nil, true, nil, false},
-    Version = {'s', nil, true, nil, false},
-    SKUNumber = {'s', nil, true, nil, false},
-    Family = {'s', nil, true, nil, false},
-    SmBiosStatus = {'y', nil, true, nil, false},
-    SmBiosUpdatedFlag = {'y', nil, true, nil, false},
-    FileChange = {'y', nil, true, nil, false},
-    FileName = {'s', nil, true, nil, false},
-    DiffFileName = {'s', nil, true, nil, false},
-    SystemId = {'y', nil, true, nil, false}
+    SerialNumber = {'s', nil, true, nil},
+    Version = {'s', nil, true, nil},
+    SKUNumber = {'s', nil, true, nil},
+    Family = {'s', nil, true, nil},
+    SmBiosStatus = {'y', nil, true, nil},
+    SmBiosUpdatedFlag = {'y', nil, true, nil},
+    FileChange = {'y', nil, true, nil},
+    FileName = {'s', nil, true, nil},
+    DiffFileName = {'s', nil, true, nil},
+    SystemId = {'y', nil, true, nil}
 }, {}, {})
 
 return SmBios
