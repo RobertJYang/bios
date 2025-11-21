@@ -250,7 +250,9 @@ function DecompressFileExecutor:execute(ctx, chain)
     skynet.sleep(1000)
     ctx.Interchain.BinPath = self.decompress_dir .. '/' .. ctx.Interchain.BinName
     local err = chain:execute(ctx)
-    os.remove(ctx.Interchain.UpgradePath)
+    if ctx.Global.hpm_delete_flag then
+        os.remove(ctx.Interchain.UpgradePath)
+    end
     os.remove(ctx.Interchain.BinPath)
     log:notice('[bios]upgrade chain: decompress_file (executor) end')
     _throws_error(err)

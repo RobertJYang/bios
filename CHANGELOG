@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.65] - 2025-11-21
+bios修复多flash升级异常问题
+
 ## [1.80.64] - 2025-11-18
 使用最新模版 支持自动生成代码
 
