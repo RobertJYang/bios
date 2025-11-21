@@ -118,7 +118,8 @@ function Upgrade:construct_upgrade_info(upgrade_path)
     local upgrade_info = {
         db = self.db,
         upgrade_path = upgrade_path,
-        upgrade_mode = self.upgrade_mode
+        upgrade_mode = self.upgrade_mode,
+        hpm_delete_flag = true
     }
     return upgrade_info
 end
@@ -394,6 +395,7 @@ function HpmUpgrade:build_info(cfg, system_id)
     upgrade_info.system_id = system_id
     upgrade_info.spi_rate = cfg.spi_rate
     upgrade_info.multihost = cfg.Multihost
+    upgrade_info.hpm_delete_flag = true
     return upgrade_info
 end
 
@@ -670,6 +672,27 @@ function EffectiveUpgrade:_effective_prepare(snapshot)
     end
 end
 
+function EffectiveUpgrade:check_multiflash_and_effective_process(upgrade_info, snapshot)
+    local system_id = snapshot:get_system_id()
+    local bios_ser = bios_factory.get_service('bios_service')
+    local flash_num = bios_ser:get_prop(obj_def.FLASH_NUM, system_id)
+    if flash_num > 1 then
+        upgrade_info.hpm_delete_flag = false
+        for i = 1, flash_num, 1 do
+            bios_ser:set_prop(obj_def.FLASH_CHANNEL, i - 1, system_id)
+            pcall(function ()
+                spi_flash.rmmod_driver(spi_def.SPIKODRV, prop_def.DEVNAME_BIOS_V6, client, client.PProxyDriverRmmod)
+            end)
+            if i == flash_num then
+                upgrade_info.hpm_delete_flag = true
+            end
+            self.package:process(upgrade_info, snapshot)
+        end
+    else
+        self.package:process(upgrade_info, snapshot)
+    end
+end
+
 function EffectiveUpgrade:_effective_process(snapshot, spi_rate)
     log:notice('[bios]effective upgrade: start process upgrade bios package')
     self:_set_state_machine(bios_enum.UpgradeEvent.ProcessStart)
@@ -684,7 +707,7 @@ function EffectiveUpgrade:_effective_process(snapshot, spi_rate)
         bios_ser:set_spi_channel_direction(snapshot.SystemId)
         local upgrade_info = self:construct_upgrade_info(self.cache_path)
         upgrade_info.spi_rate = spi_rate
-        self.package:process(upgrade_info, snapshot)
+        self:check_multiflash_and_effective_process(upgrade_info, snapshot)
         self:_set_state_machine(bios_enum.UpgradeEvent.ProcessFinish)
     end)
     if not ok then
@@ -702,7 +725,8 @@ function UpgradeService:inner_upgrade(upgrade_path)
         local upgrade_info = {
             db = self.db,
             upgrade_path = upgrade_path .. 'Firmware1',
-            upgrade_mode = self.upgrade_mode
+            upgrade_mode = self.upgrade_mode,
+            hpm_delete_flag = true
         }
         local ok, rsp = client:PFileFileChown(context.new(), nil, upgrade_info.upgrade_path, 104, 104)
         if not ok then

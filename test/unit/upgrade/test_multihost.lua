@@ -264,6 +264,7 @@ local function test_activate_components(upgrade_service_instance, snapshot)
     snapshot.activate = function()
         return true
     end
+    local c_get_prop = bios_ser.get_prop
     bios_ser.get_prop = function()
         return 254
     end
@@ -280,6 +281,7 @@ local function test_activate_components(upgrade_service_instance, snapshot)
         upgrade_service_instance:checkout_before_activate(construct_ctx(), 1)
     end)
     lu.assertEquals(ok, false)
+    bios_ser.get_prop = c_get_prop
 end
 
 local function test_upgrade(upgrade_service_instance, snapshot)
@@ -355,6 +357,8 @@ local function test_patch(upgrade_service_instance, snapshot)
     
     local bios_ser = bios_service.get_instance(bus, construct_db())
     bios_ser:get_bios_id()
+    local c_get_prop = bios_ser.get_prop
+    local c_set_prop = bios_ser.set_prop
     bios_ser.get_prop = function()
         return 1
     end
@@ -373,6 +377,8 @@ local function test_patch(upgrade_service_instance, snapshot)
         })
     end)
     lu.assertEquals(ok, false)
+    bios_ser.get_prop = c_get_prop
+    bios_ser.set_prop = c_set_prop
 end
 
 local function test_process(upgrade_service_instance, snapshot)
@@ -486,6 +492,39 @@ function TestMultihost:test_upgrade_service()
     test_activate_components(upgrade_service_instance, snapshot)
     test_patch(upgrade_service_instance, snapshot)
     test_process(upgrade_service_instance, snapshot)
+end
+
+function TestMultihost:test_check_multiflash_and_effective_process()
+    local snapshot = package_snapshot.new(construct_db(), {ActivatedStatus = 1}, 1)
+    local upgrade_service_instance = upgrade_service.new(construct_db(), {})
+    upgrade_service_instance.effective_upgrade.package = package_builder.new():build_with_snapshot(snapshot)
+    upgrade_service_instance.effective_upgrade.package.process = function ()
+        return
+    end
+    local bios_ser = bios_service.get_instance(bus, construct_db())
+    local c_get_prop = bios_ser.get_prop
+    local c_set_prop = bios_ser.set_prop
+    bios_ser.get_prop = function()
+        return 2
+    end
+    bios_ser.set_prop = function()
+        return
+    end
+    local upgrade_info = {hpm_delete_flag = true}
+    local ok = pcall(function ()
+        upgrade_service_instance.effective_upgrade:check_multiflash_and_effective_process(upgrade_info, snapshot)
+    end)
+    lu.assertEquals(ok, true)
+
+    bios_ser.get_prop = function()
+        return 1
+    end
+    ok = pcall(function ()
+        upgrade_service_instance.effective_upgrade:check_multiflash_and_effective_process(upgrade_info, snapshot)
+    end)
+    lu.assertEquals(ok, true)
+    bios_ser.get_prop = c_get_prop
+    bios_ser.set_prop = c_set_prop
 end
 
 function TestMultihost:test_cache_mem_silk_info()

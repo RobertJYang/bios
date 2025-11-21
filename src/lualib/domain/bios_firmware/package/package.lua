@@ -156,7 +156,8 @@ function Package:_start(upgrade_info, snapshot)
             PackageType = self.package_type,
             PackageCfg = self.package_config,
             Snapshot = snapshot,
-            SystemId = snapshot:get_system_id()
+            SystemId = snapshot:get_system_id(),
+            hpm_delete_flag = upgrade_info.hpm_delete_flag
         },
         -- 链间上下文
         Interchain = {
