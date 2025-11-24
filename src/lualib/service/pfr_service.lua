@@ -102,7 +102,7 @@ end
 -- 1、强制下电
 -- 2、解锁
 function PfrService:try_unlock_forever(system_id)
-    log:notice('[PfrService]PfrService: try unlock fructl forever lock.')
+    log:notice('[PfrService]PfrService: system %s try unlock fructl forever lock.', system_id)
     local lock
 
     local system_id = system_id or SYSTEM_ID
@@ -117,7 +117,7 @@ function PfrService:try_unlock_forever(system_id)
     skynet.sleep(50)
     lock:unlock()
     self.forever_lock_collection[system_id] = nil
-    log:notice('[PfrService]PfrService: unlock fructl forever lock success.')
+    log:notice('[PfrService]PfrService: system %s unlock fructl forever lock success.', system_id)
 end
 
 function PfrService:secure_boot_verify_and_recover()
@@ -143,16 +143,16 @@ end
 -- d）释放上电锁
 -- e）进行自愈升级，如果自愈三次失败，则不允许带内上电，需要更新锁为永久锁
 function PfrService:start(system_id)
-    log:notice('[PfrService]PfrService: wait power off state.')
+    log:notice('[PfrService]PfrService: system %s wait power off state.', system_id)
     local ok = self:wait_until_power_off(system_id)
     if not ok then
-        log:notice('[PfrService]PfrService: wait power off timeout')
+        log:notice('[PfrService]PfrService: system %s wait power off timeout', system_id)
         return
     end
-    log:notice('[PfrService]PfrService: start verify.')
+    log:notice('[PfrService]PfrService: system %s start verify.', system_id)
     local object = self:get_gold_package(system_id)
     if not object then
-        log:notice('[PfrService]PfrService: has no gold package, no need verify.')
+        log:notice('[PfrService]PfrService: system %s has no gold package, no need verify.', system_id)
         return
     end
     local bios_ser = bios_factory.get_service('bios_service')
@@ -166,16 +166,16 @@ function PfrService:start(system_id)
     if not res then
         error('[PfrService]PfrService: verify and recover fail, power forever lock.')
     else
-        log:notice('[PfrService]PfrService: verify and recover success, power unlock.')
+        log:notice('[PfrService]PfrService: system %s verify and recover success, power unlock.', system_id)
         return
     end
 end
 
 function PfrService:lock_fructl(system_id)
     local lock = self:get_power_lock(system_id)
-    log:notice('[PfrService]PfrService: start lock fructl.')
+    log:notice('[PfrService]PfrService: system %s start lock fructl.', system_id)
     lock:lock_until_success(FRUCTL_LOCK_TIME, false, 'VerifyFlash')
-    log:notice('[PfrService]PfrService: lock fructl success.')
+    log:notice('[PfrService]PfrService: system %s lock fructl success.', system_id)
     return lock
 end
 
@@ -184,7 +184,7 @@ local function get_periond(system_id)
     local upgrade_ser = bios_factory.get_service('upgrade_service')
     local snapshot = upgrade_ser:get_package_snapshot(system_id)
     if not snapshot then
-        log:notice('[PfrService]has no snapshot')
+        log:notice('[PfrService]system %s has no snapshot', system_id)
         return
     end
     return snapshot:get_period()
@@ -192,13 +192,13 @@ end
 
 function PfrService:pfr_verify(system_id)
     if get_periond(system_id) ~= Period3 then
-        log:notice('[PfrService]PfrService: period dismatch, no need verify')
+        log:notice('[PfrService]PfrService:system %s period dismatch, no need verify', system_id)
         return
     end
     local lock = self:lock_fructl(system_id)
     local ok, err = pcall(PfrService.start, self, system_id)
     if not ok then
-        log:error('[PfrService]PfrService: err(%s)', err)
+        log:error('[PfrService]PfrService:system %s err(%s)', system_id, err)
         -- 加永久锁
         lock:lock_forever()
         self.forever_lock_collection[system_id] = lock
@@ -208,15 +208,19 @@ function PfrService:pfr_verify(system_id)
 end
 
 function PfrService:start_verify(system_id)
+    system_id = system_id or SYSTEM_ID
     if self.running[system_id] then
-        log:error('[bios]bios verifying, no need continue verify')
+        log:error('[bios]system %s bios verifying, no need continue verify', system_id)
         return
     end
     self.running[system_id] = true
-    pcall(function()
+    local ok, err = pcall(function()
         self.state_machine:lock(10)
-        self:pfr_verify(system_id or SYSTEM_ID)
+        self:pfr_verify(system_id)
     end)
+    if not ok then
+        log:notice('[bios]err is %s, system %s skip the pfr', err, system_id)
+    end
     pcall(function()
         self.state_machine:unlock()
     end)

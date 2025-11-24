@@ -98,6 +98,7 @@ function bios_service:ctor(bus, db)
     self.cpu_die = {}
     self.mem_cache_collection = {}
     self.before_power_on_solt = {}
+    self.signal_slot = {}
 end
 
 function bios_service:init()
@@ -201,7 +202,7 @@ function bios_service:add_object(obj, position)
         end
         local sig = match_rule.signal('BeforePowerOnSignal', 'bmc.kepler.Systems.FruCtrl'):with_path(path)
         self.before_power_on_solt[system_id] = true
-        self.bus:match(sig, function (msg)
+        self.signal_slot[#self.signal_slot + 1] = self.bus:match(sig, function (msg)
             self:verify_flash(system_id)
         end)
     end)
@@ -210,7 +211,7 @@ end
 
 function bios_service:verify_flash(system_id)
     system_id = system_id or bios_defs.SINGLE_HOST_SYSTEM_ID
-    log:notice('[bios] bios receive before power on UpgradeSignal.')
+    log:notice('[bios] system %s bios receive before power on UpgradeSignal.', system_id)
     local flash_channel_ids = self:get_prop(obj_def.FLASH_CHANNEL_IDS, system_id) or {}
     if self:is_multihost() and #flash_channel_ids == 0 then
         log:notice('[bios]multihost no need verify')

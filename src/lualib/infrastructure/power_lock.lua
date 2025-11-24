@@ -63,21 +63,21 @@ function power_lock:prolong_lock_task()
     skynet.fork_once(function()
         while true do
             if self:finish_judge() then
-                log:error('[bios]power_lock: prolong lock task no need start.')
+                log:error('[bios]power_lock: system %s prolong lock task no need start.', self.system_id)
                 break
             end
             skynet.sleep(prolong_period)
             if self:finish_judge() then
-                log:error('[bios]power_lock: prolong lock task finish, unlock fructrl.')
+                log:error('[bios]power_lock: system %s prolong lock task finish, unlock fructrl.', self.system_id)
                 break
             end
             self:lock_internal(self.lock_time, true)
             if self.unlock_flag then
-                log:error('[bios]power_lock: prolong lock task stop, unlock fructrl.')
+                log:error('[bios]power_lock: system %s prolong lock task stop, unlock fructrl.', self.system_id)
                 self:unlock()
                 break
             elseif self.forever_lock_flag then
-                log:error('[bios]power_lock: prolong lock task stop, lock forever.')
+                log:error('[bios]power_lock: system %s prolong lock task stop, lock forever.', self.system_id)
                 self:lock_forever()
                 break
             end
@@ -95,11 +95,11 @@ function power_lock:lock(time)
     local lock_time = get_lock_time(time)
     local res = self:lock_internal(lock_time, true)
     if not res then
-        log:error('[bios]power_lock: lock fail.')
+        log:error('[bios]power_lock: system %s lock fail.', self.system_id)
         return false
     end
     self.lock_time = lock_time
-    log:notice('[bios]power_lock: lock success.')
+    log:notice('[bios]power_lock: system %s lock success.', self.system_id)
     return true
 end
 
@@ -108,7 +108,7 @@ function power_lock:lock_until_success(time, is_prolong, reason)
     local lock_time = get_lock_time(time)
     self.reason = reason
     self.app_name = 'bios'
-    log:error('[bios]lock_until_success: lock start.')
+    log:error('[bios]lock_until_success: system %s lock start.', self.system_id)
     while true do
         local res = self:lock_internal(lock_time, true)
         if res then
@@ -128,7 +128,7 @@ function power_lock:lock_forever()
     local res = self:lock_internal(LOCK_FOREVER, true)
     self.forever_lock_flag = true
     if not res then
-        log:error('[bios]power_lock: unlock fail.')
+        log:error('[bios]power_lock: system %s unlock fail.', self.system_id)
         return false
     end
     self.lock_time = LOCK_FOREVER
@@ -140,7 +140,7 @@ function power_lock:unlock()
     local res = self:lock_internal(self.lock_time, false)
     self.unlock_flag = true
     if not res then
-        log:error('[bios]power_lock: unlock fail.')
+        log:error('[bios]power_lock: system %s unlock fail.', self.system_id)
         return false
     end
     return true

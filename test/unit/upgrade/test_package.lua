@@ -34,6 +34,36 @@ function TestPackage:test_gold_package()
     lu.assertEquals(ok, false)
     lu.assertEquals(package:get_prop('FwVerifyResult'), bios_enum.PfrVerify.Success)
     lu.assertEquals(package:get_prop('BackupFwVerifyResult'), bios_enum.PfrVerify.Success)
+
+    ok = pcall(function()
+        package:recover_from_gold()
+    end)
+    lu.assertEquals(ok, true)
+
+    local confirm_power_off_mock = package._confirm_power_off
+    package._confirm_power_off = function ()
+    end
+    ok = pcall(function()
+        package:recover_from_gold()
+    end)
+    lu.assertEquals(ok, true)
+
+    ok = pcall(function()
+        package:verify_and_recover()
+    end)
+    lu.assertEquals(ok, true)
+
+    local verify_mock = package.verify
+    package.verify = function ()
+        error("error")
+    end
+    ok = pcall(function()
+        package:verify_and_recover()
+    end)
+    lu.assertEquals(ok, true)
+
+    package._confirm_power_off = confirm_power_off_mock
+    package.verify = verify_mock
 end
 
 function TestPackage:test_bin_parser()

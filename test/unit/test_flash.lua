@@ -19,6 +19,7 @@ local client = require 'bios.client'
 local bios_service = require 'service.bios_service'
 local lu = require 'luaunit'
 local pfr_service = require 'service.pfr_service'
+local power_lock = require 'infrastructure.power_lock'
 local _, mtd_api = pcall(require, 'mtd.drv')
 
 local SECURE_BOOT_PATH<const>   = '/bmc/kepler/Managers/1/SecureBoot'
@@ -301,11 +302,101 @@ function test_flash:test_pfr_service()
     lu.assertEquals(lock_obj.is_lock_forever, true)
     lu.assertEquals(lock_obj.is_lock, true)
     lu.assertEquals(pfr_ser.forever_lock_collection[1], lock)
+    bios_factory.get_service = function ()
+        local obj = {}
+        obj.get_package_snapshot = function ()
+            local snapshot = {}
+            snapshot.get_period = function ()
+                return 2
+            end
+            return snapshot
+        end
+        return obj
+    end
+    local ok, _ = pcall(function ()
+        pfr_ser:pfr_verify(1)
+    end) 
+    lu.assertEquals(ok, true)
 
     pfr_ser:try_unlock_forever(1)
     lu.assertEquals(lock_obj.is_lock, false)
     lu.assertEquals(pfr_ser.forever_lock_collection[1], nil)
-    bios_factory.get_service = get_service_mock
+
+    pfr_ser.running[1] = true
+    ok, _ = pcall(function ()
+        pfr_ser:start_verify(1)
+    end)
+    lu.assertEquals(ok, true)
+    pfr_ser.running[1] = false
+
+    bios_factory.get_service = function ()
+        local obj = {}
+        obj.get_package_snapshot = function ()
+            return nil
+        end
+        return obj
+    end
+    ok, _ = pcall(function ()
+        pfr_ser:pfr_verify(1)
+    end)
+    lu.assertEquals(ok, true)
+
+    local wait_mock = pfr_ser.wait_until_power_off
+    pfr_ser.wait_until_power_off = function ()
+        return false
+    end
+    ok, _ = pcall(function ()
+        pfr_ser:start(0)
+    end)
+    lu.assertEquals(ok, true)
+
+    pfr_ser.wait_until_power_off = function ()
+        return true
+    end
+    ok, _ = pcall(function ()
+        pfr_ser:start(0)
+    end)
+    lu.assertEquals(ok, true)
+    pfr_ser.wait_until_power_off = wait_mock
+
     pfr_ser.gold_package_collection[1] = nil
+    bios_factory.get_service = get_service_mock
 end
 
+function test_flash:test_power_lock()
+    local power_loc = power_lock.new(1)
+    power_loc.finish_judge = function ()
+        return true
+    end
+    local ok, _ = pcall(function ()
+        power_loc:prolong_lock_task()
+    end)
+    lu.assertEquals(ok, true)
+
+    power_loc.finish_judge = function ()
+        return false
+    end
+    power_loc.lock_internal = function ()
+    end
+
+    power_loc.unlock_flag = true
+    ok, _ = pcall(function ()
+        power_loc:prolong_lock_task()
+    end)
+    lu.assertEquals(ok, true)
+
+    power_loc.unlock_flag = false
+    power_loc.forever_lock_flag = true
+    ok, _ = pcall(function ()
+        power_loc:prolong_lock_task()
+    end)
+    lu.assertEquals(ok, true)
+
+    power_loc.lock_internal = function ()
+        return true
+    end
+    ok, _ = pcall(function ()
+        power_loc:lock()
+    end)
+    lu.assertEquals(ok, true)
+end
