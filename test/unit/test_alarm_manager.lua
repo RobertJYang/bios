@@ -134,21 +134,6 @@ function test_alarm:test_reset()
     lu.assertEquals(ok, true)
 end
 
-function test_alarm:test_multihost_verify()
-    local is_multihost = signal.is_multihost
-    signal.is_multihost = function ()
-        return true
-    end
-
-    local ok = pcall(function (...)
-        signal.verify_flash()
-    end)
-
-    lu.assertEquals(ok, true)
-
-    signal.is_multihost = is_multihost
-end
-
 function test_alarm:teardownClass()
     utils.remove_file(utils_core.getcwd() .. '/bios.db')
 end

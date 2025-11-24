@@ -21,6 +21,7 @@ local bios_cfg = require 'service.bios_service'
 local singleton = require 'mc.singleton'
 local bios_factory = require 'factory.bios_factory'
 local msg = require 'bios.ipmi.ipmi_message'
+local obj_def = require 'macros.object_def'
 local ipmi = require 'ipmi'
 local comp_code = ipmi.types.Cc
 local PfrService = class()
@@ -36,9 +37,11 @@ function PfrService:ctor(db)
     self.db = db
     -- 是否真正检测
     self.verifing = false
-    self.running = false
+    self.running = {}
     self.state_machine = upgrade_state_machine.get_instance()
     self.gold_package_collection = {}
+    self.power_lock_collection = {}
+    self.forever_lock_collection = {}
 end
 
 function PfrService:delete_gold_package(system_id)
@@ -64,10 +67,17 @@ function PfrService:get_gold_package_collection()
     return self.gold_package_collection
 end
 
+function PfrService:get_power_lock(system_id)
+    if not self.power_lock_collection[system_id] then
+        self.power_lock_collection[system_id] = power_lock.new(system_id)
+    end
+    return self.power_lock_collection[system_id]
+end
+
 -- 等待下电，最多重复3次
-function PfrService:wait_until_power_off()
+function PfrService:wait_until_power_off(system_id)
     for i = 1, 3 do
-        local power_status = fructl_handler.get_power_status()
+        local power_status = fructl_handler.get_power_status(system_id)
         if power_status == 'OFF' then
             return true
         end
@@ -91,19 +101,22 @@ end
 
 -- 1、强制下电
 -- 2、解锁
-function PfrService:try_unlock_forever()
+function PfrService:try_unlock_forever(system_id)
     log:notice('[PfrService]PfrService: try unlock fructl forever lock.')
     local lock
-    if self.forever_lock then
-        lock = self.forever_lock
+
+    local system_id = system_id or SYSTEM_ID
+    if self.forever_lock_collection[system_id] then
+        lock = self.forever_lock_collection[system_id]
     else
-        lock = power_lock.new()
+        lock = power_lock.new(system_id)
+        self.forever_lock_collection[system_id] = lock
         lock:set_reason('VerifyFlash')
         lock:set_lock_time(LOCK_FOREVER)
     end
     skynet.sleep(50)
     lock:unlock()
-    self.forever_lock = nil
+    self.forever_lock_collection[system_id] = nil
     log:notice('[PfrService]PfrService: unlock fructl forever lock success.')
 end
 
@@ -129,18 +142,24 @@ end
 -- c）通过m3进行对bios得flash进行校验，校验成功执行d），校验失败执行e）
 -- d）释放上电锁
 -- e）进行自愈升级，如果自愈三次失败，则不允许带内上电，需要更新锁为永久锁
-function PfrService:start()
+function PfrService:start(system_id)
     log:notice('[PfrService]PfrService: wait power off state.')
-    local ok = self:wait_until_power_off()
+    local ok = self:wait_until_power_off(system_id)
     if not ok then
         log:notice('[PfrService]PfrService: wait power off timeout')
         return
     end
     log:notice('[PfrService]PfrService: start verify.')
-    local object = self:get_gold_package(bios_enum.SINGLE_HOST_SYSTEM_ID)
+    local object = self:get_gold_package(system_id)
     if not object then
         log:notice('[PfrService]PfrService: has no gold package, no need verify.')
         return
+    end
+    local bios_ser = bios_factory.get_service('bios_service')
+    local flash_channel_ids = bios_ser:get_prop(obj_def.FLASH_CHANNEL_IDS, system_id) or {}
+    if flash_channel_ids and #flash_channel_ids > 0 then
+        local channel_id = flash_channel_ids[1] or 0
+        bios_ser:set_prop(obj_def.FLASH_CHANNEL, channel_id, system_id)
     end
     local res = object:verify_and_recover()
     -- 自愈失败场景,相当于pfr hpm包无法自愈,因此需要加永久锁,需要重新升级进行解锁
@@ -152,8 +171,8 @@ function PfrService:start()
     end
 end
 
-function PfrService:lock_fructl()
-    local lock = power_lock.new()
+function PfrService:lock_fructl(system_id)
+    local lock = self:get_power_lock(system_id)
     log:notice('[PfrService]PfrService: start lock fructl.')
     lock:lock_until_success(FRUCTL_LOCK_TIME, false, 'VerifyFlash')
     log:notice('[PfrService]PfrService: lock fructl success.')
@@ -161,9 +180,9 @@ function PfrService:lock_fructl()
 end
 
 local Period3<const> = 1
-local function get_periond()
+local function get_periond(system_id)
     local upgrade_ser = bios_factory.get_service('upgrade_service')
-    local snapshot = upgrade_ser:get_package_snapshot(SYSTEM_ID)
+    local snapshot = upgrade_ser:get_package_snapshot(system_id)
     if not snapshot then
         log:notice('[PfrService]has no snapshot')
         return
@@ -171,37 +190,37 @@ local function get_periond()
     return snapshot:get_period()
 end
 
-function PfrService:pfr_verify()
-    if get_periond() ~= Period3 then
+function PfrService:pfr_verify(system_id)
+    if get_periond(system_id) ~= Period3 then
         log:notice('[PfrService]PfrService: period dismatch, no need verify')
         return
     end
-    local lock = self:lock_fructl()
-    local ok, err = pcall(PfrService.start, self)
+    local lock = self:lock_fructl(system_id)
+    local ok, err = pcall(PfrService.start, self, system_id)
     if not ok then
         log:error('[PfrService]PfrService: err(%s)', err)
         -- 加永久锁
         lock:lock_forever()
-        self.forever_lock = lock
+        self.forever_lock_collection[system_id] = lock
     else
         lock:unlock()
     end
 end
 
-function PfrService:start_verify()
-    if self.running then
+function PfrService:start_verify(system_id)
+    if self.running[system_id] then
         log:error('[bios]bios verifying, no need continue verify')
         return
     end
-    self.running = true
+    self.running[system_id] = true
     pcall(function()
-        self.state_machine:lock(300)
-        self:pfr_verify()
+        self.state_machine:lock(10)
+        self:pfr_verify(system_id or SYSTEM_ID)
     end)
     pcall(function()
         self.state_machine:unlock()
     end)
-    self.running = false
+    self.running[system_id] = false
 end
 
 function PfrService:cache_hpm(system_id, hpm_path)
@@ -217,10 +236,7 @@ function PfrService:cache_hpm(system_id, hpm_path)
 end
 
 function PfrService:backup_hpm(system_id)
-    if system_id ~= bios_enum.SINGLE_HOST_SYSTEM_ID then
-        return
-    end
-    local object = self:get_gold_package(system_id)
+    local object = self:get_gold_package(system_id or SYSTEM_ID)
     if not object then
         log:error('[backup_hpm]gold package object not found, system id: %s', system_id)
         return
@@ -229,10 +245,7 @@ function PfrService:backup_hpm(system_id)
 end
 
 function PfrService:remove_tmp_hpm(system_id)
-    if system_id ~= bios_enum.SINGLE_HOST_SYSTEM_ID then
-        return
-    end
-    local object = self:get_gold_package(system_id)
+    local object = self:get_gold_package(system_id or SYSTEM_ID)
     if not object then
         log:error('[remove_tmp_hpm]gold package object not found, system id: %s', system_id)
         return
@@ -255,8 +268,6 @@ function PfrService:get_bios_gold_valid(req, ctx)
     log:notice('[bios]get_bios_gold_valid: status is %s', status)
     return msg.GetBiosGoldValidRsp.new(comp_code.Success, status, '')
 end
-
-local SYSTEM_ID<const> = 1
 
 function PfrService:can_effective(system_id)
     skynet.sleep(200)

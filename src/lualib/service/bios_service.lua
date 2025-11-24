@@ -52,13 +52,15 @@ local ipmi_req = require 'bios.ipmi.ipmi'
 local context = require 'mc.context'
 local prop_method_app = require 'macros.property_method_app'
 local clsmgmt = require 'mc.class_mgnt'
-
+local org_freedesktop_dbus = require 'sd_bus.org_freedesktop_dbus'
+local alarm_manager = require 'domain.alarm.alarm_manager'
 local table_cache = require 'mc.table_cache'
 local tbl_cache = table_cache.new()
 
 local class = require 'mc.class'
 
 local comp_code = ipmi.types.Cc
+local match_rule = org_freedesktop_dbus.MatchRule
 
 local bios_service = class()
 
@@ -95,6 +97,7 @@ function bios_service:ctor(bus, db)
     self.multihost_card_config = {}
     self.cpu_die = {}
     self.mem_cache_collection = {}
+    self.before_power_on_solt = {}
 end
 
 function bios_service:init()
@@ -189,7 +192,34 @@ function bios_service:add_object(obj, position)
     end
     self.bios_object_collection[system_id] = bios_object.new(obj, self.db, self.bus, position)
     obj:register_mdb_objects()
+
+    --监听预上电信号
+    pcall(function()
+        local path = string.format('/bmc/kepler/Systems/%s/FruCtrl/:Id', system_id)
+        if self.before_power_on_solt[system_id] then
+            return
+        end
+        local sig = match_rule.signal('BeforePowerOnSignal', 'bmc.kepler.Systems.FruCtrl'):with_path(path)
+        self.before_power_on_solt[system_id] = true
+        self.bus:match(sig, function (msg)
+            self:verify_flash(system_id)
+        end)
+    end)
     self:add_mem_silk_from_cache(system_id)
+end
+
+function bios_service:verify_flash(system_id)
+    system_id = system_id or bios_defs.SINGLE_HOST_SYSTEM_ID
+    log:notice('[bios] bios receive before power on UpgradeSignal.')
+    local flash_channel_ids = self:get_prop(obj_def.FLASH_CHANNEL_IDS, system_id) or {}
+    if self:is_multihost() and #flash_channel_ids == 0 then
+        log:notice('[bios]multihost no need verify')
+        return
+    end
+    pcall(function()
+        local pfr_ser = bios_factory.get_service('pfr_service')
+        pfr_ser:start_verify(system_id)
+    end)
 end
 
 function bios_service:async_fetch_info(system_id)

@@ -16,7 +16,9 @@ local flash = require 'libmgmt_protocol.bios.domain.pfr.flash'
 local defs = require 'libmgmt_protocol.bios.domain.pfr.defs'
 local gold_package = require 'domain.bios_firmware.gold.gold_package'
 local client = require 'bios.client'
+local bios_service = require 'service.bios_service'
 local lu = require 'luaunit'
+local pfr_service = require 'service.pfr_service'
 local _, mtd_api = pcall(require, 'mtd.drv')
 
 local SECURE_BOOT_PATH<const>   = '/bmc/kepler/Managers/1/SecureBoot'
@@ -214,3 +216,96 @@ function test_flash:test_mtd_api()
     local _, length = mtd_api.read(fd, 0x0, 96)
     lu.assertEquals(length < 0, true)
 end
+
+function test_flash:test_start_verify()
+    local bios_ser = bios_service.get_instance()
+
+    local bios_obj = {
+        FlashChannelIds = {},
+        get_system_id = function()
+            return 3
+        end,
+        register_mdb_objects = function()
+            return
+        end
+    }
+
+    bios_ser:add_object(bios_obj)
+    lu.assertEquals(bios_ser.before_power_on_solt[3], true)
+    bios_ser.bios_object_collection[3] = bios_obj
+    bios_ser.multihost = true
+    local ok = pcall(function()
+        bios_ser:verify_flash(3)
+    end)
+    lu.assertEquals(ok, true)
+
+    bios_ser.before_power_on_solt[3] = nil
+    bios_ser.multihost = false
+
+    local pfr_ser = pfr_service.get_instance()
+    pfr_ser:start_verify(3)
+    local pfr_verify_mock = pfr_ser.pfr_verify
+    local state_machine_mock = pfr_ser.state_machine
+    pfr_ser.state_machine = {
+        lock = function ()
+        end,
+        unlock = function ()
+        end
+    }
+    pfr_ser.pfr_verify = function ()
+    end
+    pfr_ser.pfr_verify = pfr_verify_mock
+    pfr_ser.state_machine = state_machine_mock
+end
+
+function test_flash:test_pfr_service()
+    local pfr_ser = pfr_service.get_instance()
+    local lock_obj = {}
+    local lock = {
+        lock_until_success = function ()
+            lock_obj.is_lock = true
+        end,
+        lock_forever = function ()
+            lock_obj.is_lock_forever = true
+        end,
+        unlock = function ()
+            lock_obj.is_lock = false
+        end
+    }
+    pfr_ser.power_lock_collection[1] = lock
+    pfr_ser.gold_package_collection[1] = {
+        verify_and_recover = function ()
+            return false
+        end
+    }
+
+    local get_service_mock = bios_factory.get_service
+    bios_factory.get_service = function ()
+        local obj = {}
+        obj.get_package_snapshot = function ()
+            local snapshot = {}
+            snapshot.get_period = function ()
+                return 1
+            end
+            return snapshot
+        end
+        obj.get_prop = function ()
+            return {1}
+        end
+        obj.set_prop = function ()
+        end
+        return obj
+    end
+
+    pfr_ser:pfr_verify(1)
+    lu.assertEquals(lock_obj.is_lock_forever, true)
+    lu.assertEquals(lock_obj.is_lock, true)
+    lu.assertEquals(pfr_ser.forever_lock_collection[1], lock)
+
+    pfr_ser:try_unlock_forever(1)
+    lu.assertEquals(lock_obj.is_lock, false)
+    lu.assertEquals(pfr_ser.forever_lock_collection[1], nil)
+    bios_factory.get_service = get_service_mock
+    pfr_ser.gold_package_collection[1] = nil
+end
+

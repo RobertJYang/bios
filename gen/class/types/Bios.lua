@@ -12,6 +12,52 @@ local utils = require 'mc.utils'
 
 local MBios = {}
 
+---@class MBios.FlashChannelIds
+---@field FlashChannelIds integer[]
+local TFlashChannelIds = {}
+TFlashChannelIds.__index = TFlashChannelIds
+TFlashChannelIds.group = {}
+
+local function TFlashChannelIds_from_obj(obj)
+    return setmetatable(obj, TFlashChannelIds)
+end
+
+function TFlashChannelIds.new(FlashChannelIds)
+    return TFlashChannelIds_from_obj({FlashChannelIds = FlashChannelIds})
+end
+---@param obj MBios.FlashChannelIds
+function TFlashChannelIds:init_from_obj(obj)
+    self.FlashChannelIds = obj.FlashChannelIds
+end
+
+function TFlashChannelIds:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TFlashChannelIds.group)
+end
+
+TFlashChannelIds.from_obj = TFlashChannelIds_from_obj
+
+TFlashChannelIds.proto_property = {'FlashChannelIds'}
+
+TFlashChannelIds.default = {{}}
+
+TFlashChannelIds.struct = {{name = 'FlashChannelIds', is_array = true, struct = nil}}
+
+function TFlashChannelIds:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.OptionalArray(prefix .. 'FlashChannelIds', self.FlashChannelIds, 'uint8', false, errs, need_convert)
+
+    TFlashChannelIds:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TFlashChannelIds.proto_property, errs, need_convert)
+    return self
+end
+
+function TFlashChannelIds:unpack(_)
+    return self.FlashChannelIds
+end
+
+MBios.FlashChannelIds = TFlashChannelIds
+
 ---@class MBios.FlashChannel
 ---@field FlashChannel integer
 local TFlashChannel = {}

@@ -251,6 +251,13 @@
                 "baseType": "U8",
                 "default": 0,
                 "description": "设置链路开关，使bmc能够访问不同的flash"
+            },
+            "FlashChannelIds":{
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8[]",
+                "description": "基础板升级bios使用的通道"
             }
         },
         "methods":{}

@@ -504,25 +504,32 @@ function TestMultihost:test_check_multiflash_and_effective_process()
     local bios_ser = bios_service.get_instance(bus, construct_db())
     local c_get_prop = bios_ser.get_prop
     local c_set_prop = bios_ser.set_prop
-    bios_ser.get_prop = function()
-        return 2
+    local bios_obj_flash = {
+        FlashNum = 2,
+        FlashChannelIds = {},
+        FlashChannel = 0
+    }
+    bios_ser.get_prop = function(_, prop, sys_id)
+        return bios_obj_flash[prop]
     end
-    bios_ser.set_prop = function()
-        return
+    bios_ser.set_prop = function(_, prop, value, system_id)
+        bios_obj_flash[prop] = value
     end
     local upgrade_info = {hpm_delete_flag = true}
     local ok = pcall(function ()
         upgrade_service_instance.effective_upgrade:check_multiflash_and_effective_process(upgrade_info, snapshot)
     end)
     lu.assertEquals(ok, true)
+    lu.assertEquals(bios_obj_flash['FlashChannel'], 1)
 
-    bios_ser.get_prop = function()
-        return 1
-    end
+    bios_obj_flash['FlashNum'] = 1
+    bios_obj_flash['FlashChannelIds'] = {3}
+
     ok = pcall(function ()
         upgrade_service_instance.effective_upgrade:check_multiflash_and_effective_process(upgrade_info, snapshot)
     end)
     lu.assertEquals(ok, true)
+    lu.assertEquals(bios_obj_flash['FlashChannel'], 3)
     bios_ser.get_prop = c_get_prop
     bios_ser.set_prop = c_set_prop
 end

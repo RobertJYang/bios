@@ -39,7 +39,7 @@ function UpgradeStateMachaine:ctor()
 end
 
 function UpgradeStateMachaine:lock(timeout)
-    if self.state == UpgradeState.UPGRADE_READY then
+    if self.state == UpgradeState.UPGRADE_READY and self.lock_machine == false then
         self.lock_machine = true
         return
     end
