@@ -86,7 +86,7 @@ end
 
 function GoldPackage:cache_hpm(hpm_path)
     local bios_ser = bios_factory.get_service('bios_service')
-    local flash_channel_ids = bios_ser:get_prop(obj_def.FLASH_CHANNEL_IDS, self.SystemId)
+    local flash_channel_ids = bios_ser:get_prop(obj_def.FLASH_CHANNEL_IDS, self.SystemId) or {}
     if #flash_channel_ids == 0 and self.SystemId ~= bios_enum.SINGLE_HOST_SYSTEM_ID then
         log:notice('[bios]gold package: cache_hpm return, system id is %s', self.SystemId)
         return
@@ -168,10 +168,10 @@ end
 
 function GoldPackage:set_verify_fail()
     if self.FwVerifyResult == bios_enum.PfrVerify.Success then
-        log:notice('[GoldPackage]gold package: set FwVerifyResult failed')
+        log:notice('[GoldPackage]gold package: system %s set FwVerifyResult failed', self.SystemId)
         self:set_verify_res('FwVerifyResult', bios_enum.PfrVerify.Failed)
     else
-        log:notice('[GoldPackage]gold package: set BackupFwVerifyResult failed')
+        log:notice('[GoldPackage]gold package: system %s set BackupFwVerifyResult failed', self.SystemId)
         self:set_verify_res('BackupFwVerifyResult', bios_enum.PfrVerify.Failed)
     end
 end
@@ -197,10 +197,10 @@ function GoldPackage:recover_from_gold()
         self:_confirm_power_off()
     end)
     if not ok then
-        log:error('[GoldPackage]GoldPackage: confirm power off fail, err = %s', err)
+        log:error('[GoldPackage]GoldPackage: system %s confirm power off fail, err = %s', self.SystemId, err)
         return false
     end
-    log:notice('[GoldPackage]GoldPackage: confirm power off, start recover.')
+    log:notice('[GoldPackage]GoldPackage: system %s confirm power off, start recover.', self.SystemId)
     local verify_res = self.BackupFwVerifyResult
     local hpm_path =  self.PfrBiosGoldFile
     if verify_res == bios_enum.PfrVerify.Failed then
@@ -218,7 +218,7 @@ function GoldPackage:recover_from_gold()
 
     local valid_path = firmware_upgrade.get_package_info(hpm_path)
     if not valid_path then
-        log:error('[GoldPackage]gold package: recover_from_gold fail, cause valid path is nil')
+        log:error('[GoldPackage]gold package: system %s recover_from_gold fail, cause valid path is nil', self.SystemId)
         return false
     end
     local upgrade_ser = bios_factory.get_service('upgrade_service')
@@ -230,15 +230,17 @@ end
 function GoldPackage:get_secure_boot_info(flash)
     local ok, secure_boot_info = pcall(flash.get_secure_boot_info, flash)
     if ok and secure_boot_info then
-        log:notice('secure_boot_info: %s', secure_boot_info)
+        log:notice('system %s secure_boot_info: %s', self.SystemId, secure_boot_info)
         self.secure_boot_info = secure_boot_info
     end
 end
 
 function GoldPackage:verify()
+    local bios_ser = bios_factory.get_service('bios_service')
+    local flash_size = bios_ser:get_prop(obj_def.FLASH_SIZE, bios_enum.SINGLE_HOST_SYSTEM_ID)
     local flash = bios_flash.new(bios_enum.PackagePeriod.Period3)
     local ok, err = pcall(flash.verify, flash, pro_global.G_BIOS_FIRMWARE_CUSTOM_CONFIG, client,
-        client.PProxyDriverInsmod, client.PFileFileChown, client.PProxyDriverRmmod)
+        client.PProxyDriverInsmod, client.PFileFileChown, client.PProxyDriverRmmod, flash_size)
     if ok then
         self:get_secure_boot_info(flash)
         self:set_verify_res('FwVerifyResult', bios_enum.PfrVerify.Success)
@@ -291,7 +293,7 @@ function GoldPackage:set_secure_boot_info()
     end)
 
     if not ok then
-        log:error('set secure boot info failed, err: %s', ret)
+        log:error('system %s set secure boot info failed, err: %s', ret, self.SystemId)
     end
 end
 
@@ -299,21 +301,21 @@ end
 function GoldPackage:verify_and_recover()
     -- 校验
     for i = 1, VERIFY_TIMES do
-        log:notice('[GoldPackage]GoldPackage: start verify %d times.', i)
+        log:notice('[GoldPackage]GoldPackage:system %s start verify %d times.', self.SystemId, i)
         local ok, err = pcall(function()
             self:verify()
         end)
         if ok then
             self:set_secure_boot_info()
-            log:notice('[GoldPackage]GoldPackage: verify success')
+            log:notice('[GoldPackage]GoldPackage:system %s verify success', self.SystemId)
             return true
         end
         -- 自愈
         ok, err = pcall(GoldPackage.recover_from_gold, self)
         if ok then
-            log:notice('[GoldPackage]GoldPackage: upgrade from gold success, continue verify')
+            log:notice('[GoldPackage]GoldPackage: system %s upgrade from gold success, continue verify', self.SystemId)
         else
-            log:error('[GoldPackage]GoldPackage: upgrade from gold fail, err (%s)', err)
+            log:error('[GoldPackage]GoldPackage: system %s upgrade from gold fail, err (%s)', err, self.SystemId)
         end
     end
     return false
