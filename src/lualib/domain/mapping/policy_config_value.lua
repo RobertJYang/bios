@@ -12,7 +12,6 @@
 local class = require 'mc.class'
 local utils = require 'mc.utils'
 local json = require 'cjson'
-local log = require 'mc.logging'
 local bios_enum = require 'domain.bios_firmware.defs'
 local component_info = require 'domain.mapping.component_info'
 local file_util = require 'infrastructure.file_util'
@@ -35,19 +34,6 @@ end
 
 -- 更新资源树上的版本号
 function PolicyConfigValue:update_cfg_version()
-end
-
-local function cal_crc(data)
-    if not data then
-        return 0
-    end
-    local ok, crc = pcall(function()
-        return crc32(data, 0, true)
-    end)
-    if not ok then
-        return 0
-    end
-    return crc
 end
 
 function PolicyConfigValue:update_user_data(user_content_json)

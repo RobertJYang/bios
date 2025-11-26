@@ -24,13 +24,11 @@ local boot_def = require "macros.boot_def"
 local prop_def = require "macros.property_def"
 local log = require 'mc.logging'
 local bs_util = require 'util.base_util'
-local vos = require 'utils.vos'
-local file = require 'utils.file'
 local utils = require 'mc.utils'
 local utils_core = require 'utils.core'
 local skynet = require 'skynet'
 
-local boot_options_object = class()
+local boot_options_object = class(nil, nil, true)
 
 -- 向前兼容，当system_id为1时，先获取BootOption_1的数据，如果没有则使用BootOption的数据创建新数据
 local function get_boot_options_info_tbl(db, system_id)
@@ -88,23 +86,6 @@ local function registry_boot_option_tbl(self)
     cfg_tbl[boot_def.POWER_ON_DELAY] = power_on_delay
 
     self.cfg_tbl = cfg_tbl
-end
-
-local JSON_FILES<const> = {
-    new_secureboot_file = 'new_secureboot.json',
-    current_secureboot_file = 'current_secureboot.json'
-}
-
--- 向前兼容，当system id为1时，首先查看新路径下文件是否存在，如果不存在查看老路径下是否存在
--- 若存在，则将老路径下文件拷贝到新路径下，老路径文件不删除，避免版本回退丢失文件
-local function process_json_file(self)
-    local old_path
-    for k, v in pairs(JSON_FILES) do
-        old_path = prop_def.BIOS_CONFIG_PATH .. '/' .. v
-        if not vos.get_file_accessible(self[k]) and vos.get_file_accessible(old_path) then
-            file.copy_file_s(old_path, self[k])
-        end
-    end
 end
 
 function boot_options_object:ctor(obj, db)

@@ -9,7 +9,6 @@
 -- See the Mulan PSL v2 for more details.
 
 local class = require 'mc.class'
-local log = require "mc.logging"
 local bs_util = require 'util.base_util'
 local prop_def = require 'macros.property_def'
 local file_sec = require 'utils.file'

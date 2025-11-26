@@ -9,7 +9,6 @@
 -- See the Mulan PSL v2 for more details.
 
 -- Description: 升级hpm包
-local class = require 'mc.class'
 local firmware_client = require 'bios.client'
 local ctx = require 'mc.context'
 local log = require 'mc.logging'

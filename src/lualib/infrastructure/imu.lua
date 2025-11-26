@@ -101,6 +101,7 @@ function Imu:send_with_error_code(msg)
     end
     local header = msg.Header
     local send_data = bs.new(msg.SendFormat):pack(msg.Data)
+    local cc, payload
     if self:is_single(msg) then
         cc, payload = self:singlehost_send(header, send_data)
     else

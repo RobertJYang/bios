@@ -17,9 +17,7 @@ local crc32 = require 'libmgmt_protocol.bios.infrastructure.crc32'
 local utils_vos = require 'utils.vos'
 local imu_communicate = require 'domain.transport.imu_communicate'
 local bios_factory = require 'factory.bios_factory'
-local log = require 'mc.logging'
 local skynet = require 'skynet'
-local prop_def = require 'macros.property_def'
 local utils_core = require 'utils.core'
 
 local ComponentInfo = class()

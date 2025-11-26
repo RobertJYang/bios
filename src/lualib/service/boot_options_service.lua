@@ -24,7 +24,6 @@ local singleton = require 'mc.singleton'
 local json = require 'cjson'
 local log = require 'mc.logging'
 local cert_core = require 'certificate.core'
-local file_sec = require 'utils.file'
 local base_messages = require 'messages.base'
 local custom_messages = require 'messages.custom'
 local boot_config_activate_service = require 'service.boot_config_activate_service'
@@ -34,7 +33,6 @@ local utils_core = require 'utils.core'
 local tasks = require 'mc.orm.tasks'
 local CT = enums.ChannelId
 local bios_enum = require 'domain.bios_firmware.defs'
-local client = require 'bios.client'
 local PACKAGE_PATH<const> = '/bmc/kepler/Managers/1/Package'
 
 -- CertificatesType类型(redfish标准定义的类型，PEM:单证书, PEMchain:证书链, PKCS7:p7形式单或多证书.)

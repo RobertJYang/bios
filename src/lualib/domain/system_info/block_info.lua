@@ -10,10 +10,7 @@
 local class = require 'mc.class'
 local log = require 'mc.logging'
 local ipmi = require 'ipmi'
-local skynet = require 'skynet'
-local def = require 'domain.system_info.defs'
 local system_info = require 'domain.system_info.system_info'
-local bs_util = require 'util.base_util'
 local prop_def = require 'macros.property_def'
 local s_pack = string.pack
 local cc = ipmi.types.Cc
@@ -29,7 +26,7 @@ local FIRSTBLOCKLENGTH<const> = 14
 local table_cache = require 'mc.table_cache'
 local tbl_cache = table_cache.new()
 
-local BlockInfo = class(system_info)
+local BlockInfo = class(system_info, nil, true)
 
 function BlockInfo:ctor(cfg)
     self.cfg = cfg or {}

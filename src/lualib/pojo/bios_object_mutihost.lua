@@ -8,8 +8,6 @@
 -- MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 -- See the Mulan PSL v2 for more details.
 
-local bios_enum = require 'bios.types.enums'
-local singleton = require 'mc.singleton'
 local json = require 'cjson'
 local bs_util = require 'util.base_util'
 local prop_def = require "macros.property_def"
@@ -22,18 +20,15 @@ local obj_def = require 'macros.object_def'
 local msg = require 'bios.ipmi.ipmi_message'
 local bios_factory = require 'factory.bios_factory'
 local ipmi = require 'ipmi'
-local firmware = require 'interface.mdb.firmware_multihost'
 local skynet = require 'skynet'
 local s_pack = string.pack
 local s_unpack = string.unpack
 local vos = require 'utils.vos'
-local file = require 'utils.file'
 local base_messages = require 'messages.base'
 local comp_code = ipmi.types.Cc
 local match_rule = org_freedesktop_dbus.MatchRule
 local utils = require 'mc.utils'
 local syslog_core = require 'syslog.core'
-local component_manager = require 'domain.mapping.component_manager'
 local file_util = require 'infrastructure.file_util'
 local utils_core = require 'utils.core'
 local firmware_collection = require 'interface.mdb.firmware_multihost_collection'

@@ -18,23 +18,7 @@ local skynet = require 'skynet'
 
 local RET_OK < const > = 0
 local RET_ERR < const > = -1
-local boot_object = class()
-
-local function create_default_obj(boot_gen_obj)
-    if boot_gen_obj then
-        return boot_gen_obj
-    end
-    local obj = {
-        BootSourceOverrideMode = '',
-        BootSourceOverrideEnabled = 'Once',
-        BootSourceOverrideTarget = '',
-        BootOptionReference = '',
-        BootOrder = '',
-        BootModeSupport = true,
-        BootModeIpmiSettable = true
-    }
-    return obj
-end
+local boot_object = class(nil, nil, true)
 
 -- 向前兼容，当system_id为1时，先获取Boot_1的数据，如果没有则使用Boot的数据创建新数据
 local function get_boot_info_tbl(db, system_id)
