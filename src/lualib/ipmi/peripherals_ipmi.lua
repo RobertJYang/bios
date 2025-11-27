@@ -10,8 +10,6 @@
 
 local ipmi = require 'ipmi'
 local comp_code = ipmi.types.Cc
-local class = require 'mc.class'
-local singleton = require 'mc.singleton'
 local msg = require 'bios.ipmi.ipmi_message'
 local log = require 'mc.logging'
 local peripherals_device = require 'service.peripherals_device'

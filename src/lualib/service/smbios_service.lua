@@ -131,7 +131,6 @@ function smbios_service:update_smbios_status(smbios_status, sys_id)
 
     smbios_obj:update_smbios_status(smbios_status)
 
-    local smbios_handler
     if smbios_status == bios_enum.SmbiosWriteStage.SMBIOS_WRITE_FINISH then
         log:running(log.RLOG_INFO,'Update SMBios Finished')
         local smbios_update_flag = smbios_obj:get_smbios_updated_flag()

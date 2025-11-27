@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.68] - 2025-11-27
+优化内存：1、支持数组存储常驻对象 2、清理多余代码
+
 ## [1.80.67] - 2025-11-25
 bios双主机pfr定位性日志打印
 

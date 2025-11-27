@@ -17,7 +17,6 @@ local bs_util = require 'util.base_util'
 local json_util = require 'util.json_util'
 local json = require 'cjson'
 local prop_def = require 'macros.property_def'
-local file_sec = require 'utils.file'
 local utils_core = require 'utils.core'
 local utils = require 'mc.utils'
 

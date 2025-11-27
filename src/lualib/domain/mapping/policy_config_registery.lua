@@ -11,8 +11,6 @@
 -- Description: 管理策略重配的标准文件
 local class = require 'mc.class'
 local utils = require 'mc.utils'
-local json = require 'cjson'
-local log = require 'mc.logging'
 local bios_enum = require 'domain.bios_firmware.defs'
 local component_info = require 'domain.mapping.component_info'
 local bs_util = require 'util.base_util'

@@ -14,7 +14,6 @@ local prop_def = require "macros.property_def"
 local bios_factory = require 'factory.bios_factory'
 local prop_method_app = require 'macros.property_method_app'
 local bs_util = require 'util.base_util'
-local xml_util = require 'util.xml_util'
 local json_util = require 'util.json_util'
 local setting = require 'pojo.config.file.setting'
 local setting_service = require 'service.setting_service'
@@ -369,28 +368,6 @@ function file_service:check_and_get_attributes(setting_obj, handler, export_flag
     return bs_util.err_msg(prop_def.E_OK, res_data.res_cfg)
 end
 
-local function get_version_info(registry_ser)
-    local bios_ser = bios_factory.get_service('bios_service')
-    if not bios_ser then
-        return  nil, nil
-    end
-
-    local bios_version = bios_ser:get_bios_prop('Version')
-    local registry_version = registry_ser:get_registry_version()
-    return bios_version, registry_version
-end
-
-local function construct_xml_data(registry_ser, export_config, traverse_list)
-    local bios_version, registry_version = get_version_info(registry_ser)
-    local write_data = {}
-    write_data.bios_version = bios_version
-    write_data.registry_version = registry_version
-    write_data.export_config = export_config
-    write_data.traverse_list_data = traverse_list
-
-    return write_data
-end
-
 function file_service:export_bios_json(sys_id)
     local message = self:contruct_common_service(sys_id)
     if message.ErrCode == prop_def.RESPONSE_CURRENTVALUE_JSON_NULL then
@@ -463,28 +440,6 @@ function file_service:check_setting_cfg()
     end
 
     return bs_util.err_msg(prop_def.E_OK, prop_def.RESPONSE_IMPORT_OK)
-end
-
-local function judge_bios_version(xml_json)
-    local bios_version = xml_json[prop_def.BIOS_VERSION]
-    xml_json[prop_def.BIOS_VERSION] = nil
-
-    local bios_ser = bios_factory.get_service('bios_service')
-    if not bios_ser then
-        return false
-    end
-
-    local bios_version_cmp = bios_ser:get_bios_prop('Version')
-    if bios_version ~= bios_version_cmp then
-        return false
-    end
-
-    return true
-end
-
-local function earse_version_info(xml_json)
-    xml_json[prop_def.BIOS_VERSION] = nil
-    xml_json[prop_def.REGRIST_PROP_REGISTRYVERSIOHN] = nil
 end
 
 -- 1、根据currentvalue.json、setting.json更新registry

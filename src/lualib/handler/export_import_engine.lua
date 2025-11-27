@@ -8,7 +8,6 @@
 -- MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 -- See the Mulan PSL v2 for more details.
 
-local class = require "mc.class"
 local base_messages = require 'messages.base'
 local log = require 'mc.logging'
 local file_service = require 'service.file_service'
@@ -35,7 +34,6 @@ local REGISTRY_VERSION = "RegistryVersion"
 local TYPE_CUSTOM = 'custom'
 local SYSTEM_ID<const> = 'SystemId'
 local RESET_BEFORE_IMPORT = 1 << 0
-local DEFAULT_IMPORT_MODE = 0
 local table_cache = require 'mc.table_cache'
 local tbl_cache = table_cache.new()
 

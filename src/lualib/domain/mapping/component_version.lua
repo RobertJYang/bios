@@ -17,7 +17,6 @@ local bios_enum = require 'domain.bios_firmware.defs'
 local component_info = require 'domain.mapping.component_info'
 local bios_factory = require 'factory.bios_factory'
 local base_messages = require 'messages.base'
-local prop_def = require 'macros.property_def'
 local bs_util = require 'util.base_util'
 
 local ComponentVersion = class(component_info)

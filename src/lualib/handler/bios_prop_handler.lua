@@ -12,7 +12,6 @@ local class = require 'mc.class'
 local bios_factory = require 'factory.bios_factory'
 local log = require 'mc.logging'
 local context = require 'pojo.context'
-local bs_util = require 'util.base_util'
 local boot_def = require 'macros.boot_def'
 local s_unpack = string.unpack
 local ipmi = require 'ipmi'

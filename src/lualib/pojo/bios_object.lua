@@ -10,9 +10,7 @@
 
 local bios_enum = require 'bios.types.enums'
 local singleton = require 'mc.singleton'
-local bs_util = require 'util.base_util'
 local prop_def = require "macros.property_def"
-local log = require 'mc.logging'
 local bios_object = {}
 bios_object.__index = bios_object
 

@@ -9,7 +9,6 @@
 -- See the Mulan PSL v2 for more details.
 
 local log = require 'mc.logging'
-local vos = require 'utils.vos'
 local file_sec = require 'utils.file'
 local utils_core = require 'utils.core'
 local bios_factory = require 'factory.bios_factory'

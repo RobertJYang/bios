@@ -14,7 +14,7 @@ local prop_def = require 'macros.property_def'
 local ipmi = require 'ipmi'
 local cc = ipmi.types.Cc
 
-local CharacterInfo = class(system_info)
+local CharacterInfo = class(system_info, nil, true)
 
 function CharacterInfo:ctor(cfg)
     self.cfg = cfg
