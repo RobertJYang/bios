@@ -412,6 +412,49 @@
             },
             "path": "/bmc/kepler/Systems/${SystemId}/EventEntries/BaseOSBoot",
             "additionalProperties": false
+        },
+        "KrunFirmware": {
+            "properties": {
+                "Id": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "UId": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        }
+                    ]
+                },
+                "Name": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        }
+                    ]
+                },
+                "RefChip": {
+                    "refInterface": "bmc.kepler.Chip.FlashIO",
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8[]"
+                        }
+                    ]
+                },
+                "RelatedSystems": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8[]"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {},
+            "additionalProperties": false
         }
     },
     "id": "bmc",
@@ -449,6 +492,9 @@
         },
         "^BaseOSBoot_": {
             "$ref": "#/defs/BaseOSBoot"
+        },
+        "^KrunFirmware_": {
+            "$ref": "#/defs/KrunFirmware"
         }
     },
     "$schema": "https://json-schema.org/draft/2019-09/schema#",

@@ -55,7 +55,8 @@ defs.PackagePeriodStr = {
 defs.PackageType = {
     Normal = 0,
     Patch = 1,
-    Tee = 2
+    Tee = 2,
+    Krun = 3
 }
 
 defs.PackageTypeStr = {
@@ -123,6 +124,14 @@ defs.ActivateStatus = {
 defs.BiosActiveRegisterList = {
     {Key = 'FirmwareId', Value = 'BIOS'},
     {Key = 'FirmwareType', Value = 'BIOS'},
+    {Key = 'ActiveCondition', Value = 'PowerOff'},
+    {Key = 'ActiveMode', Value = 'None'},
+    {Key = 'ActiveStatus', Value = 'Idle'}
+}
+
+defs.KrunActiveRegisterList = {
+    {Key = 'FirmwareId', Value = 'KRUN'},
+    {Key = 'FirmwareType', Value = 'KRUN'},
     {Key = 'ActiveCondition', Value = 'PowerOff'},
     {Key = 'ActiveMode', Value = 'None'},
     {Key = 'ActiveStatus', Value = 'Idle'}

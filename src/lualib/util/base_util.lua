@@ -600,6 +600,22 @@ function base_util.get_bios_cached_dir(system_id)
     end
 end
 
+function base_util.get_krun_cached_path(krun_id)
+    if krun_id == prop_def.DEFAULT_SYSTEM_ID then
+        return prop_def.UPGRADE_PATH .. '/' .. prop_def.CACHED_KRUN_PKG
+    else
+        return prop_def.UPGRADE_PATH .. '/' .. krun_id .. '/' .. prop_def.CACHED_KRUN_PKG
+    end
+end
+
+function base_util.get_krun_cached_dir(krun_id)
+    if krun_id == prop_def.DEFAULT_SYSTEM_ID then
+        return prop_def.UPGRADE_PATH
+    else
+        return prop_def.UPGRADE_PATH .. '/' .. krun_id
+    end
+end
+
 function base_util.record_operation(ctx, system_id, msg)
     local bios_ser = bios_factory.get_service('bios_service')
     if bios_ser and bios_ser:is_multihost() then

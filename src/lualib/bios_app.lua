@@ -55,6 +55,7 @@ local defs = require 'domain.alarm.defs'
 local boot_def = require "macros.boot_def"
 local system_info_def = require 'domain.system_info.defs'
 local reset_lock = require 'infrastructure.reset_lock'
+local krun_service = require 'service.krun_service'
 
 function app_bios:add_manual_obj(object, position)
     local system_id = object:get_system_id()
@@ -88,6 +89,7 @@ function app_bios:enable_multihost()
     self.upgrade_service:enable_multihost()
     self.bios_service:enable_multihost()
     self.smbios_service:enable_multihost()
+    self.krun_service:enable_multihost()
 end
 
 function app_bios:on_delete_object(class_name, object, position)
@@ -174,6 +176,9 @@ function app_bios:on_add_object_extra(class_name, object, position)
         ['BIOSMultihostConfig'] = function ()
             local config_obj = c_multihost_card_config.new(object)
             self.bios_service:set_multihost_card_config(config_obj.configs)
+        end,
+        ['KrunFirmware'] = function()
+            self.krun_service:add_obj(object)
         end
     }
 
@@ -189,6 +194,9 @@ function app_bios:set_dft_mode()
         log:notice('[bios]set dft mode success')
         if self.bios_service then
             self.bios_service:notify_dft_mode()
+        end
+        if self.krun_service then
+            self.krun_service:set_dft_mode()
         end
         return true
     end
@@ -322,6 +330,8 @@ function app_bios:init_service()
     self.is_multihost = false
     self.upgrade_service = upgrade_service.new(self.db, self.bus)
     bios_factory.register_bean('upgrade_service', self.upgrade_service)
+    self.krun_service = krun_service.new(self.local_db, self.bus)
+    bios_factory.register_bean('krun_service', self.krun_service)
 
     self.reset_lock_instance = reset_lock.get_instance()
 
@@ -416,6 +426,7 @@ function app_bios:register_bios_boot_info_ipmi()
     self:register_ipmi_cmd(ipmi_req.WriteOcpCardBdfToBmc, app_bios.bios_write_ocp_card_bdf_to_bmc)
     self:register_ipmi_cmd(ipmi_req.ReadFileFromBmc, app_bios.bios_read_file_from_bmc)
     self:register_ipmi_cmd(ipmi_req.GetFileChanged, app_bios.bios_get_file_changed)
+    self:register_ipmi_cmd(ipmi_req.SetKrunVersion, app_bios.set_krun_version)
 end
 
 function app_bios:register_bios_config_info_ipmi()
@@ -690,6 +701,16 @@ function app_bios.set_bios_version(req, ctx)
     end
 
     return bios_ser:update_bios_version(req, ctx)
+end
+
+function app_bios.set_krun_version(req, ctx)
+    local krun_ser = bios_factory.get_service('krun_service')
+    if not krun_ser then
+        log:error('krun_service is nil')
+        return
+    end
+
+    return krun_ser:update_krun_version(req, ctx)
 end
 
 function app_bios.set_teeos_version(req, ctx)

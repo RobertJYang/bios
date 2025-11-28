@@ -945,6 +945,26 @@
                 {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
                 {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizeRule": "Manufacturer"}
             ]
+        },
+        "SetKrunVersion": {
+            "netfn": "0x30",
+            "cmd": "0x92",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["BasicSetting"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x6D"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x00"},
+                {"data": "LastFrame", "baseType": "U8", "len": "1B", "value": "0x00"},
+                {"data": "Offset", "baseType": "U16", "len": "2B", "value": "0x0000"},
+                {"data": "Length", "baseType": "U8", "len": "1B"},
+                {"data": "Version", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
         }
     }
 }

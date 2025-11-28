@@ -12,6 +12,7 @@ local class = require 'mc.class'
 local spi_flash_channel = require 'domain.bios_firmware.package.channel.spi_flash_channel'
 local ipmb_channel = require 'domain.bios_firmware.package.channel.ipmb_channel'
 local bios_enum = require 'domain.bios_firmware.defs'
+local his_channel = require 'domain.bios_firmware.package.channel.hisport_channel'
 
 local ChannelSelector = class()
 
@@ -38,8 +39,18 @@ local channel_config = {
     }
 }
 
+local krun_channel_config = {
+    [bios_enum.UpgradeMode.Cold] = {
+        [bios_enum.PackagePeriod.Period3] = {his_channel}
+    },
+    [bios_enum.UpgradeMode.Force] = {
+        [bios_enum.PackagePeriod.Period3] = {his_channel}
+    }
+}
+
 function ChannelSelector:ctor()
     self.channel_config = channel_config
+    self.krun_channel_config = krun_channel_config
 end
 
 -- 冷升级->spi flash
@@ -50,6 +61,9 @@ function ChannelSelector:select(ctx)
         error('channel selector: invalid param')
     end
     local upgrade_mode = self.channel_config[ctx.UpgradeMode]
+    if ctx.PackageType == bios_enum.PackageType.Krun then
+        upgrade_mode = self.krun_channel_config[ctx.UpgradeMode]
+    end
     if not upgrade_mode then
         error(string.format('[bios]set channel: upgrade mode(%s) invalid', ctx.UpgradeMode))
     end

@@ -26,8 +26,12 @@ local UpgradeState = {
 }
 
 function UpgradeStateMachaine:ctor()
-    self.state = UpgradeState.UPGRADE_READY
-    self.lock_machine = false
+    self.state = {}
+    self.state['bios'] = UpgradeState.UPGRADE_READY
+    self.state['krun'] = UpgradeState.UPGRADE_READY
+    self.lock_machine = {}
+    self.lock_machine['bios'] = false
+    self.lock_machine['krun'] = false
     self.states_fun = {
         [UpgradeState.UPGRADE_READY] = UpgradeStateMachaine.upgrade_ready,
         [UpgradeState.PREPARE_START] = UpgradeStateMachaine.prepare_start,
@@ -38,29 +42,29 @@ function UpgradeStateMachaine:ctor()
     }
 end
 
-function UpgradeStateMachaine:lock(timeout)
-    if self.state == UpgradeState.UPGRADE_READY and self.lock_machine == false then
-        self.lock_machine = true
+function UpgradeStateMachaine:lock(timeout, firmware_type)
+    if self.state[firmware_type] == UpgradeState.UPGRADE_READY and self.lock_machine[firmware_type] == false then
+        self.lock_machine[firmware_type] = true
         return
     end
     while timeout > 0 do
-        if self.state == UpgradeState.UPGRADE_READY then
-            self.lock_machine = true
+        if self.state[firmware_type] == UpgradeState.UPGRADE_READY then
+            self.lock_machine[firmware_type] = true
             return
         end
         skynet.sleep(100)
         timeout = timeout - 1
     end
-    error('lock upgrade machine fail')
+    error('lock %s upgrade machine fail', firmware_type)
 end
 
-function UpgradeStateMachaine:unlock()
-    self.lock_machine = false
+function UpgradeStateMachaine:unlock(firmware_type)
+    self.lock_machine[firmware_type] = false
 end
 
-function UpgradeStateMachaine:wait_until_unlock(timeout)
+function UpgradeStateMachaine:wait_until_unlock(timeout, firmware_type)
     while timeout > 0 do
-        if not self.lock_machine then
+        if not self.lock_machine[firmware_type] then
             return
         end
         skynet.sleep(100)
@@ -69,20 +73,20 @@ function UpgradeStateMachaine:wait_until_unlock(timeout)
     error('wait unlock upgrade machine timeout')
 end
 
-function UpgradeStateMachaine:run(event)
-    if self.lock_machine and self.state == UpgradeState.PREPARE_FINISH then
+function UpgradeStateMachaine:run(event, firmware_type)
+    if self.lock_machine and self.state[firmware_type] == UpgradeState.PREPARE_FINISH then
         log:notice('state machine is locked, need wait')
-        self:wait_until_unlock(600)
+        self:wait_until_unlock(600, firmware_type)
     end
-    local get_state_map = self.states_fun[self.state]
+    local get_state_map = self.states_fun[self.state[firmware_type]]
     local state_map = get_state_map(self)
-    local pre_state = self.state
+    local pre_state = self.state[firmware_type]
     local state = state_map[event]
     if state then
-        self.state = state
-        log:notice('[bios]state change from %s to %s', pre_state, state)
+        self.state[firmware_type] = state
+        log:notice('[%s]state change from %s to %s', firmware_type, pre_state, state)
     else
-        log:error('[bios]current state(%s) event(%s) not support', self.state, event)
+        log:error('[%s]current state(%s) event(%s) not support', firmware_type, self.state, event)
         error('event not support')
     end
 end
@@ -131,8 +135,8 @@ function UpgradeStateMachaine:firmware_finishing()
     }
 end
 
-function UpgradeStateMachaine:get_state()
-    return self.state
+function UpgradeStateMachaine:get_state(firmware_type)
+    return self.state[firmware_type]
 end
 
 return singleton(UpgradeStateMachaine)

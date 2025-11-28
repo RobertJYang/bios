@@ -18,6 +18,7 @@ local PackageBuilder = class()
 
 local KUNPENGBEXID = 0x82
 local TEEOSEXID = 0x83
+local KRUNEXID = 0x84
 
 function PackageBuilder:ctor()
     -- 代次
@@ -27,7 +28,8 @@ function PackageBuilder:ctor()
 end
 
 local function get_period(firmware_idex)
-    if firmware_idex == KUNPENGBEXID or firmware_idex == TEEOSEXID then
+    if firmware_idex == KUNPENGBEXID or firmware_idex == TEEOSEXID or
+        firmware_idex == KRUNEXID then
         return bios_enum.PackagePeriod.Period3
     end
     return bios_enum.PackagePeriod.Period2
@@ -76,6 +78,11 @@ function PackageBuilder:_update_package_type_period3()
         self.package_type = bios_enum.PackageType.Tee
         log:notice('[bios]package builder: get teeos package')
     end
+
+    if self.idex == KRUNEXID then
+        self.package_type = bios_enum.PackageType.Krun
+        log:notice('[bios]package builder: get krun package')
+    end
 end
 
 function PackageBuilder:_update_package_type()
@@ -98,6 +105,7 @@ function PackageBuilder:_update_period()
     end
     self.period = get_period(cfgs.firmware_list[1].idex)
     self.idex = cfgs.firmware_list[1].idex
+    self.uid_list = cfgs.firmware_list[1].uid_list or {}
 end
 
 function PackageBuilder:_set_update_cfg_path(path)
@@ -109,7 +117,7 @@ function PackageBuilder:build(cfg_path)
     self:_set_update_cfg_path(cfg_path)
     self:_update_package_type()
     return package.new(self.package_config, self.package_type, self.period,
-        self.basic_version)
+        self.basic_version, self.uid_list)
 end
 
 function PackageBuilder:build_with_snapshot(snapshot)
