@@ -330,45 +330,41 @@ end
 
 -- 导入配置：更新待生效值、更新依赖关系
 function bios_object:update_denpendency()
-    if self.system_id ~= prop_def.DEFAULT_SYSTEM_ID or not self.config or
-        self:get_prop('SettingsEffectiveStatus') == 'Effective' then
+    if not self.config or self:get_prop('SettingsEffectiveStatus') == 'Effective' then
         return
     end
     self.config:update_setting_value_by_file()
     self.config:update_denpendency_after_clear()
-    log:notice('[bios]update denpendency success')
+    log:notice('[bios]system %s update denpendency success', self.system_id)
 end
 
 -- 上报currentvalue：清除setting、更新current、更新依赖关系
 function bios_object:deal_current()
     bs_util.clear_file(self.obj.SettingFileName)
-    if self.system_id ~= prop_def.DEFAULT_SYSTEM_ID or not self.config then
+    if not self.config then
         return
     end
     self.config:clear_setting_value()
     self.config:update_current_value_by_file()
     self.config:update_denpendency_after_clear()
-    log:notice('[bios]update config current value')
+    log:notice('[bios]system %s update config current value', self.system_id)
 end
 
 -- 清除配置：清除setting值、更新依赖关系
 function bios_object:clear_setting()
-    if self.system_id ~= prop_def.DEFAULT_SYSTEM_ID or not self.config then
+    if not self.config then
         return
     end
     self.config:clear_setting_value()
     self.config:update_denpendency_after_clear()
-    log:notice('[bios]clear setting value')
+    log:notice('[bios]system %s clear setting value', self.system_id)
 end
 
 -- 生成config时机：BMC重启、带内上报Registery文件
 function bios_object:new_config()
-    if self.system_id ~= prop_def.DEFAULT_SYSTEM_ID then
-        return
-    end
     self.config = menu_config.new(self.obj.RegistryFileName,
         self.obj.SettingFileName, self.obj.CurrentValueFileName)
-    log:notice('[bios]new web config')
+    log:notice('[bios]system %s new web config', self.system_id)
 end
 
 function bios_object:deal_registry()
@@ -378,17 +374,16 @@ end
 
 -- 更新currentvalue时机：BMC重启、带内上报currentvalue
 function bios_object:init_current_value()
-    if self.system_id ~= prop_def.DEFAULT_SYSTEM_ID or not self.config then
+    if not self.config then
         return
     end
     self.config:update_current_value_by_file() 
-    log:notice('[bios]update web config current value')
+    log:notice('[bios]system %s update web config current value', self.system_id)
 end
 
 -- 更新setting时机：BMC重启根据生效状态、带内重启需要将生效值清空、导入配置
 function bios_object:init_config_value()
-    if self.system_id ~= prop_def.DEFAULT_SYSTEM_ID or not self.config or
-        self:get_prop('SettingsEffectiveStatus') == 'Effective' then
+    if not self.config or self:get_prop('SettingsEffectiveStatus') == 'Effective' then
         return
     end
     self.config:update_setting_value_by_file()
@@ -396,9 +391,6 @@ end
 
 -- BMC重启，生成配置
 function bios_object:build_registry_config()
-    if self.system_id ~= prop_def.DEFAULT_SYSTEM_ID then
-        return
-    end
     local ok, res = pcall(function()
         self:new_config()
         self:init_current_value()

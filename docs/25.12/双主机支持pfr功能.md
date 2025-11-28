@@ -103,20 +103,24 @@ MulanPSL2的完整协议内容您可以访问如下网址获取：<https://licen
 流程
 ```mermaid
 graph LR
-    A[pfr] --> B{判断通道状态}
-    B --> |空闲| D[通道状态设置为忙碌]
-    B --> |忙碌| H[跳过pfr]
+    A[pfr] --> B{升级状态}
+    B --> |未锁定| D[升级状态设置为锁定]
+    B --> |锁定| H[轮询等待10s]
+    H --> |锁定| I[跳过pfr]
+    H --> |未锁定| J[pfr]
     D --> G[校验自愈]
-    G --> F[通道状态设置为空闲]
+    G --> F[升级状态设置为未锁定]
 ```
 
 ```mermaid
 graph LR
-    A[升级] --> B{判断通道状态}
-    B --> |空闲| D[通道状态设置为忙碌]
-    B --> |忙碌| H[轮询等待]
+    A[升级] --> B{升级状态状态}
+    B --> |未锁定| D[升级状态为锁定]
+    B --> |锁定| H[轮询等待]
+    H --> |超时| I[升级失败]
+    H --> |未锁定| J[升级]
     D --> G[升级]
-    G --> F[通道状态设置为空闲]
+    G --> F[升级状态设置为未锁定]
 ```
 
 #### 2.1.1.3 运行视图
@@ -125,36 +129,42 @@ graph LR
 sequenceDiagram
     participant pfr_service
     participant gold_package_1
-    participant gold_package_2
-    participant bios_service
-    pfr_service->>gold_package_1:verify_and_recover
-    gold_package_1->>bios_service:check_flash_channel_state(enable)
-    gold_package_1->>bios_service:set_flash_channel_state(pfr)
+    participant upgrade_state_machine
     gold_package_1->>gold_package_1: verify or recover
-    pfr_service->>gold_package_2:verify_and_recover
-    gold_package_2->>bios_service:check_flash_channel_state(pfr or update)
-    gold_package_2->>gold_package_2: skip pfr
-    gold_package_1->>bios_service:set_flash_channel_state(enable)
+    pfr_service->>gold_package_1:verify_and_recover
+    gold_package_1->>upgrade_state_machine:lock
+    alt true
+    gold_package_1->>gold_package_1: pfr
+    gold_package_1->>upgrade_state_machine:unlock
+    else false
+    loop 
+        gold_package_1->>upgrade_state_machine:lock
+        alt true 
+            gold_package_1->>gold_package_1: pfr
+            gold_package_1->>upgrade_state_machine:unlock
+        else out of time
+            gold_package_1->>gold_package_1: skip pfr
+        end
+    end
+    end
 ```
 
 ```mermaid
 sequenceDiagram
     participant update_service
     participant shapshot_1
-    participant bios_service
+    participant upgrade_state_machine
     update_service->>shapshot_1:multiflash_upgrade
-    shapshot_1->>bios_service:check_flash_channel_state
-    alt flash_channel_state = enable
-        shapshot_1->>bios_service:set_flash_channel_state(update)
+    shapshot_1->>upgrade_state_machine:lock
+    alt true
         shapshot_1->>shapshot_1:process
-        shapshot_1->>bios_service:set_flash_channel_state(enable)
-    else flash_channel_state = pfr or update
-        loop flash_channel_state != enable
-        shapshot_1->>bios_service:check_flash_channel_state
+        shapshot_1->>upgrade_state_machine:unlock
+    else false
+        loop false
+        shapshot_1->>upgrade_state_machine:lock
         end
-        shapshot_1->>bios_service:set_flash_channel_state(update)
         shapshot_1->>shapshot_1:process
-        shapshot_1->>bios_service:set_flash_channel_state(enable)
+        shapshot_1->>upgrade_state_machine:unlock
     end
 ```
 ### 2.1.2 内部依赖分析
@@ -223,10 +233,10 @@ sequenceDiagram
 ### 2.2.6 可靠性分析
 | 编号 | 场景 | 问题描述 | 可靠性影响 | 问题级别 | 建议解决方案/需求 | 讨论结果 | 跟踪人 | 备注 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 双主机bios启动时间重叠 |双主机bios校验过程同时进行|校验可能会互相影响|中|确保两者校验流程互不影响||liucong||
+| 1 | 双主机bios启动时间重叠 |双主机bios校验过程同时进行|校验可能会互相影响|中|确保pfr串行进行||liucong||
 | 2 | 双主机bios镜像均校验失败 |双主机bios镜像均校验失败需要重新升级|自愈恢复功能异常|中|重新升级需要串行进行||liucong||
 | 3 | flash数据获取异常状态 |获得bios flash信息异常|pfr校验失败|中|加永久锁，待重新升级解锁||liucong||
-| 4 | pfr或升级失败 |通道状态未置位|影响另一个BIOS启动升级|中|失败时置位通道状态||liucong||
+| 4 | pfr或升级失败 |状态锁未释放|影响另一个BIOS启动升级|中|超时升级失败释放状态锁||liucong||
 ### 2.2.7 安全性分析
 | 安全合规项 | 是否涉及 | 现有的防护措施 |
 | --- | --- | --- |
@@ -253,7 +263,7 @@ sequenceDiagram
 <!-- UT，主要是功能单元测试，测试对象是功能单元接口。UT测试设计要从黑盒（功能）角度设计，从输入(I)、处理（B）、预期输出（O）的角度进行用例分析设计，测试覆盖率仅作为反馈，用于分析哪些功能场景没有覆盖到，从而指导测试设计优化并补充测试用例 -->
 | 组件名 | 用例类型 | 测试用例描述 | 用例名称 | 预置条件 | 操作步骤 | 预期结果 |
 | --- | --- | --- | --- | --- | --- | --- |
-| bios | UT | 测试双主机下的pfr功能实现 | test_multihost_pfr | 多host | 升级成功缓存对应升级包，AC后首次上电进行校验，若失败将缓存包重新刷入bios |
+| bios | UT | 测试双主机下的pfr功能实现 | test_flash | 多host | 升级成功缓存对应升级包，AC后首次上电进行校验，若失败将缓存包重新刷入bios |
 
 #### 3.1.3.2 集成测试
 <!-- IT，主要是组件/模块内的集成测试，测试对象是模块/组件接口。IT测试设计将模块/组件当作黑盒测试，IT测试用例中禁止对组件/模块内部代码打桩，如果确实有少量场景难以构造，可以考虑在测试框架中统一打桩并提供接口供测试用例调用构造场景。

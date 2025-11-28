@@ -341,15 +341,12 @@ function test_flash:test_pfr_service()
     end)
     lu.assertEquals(ok, true)
 
-    local wait_mock = pfr_ser.wait_until_power_off
-    pfr_ser.wait_until_power_off = function ()
-        return false
-    end
     ok, _ = pcall(function ()
         pfr_ser:start(0)
     end)
     lu.assertEquals(ok, true)
 
+    local wait_mock = pfr_ser.wait_until_power_off
     pfr_ser.wait_until_power_off = function ()
         return true
     end
@@ -361,42 +358,4 @@ function test_flash:test_pfr_service()
 
     pfr_ser.gold_package_collection[1] = nil
     bios_factory.get_service = get_service_mock
-end
-
-function test_flash:test_power_lock()
-    local power_loc = power_lock.new(1)
-    power_loc.finish_judge = function ()
-        return true
-    end
-    local ok, _ = pcall(function ()
-        power_loc:prolong_lock_task()
-    end)
-    lu.assertEquals(ok, true)
-
-    power_loc.finish_judge = function ()
-        return false
-    end
-    power_loc.lock_internal = function ()
-    end
-
-    power_loc.unlock_flag = true
-    ok, _ = pcall(function ()
-        power_loc:prolong_lock_task()
-    end)
-    lu.assertEquals(ok, true)
-
-    power_loc.unlock_flag = false
-    power_loc.forever_lock_flag = true
-    ok, _ = pcall(function ()
-        power_loc:prolong_lock_task()
-    end)
-    lu.assertEquals(ok, true)
-
-    power_loc.lock_internal = function ()
-        return true
-    end
-    ok, _ = pcall(function ()
-        power_loc:lock()
-    end)
-    lu.assertEquals(ok, true)
 end

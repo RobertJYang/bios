@@ -502,9 +502,6 @@ local function remove_invalid_web_config(from_web, config_data)
 end
 
 local function update_denpendency(sys_id)
-    if sys_id ~= prop_def.DEFAULT_SYSTEM_ID then
-        return
-    end
     skynet.fork(function()
         skynet.sleep(100)
         local bios_ser = bios_factory.get_service('bios_service')

@@ -9,6 +9,8 @@
 
 local bios_service = require 'service.bios_service'
 local bios_enum = require 'bios.types.enums'
+local bios_obj = require 'pojo.bios_object_mutihost'
+local bs_util = require 'util.base_util'
 local lu = require 'luaunit'
 
 TestBiosService = {}
@@ -51,6 +53,42 @@ function TestBiosService:test_bios_fun()
         bios_service:get_disk_silk_config(tmp.system_id, tmp.obj)
     end)
     lu.assertEquals(ok, true)
+
+    
+    bios_obj.config = nil
+    local ok, _ = pcall(function()
+        bios_obj:update_denpendency()
+    end)
+    lu.assertEquals(ok, true)
+    local ok, _ = pcall(function()
+        bios_obj:clear_setting()
+    end)
+    lu.assertEquals(ok, true)
+
+    bios_obj.config = {
+        clear_setting_value = function ()
+        end,
+        update_current_value_by_file = function ()
+        end,
+        update_denpendency_after_clear = function ()
+        end,
+        update_setting_value_by_file = function ()
+        end
+    }
+    local get_prop_mock = bios_obj.get_prop
+    bios_obj.get_prop = function ()
+    end
+
+    local ok, _ = pcall(function()
+        bios_obj:clear_setting()
+    end)
+    lu.assertEquals(ok, true)
+
+    local ok, _ = pcall(function()
+        bios_obj:update_denpendency()
+    end)
+    lu.assertEquals(ok, true)
+    bios_obj.get_prop = get_prop_mock
 end
 
 function TestBiosService:test_get_pcie_silk_node_dpu_slot()
