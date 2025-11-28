@@ -27,6 +27,7 @@ local pro_global = require 'macros.property_global'
 local boot_def = require "macros.boot_def"
 local reset_lock = require 'infrastructure.reset_lock'
 local fructl = require 'infrastructure.fructl'
+local krun_service = require 'service.krun_service'
 
 local FRUCTRL_ITF = 'bmc.kepler.Systems.FruCtrl'
 local POWER_STATE_PROPERTY = 'PowerState'
@@ -34,6 +35,7 @@ local SYS_RESET_FLAG = 'SysResetDetected'
 local UPGRADE_PATH<const> = '/data/upgrade'
 local CACHED_BIOS_PKG_PATH<const> = UPGRADE_PATH .. '/bios.tar.gz'
 local TEE_NAME<const> = 'Teeos'
+local KRUN_NAME<const> = 'KRUN'
 
 local CACHED_BIOS_REBOOT_AND_POWER_OFF_UPGRADE = 0x00 -- OS重启及下电均升级缓存的BIOS（默认）
 local CACHED_BIOS_REBOOT_DONOT_UPGRADE = 0x01 -- 仅OS下电升级缓存的BIOS
@@ -45,6 +47,14 @@ local REPLY_OK = 0
 local REPLY_NOT_SUPPORT = 38
 
 local SYSTEM_ID<const> = 1
+
+local upgrade_service_map = {
+    [object_def.BIOS_NAME] = upgrade_service,
+    ['BIOS'] = upgrade_service,
+    [TEE_NAME] = upgrade_service,
+    [object_def.KRUN_NAME] = krun_service,
+    ['KRUN'] = krun_service
+}
 
 local UpgradeSignal = {}
 
@@ -106,6 +116,7 @@ end
 
 function UpgradeSignal.init(bus, db)
     UpgradeSignal.db = db
+    UpgradeSignal.activating = {}
     UpgradeSignal.slots = {}
     UpgradeSignal.signal_slots = {}
     client:SubscribeUpdateServiceUpdateServiceUpgradePrepareSignal(UpgradeSignal.upgrade_prepare_callback)
@@ -142,7 +153,23 @@ function UpgradeSignal.init(bus, db)
     end)
 end
 
-local function get_version(system_id)
+local function get_krun_version(system_id)
+    local krun_ser = bios_factory.get_service('krun_service')
+    if not krun_ser then
+        return '0.00'
+    end
+    local version = krun_ser:get_krun_prop('Version', system_id)
+    log:notice('[krun] prepare get system %s verion %s', system_id, version)
+    if not version then
+        version = '0.00'
+    end
+    return version
+end
+
+local function get_version(system_id, firmware_type)
+    if firmware_type == object_def.KRUN_NAME then
+        return get_krun_version(system_id)
+    end
     local bios_ser = bios_factory.get_service('bios_service')
     if not bios_ser then
         return '0.00'
@@ -151,7 +178,7 @@ local function get_version(system_id)
         return ''
     end
     local version = bios_ser:get_bios_prop('Version', system_id)
-    log:notice('[bios] prepare set system %s verion %s', system_id, version)
+    log:notice('[bios] prepare get system %s verion %s', system_id, version)
     if not version then
         version = '0.00'
     end
@@ -159,7 +186,7 @@ local function get_version(system_id)
 end
 
 function UpgradeSignal.prepare_upgrade(cfg, parameters)
-    local upgrade_ser = upgrade_service.get_instance()
+    local upgrade_ser = upgrade_service_map[cfg.firmware_type].get_instance()
     local status = REPLY_OK
     local ok, err = pcall(function()
         upgrade_ser:upgrade_hpm('prepare', cfg)
@@ -169,20 +196,20 @@ function UpgradeSignal.prepare_upgrade(cfg, parameters)
         status = REPLY_ERR
     end
     client:PUpdateServiceUpdateServicePrepareReply(context.new(),
-        cfg.system_id, cfg.firmware_type, get_version(cfg.system_id), status, parameters)
+        cfg.system_id, cfg.firmware_type, get_version(cfg.system_id, cfg.firmware_type), status, parameters)
 end
 
 function UpgradeSignal.upgrade_prepare_callback(ctx, system_id, firmware_type, cfg_path, hpm_path, parameters)
-    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME then
+    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME then
         return
     end
-    log:notice("Start the bios upgrade prepare phase")
+    log:notice("Start the %s upgrade prepare phase", firmware_type)
     log:notice(parameters)
 
     local bios_ser = bios_factory.get_service('bios_service')
     if bios_ser.dft_mode and parameters and parameters.UpgradeMode and
         parameters.UpgradeMode == 'Parallel' then
-        log:notice('[bios] dft mode is true, not support parallel upgrade')
+        log:notice('[%s] dft mode is true, not support parallel upgrade', firmware_type)
         client:UpdateServiceUpdateServicePrepareReply(context.new(),
             system_id, firmware_type, '', REPLY_NOT_SUPPORT, parameters)
         return
@@ -195,7 +222,7 @@ function UpgradeSignal.upgrade_prepare_callback(ctx, system_id, firmware_type, c
     end
     local ok, rsp = client:PFileFileChown(context.new(), nil, cfg_path, 104, 104)  --设置配置文件属主为secbox
     if not ok then
-        log:error('[bios] chown cfg file failed, error %s', rsp)
+        log:error('[%s] chown cfg file failed, error %s', firmware_type, rsp)
         client:UpdateServiceUpdateServicePrepareReply(context.new(),
             system_id, firmware_type, '', REPLY_ERR, parameters)
         return
@@ -203,7 +230,7 @@ function UpgradeSignal.upgrade_prepare_callback(ctx, system_id, firmware_type, c
 
     ok, rsp = client:PFileFileChown(context.new(), nil, hpm_path, 104, 104)  --设置升级文件属主为secbox
     if not ok then
-        log:error('[bios] chown hpm file failed, error %s', rsp)
+        log:error('[%s] chown hpm file failed, error %s', firmware_type, rsp)
         client:UpdateServiceUpdateServicePrepareReply(context.new(),
             system_id, firmware_type, '', REPLY_ERR, parameters)
         return
@@ -223,7 +250,7 @@ function UpgradeSignal.upgrade_prepare_callback(ctx, system_id, firmware_type, c
 end
 
 function UpgradeSignal.process_upgrade(cfg, para_tab)
-    local upgrade_ser = upgrade_service.get_instance()
+    local upgrade_ser = upgrade_service_map[cfg.firmware_type].get_instance()
     local status = REPLY_OK
     pcall(function()
         client:UpdateServiceUpdateServiceUpdateUpgradeStatus(context.new(), cfg.system_id,
@@ -236,24 +263,26 @@ function UpgradeSignal.process_upgrade(cfg, para_tab)
         log:error('[bios]process upgrade fail, err %s', err)
         status = REPLY_ERR
     end
-    local bios_ser = bios_factory.get_service('bios_service')
-    bios_ser:clear_activate_mode(SYSTEM_ID)
+    if cfg.firmware_type ~= object_def.KRUN_NAME then
+        local bios_ser = bios_factory.get_service('bios_service')
+        bios_ser:clear_activate_mode(SYSTEM_ID)
+    end
     client:PUpdateServiceUpdateServiceProcessReply(context.new(),
         cfg.system_id, cfg.firmware_type, status, para_tab)
 end
 
 function UpgradeSignal.upgrade_process_callback(ctx, system_id, firmware_type, file_path, para_tab)
-    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME then
+    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME then
         return
     end
     local ok, rsp = client:PFileFileChown(context.new(), nil, file_path, 104, 104)
     if not ok then
-        log:error('[bios] chown file failed, error %s', rsp)
+        log:error('[%s] chown file failed, error %s', firmware_type, rsp)
         client:PUpdateServiceUpdateServiceProcessReply(context.new(), system_id, firmware_type, REPLY_ERR, para_tab)
         return
     end
 
-    log:notice("Start the bios upgrade process phase")
+    log:notice("Start the %s upgrade process phase", firmware_type)
     local bios_ser = bios_factory.get_service('bios_service')
     skynet.fork_once(function()
         local cfg = {
@@ -270,7 +299,7 @@ function UpgradeSignal.upgrade_process_callback(ctx, system_id, firmware_type, f
 end
 
 function UpgradeSignal.finish_upgrade(cfg, para_tab)
-    local upgrade_ser = upgrade_service.get_instance()
+    local upgrade_ser = upgrade_service_map[cfg.firmware_type].get_instance()
     local status = REPLY_OK
     local ok, err = pcall(function()
         upgrade_ser:upgrade_hpm('finish', cfg)
@@ -282,14 +311,16 @@ function UpgradeSignal.finish_upgrade(cfg, para_tab)
     client:PUpdateServiceUpdateServiceFinishReply(context.new(),
         cfg.system_id, cfg.firmware_type, status, para_tab)
     upgrade_ser:judge_active_register(cfg.system_id)
-    upgrade_ser:set_power_cycle_after_finish(cfg)
+    if upgrade_ser.set_power_cycle_after_finish then
+        upgrade_ser:set_power_cycle_after_finish(cfg)
+    end
 end
 
 function UpgradeSignal.upgrade_finish_callback(ctx, system_id, firmware_type, para_tab)
-    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME then
+    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME then
         return
     end
-    log:notice("Start the bios upgrade finish phase")
+    log:notice("Start the %s upgrade finish phase", firmware_type)
     skynet.fork_once(function()
         local cfg = {
             system_id = system_id,
@@ -362,7 +393,7 @@ local function check_secure_boot_verify()
 end
 
 local function update_active_status(firmware_id, firmware_type, status)
-    log:notice('[Bios]update active status ')
+    log:notice('[%s]update active status', firmware_type)
     local param = {}
     param[#param+1] = {Key = 'FirmwareId', Value = firmware_id}
     param[#param+1] = {Key = 'FirmwareType', Value = firmware_type}
@@ -371,29 +402,33 @@ local function update_active_status(firmware_id, firmware_type, status)
 end
 
 function UpgradeSignal.power_off_effective_process(ctx, system_id, firmware_type, upgrade_ser)
-    if UpgradeSignal.activating then
-        log:notice('[bios]activate processing return')
+    if UpgradeSignal.activating[firmware_type] then
+        log:notice('[%s]activate processing return', firmware_type)
         return
     end
-    log:notice('[Bios]----------Start Active----------')
-    UpgradeSignal.activating = true
-    pcall(function ()
+    log:notice('[%s]----------Start Active----------', firmware_type)
+    UpgradeSignal.activating[firmware_type] = true
+    local ok = pcall(function ()
         update_active_status(firmware_type, firmware_type, 'Apply')
         upgrade_ser:power_off_effective(system_id)
-        log:notice('[Bios]----------END Active----------')
-        skynet.sleep(10 * 100)
-        client:FirmwareActiveFirmwareActiveActiveProcessReply(context.new(), system_id, firmware_type, REPLY_OK)
     end)
-    UpgradeSignal.activating = false
+    pcall(function()
+        log:notice('[%s]----------END Active----------', firmware_type)
+        skynet.sleep(10 * 100)
+        client:FirmwareActiveFirmwareActiveActiveProcessReply(context.new(),
+            system_id, firmware_type, ok and REPLY_OK or REPLY_ERR)
+    end)
+   UpgradeSignal.activating[firmware_type] = false
 end
 
 function UpgradeSignal.active_process_callback(ctx, system_id, firmware_type)
-    if firmware_type ~= 'BIOS' then
+    if firmware_type ~= 'BIOS' and firmware_type ~= KRUN_NAME then
         return
     end
     -- 如果bios生效模式为OS重启及下电均不升级缓存的BIOS，则此处不去生效
-    local upgrade_ser = upgrade_service.get_instance()
-    if upgrade_ser:get_cached_bios_upgrade_mode() == CACHED_BIOS_REBOOT_AND_POWER_OFF_DONT_UPGRADE then
+    local upgrade_ser = upgrade_service_map[firmware_type].get_instance()
+    if upgrade_ser.get_cached_bios_upgrade_mode and
+        upgrade_ser:get_cached_bios_upgrade_mode() == CACHED_BIOS_REBOOT_AND_POWER_OFF_DONT_UPGRADE then
         return
     end
 

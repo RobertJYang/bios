@@ -80,7 +80,7 @@ function Upgrade:ctor(state_machine, db)
 end
 
 function Upgrade:_set_state_machine(event)
-    self.state_machine:run(event)
+    self.state_machine:run(event, 'bios')
 end
 
 function Upgrade:upgrade_mode_recover()
@@ -1014,7 +1014,7 @@ function UpgradeService:active_register(param)
 end
 
 function UpgradeService:set_power_cycle_after_finish(cfg)
-    if self.hpm_upgrade.upgrade_mode ~= bios_enum.UpgradeMode.Force and cfg.action and 
+    if self.hpm_upgrade.upgrade_mode ~= bios_enum.UpgradeMode.Force and cfg.action and
         tonumber(cfg.action) == bios_enum.FirmwareEffectiveActions.ImmediatelyReset then
         -- 重启
         log:notice('[bios]set_power_cycle_after_finish set_power_state')

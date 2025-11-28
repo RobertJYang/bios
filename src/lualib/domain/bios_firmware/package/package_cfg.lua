@@ -18,6 +18,15 @@ local UPGRADE_MAX_COMPNENT_NUM = 32
 local PackageCfg = class()
 
 local FirmwareCfg = class()
+
+local function string_split(str)
+    local array = {}
+    for value in string.gmatch(str, '[^,]+') do
+        array[#array + 1] = value
+    end
+    return array
+end
+
 function FirmwareCfg:ctor(firmware_name, firmware_info)
     self.name = firmware_name
     self.product_id = tonumber(firmware_info.ProductID)
@@ -26,6 +35,9 @@ function FirmwareCfg:ctor(firmware_name, firmware_info)
     -- 标识天池组件类型，非标字段可能为空
     self.idex = tonumber(firmware_info.ComponentIDEx)
     self.board_id = tonumber(firmware_info.BoardID)
+    if firmware_info.Uid then
+        self.uid_list = string_split(firmware_info.Uid)
+    end
 end
 
 local function get_subcomponents(subcomponent_list, firmware, data)

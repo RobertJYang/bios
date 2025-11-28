@@ -215,14 +215,14 @@ function PfrService:start_verify(system_id)
     end
     self.running[system_id] = true
     local ok, err = pcall(function()
-        self.state_machine:lock(10)
+        self.state_machine:lock(10, 'bios')
         self:pfr_verify(system_id)
     end)
     if not ok then
         log:notice('[bios]err is %s, system %s skip the pfr', err, system_id)
     end
     pcall(function()
-        self.state_machine:unlock()
+        self.state_machine:unlock('bios')
     end)
     self.running[system_id] = false
 end

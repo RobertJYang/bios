@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2025 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -35,6 +35,7 @@ local memory_silk_class_types = require 'class.types.MemorySilk'
 local allowed_bios_upgrade_table_class_types = require 'class.types.AllowedBiosUpgradeTable'
 local base_os_boot_class_types = require 'class.types.BaseOSBoot'
 local system_info_table_class_types = require 'class.types.SystemInfoTable'
+local krun_firmware_class_types = require 'class.types.KrunFirmware'
 local bios_intf_types = require 'bios.json_types.Bios'
 local retirement_intf_types = require 'bios.json_types.Retirement'
 local properties_intf_types = require 'mdb.bmc.kepler.Object.PropertiesInterface'
@@ -1845,6 +1846,44 @@ local SystemInfoTable = {
     }
 }
 
+local KrunFirmware = {
+    ['table_name'] = 't_krun_fw_info',
+    ['prop_configs'] = {
+        ['Id'] = {
+            ['primaryKey'] = true,
+            ['baseType'] = 'U8',
+            ['usage'] = {'CSR', 'PoweroffPer'},
+            ['validator'] = krun_firmware_class_types.Id
+        },
+        ['UId'] = {['usage'] = {'CSR'}, ['baseType'] = 'String', ['validator'] = krun_firmware_class_types.UId},
+        ['Name'] = {['usage'] = {'CSR'}, ['baseType'] = 'String', ['validator'] = krun_firmware_class_types.Name},
+        ['RefChip'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U8[]',
+            ['refInterface'] = 'bmc.kepler.Chip.FlashIO',
+            ['validator'] = krun_firmware_class_types.RefChip
+        },
+        ['Version'] = {
+            ['usage'] = {'PoweroffPer'},
+            ['baseType'] = 'String',
+            ['validator'] = krun_firmware_class_types.Version
+        },
+        ['RelatedSystems'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U8[]',
+            ['validator'] = krun_firmware_class_types.RelatedSystems
+        }
+    },
+    ['default_props'] = {
+        ['Id'] = krun_firmware_class_types.Id.default[1],
+        ['UId'] = krun_firmware_class_types.UId.default[1],
+        ['Name'] = krun_firmware_class_types.Name.default[1],
+        ['RefChip'] = krun_firmware_class_types.RefChip.default[1],
+        ['Version'] = krun_firmware_class_types.Version.default[1],
+        ['RelatedSystems'] = krun_firmware_class_types.RelatedSystems.default[1]
+    }
+}
+
 local M = {}
 
 function M.init(bus)
@@ -1875,6 +1914,7 @@ function M.init(bus)
     class('AllowedBiosUpgradeTable', AllowedBiosUpgradeTable):set_bus(bus)
     class('BaseOSBoot', BaseOSBoot):set_bus(bus)
     class('SystemInfoTable', SystemInfoTable):set_bus(bus)
+    class('KrunFirmware', KrunFirmware):set_bus(bus)
 end
 
 -- The callback needs to be registered during app initialization

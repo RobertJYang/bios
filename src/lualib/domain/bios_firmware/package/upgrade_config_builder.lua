@@ -20,6 +20,7 @@ local PERIOD3_MHZ<const> = 15
 local HPC_DEFAULT_MHZ<const> = 10
 local BIOS_FILE_LEN<const> = 16 * 1024 * 1024
 local BIOS_FILE_LEN_KUNPENGB<const> = 1024 * 1024
+local KRUN_FILE_LEN<const> = 64 * 1024 * 1024
 
 function UpgradeConfigBuilder:ctor(upgrade_info, package_info)
     self.config = {}
@@ -104,6 +105,9 @@ function UpgradeConfigBuilder:get_spi_rate()
 end
 
 function UpgradeConfigBuilder:build_spi_driver(period)
+    if self.package_info.package_type == bios_enum.PackageType.Krun then
+        return
+    end
     self:build_process_config(bios_enum.UpgradeSteps.SpiDriver, {})
     if period == bios_enum.PackagePeriod.Period3 then
         local rate = self:get_spi_rate()
@@ -117,6 +121,10 @@ function UpgradeConfigBuilder:build_parser_bin(period)
 end
 
 function UpgradeConfigBuilder:build_package_size(period)
+    if self.package_info.package_type == bios_enum.PackageType.Krun then
+        self:build_process_config(bios_enum.UpgradeSteps.UpgradeComponent, {PackageSize = KRUN_FILE_LEN})
+        return
+    end
     local bios_ser = bios_factory.get_service('bios_service')
     local system_id = self.upgrade_info.system_id
     local flash_size = bios_ser:get_prop(obj_def.FLASH_SIZE, system_id)

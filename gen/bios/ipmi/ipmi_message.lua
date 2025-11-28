@@ -1,4 +1,4 @@
---[[-- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+--[[-- Copyright (c) 2025 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -118,7 +118,9 @@ local BiosIpmiCmdsMsg = {
     GetBiosConfigurationReq = (require 'bios.ipmi.cmds.GetBiosConfiguration').GetBiosConfigurationReq,
     GetBiosConfigurationRsp = (require 'bios.ipmi.cmds.GetBiosConfiguration').GetBiosConfigurationRsp,
     SetBiosConfigurationReq = (require 'bios.ipmi.cmds.SetBiosConfiguration').SetBiosConfigurationReq,
-    SetBiosConfigurationRsp = (require 'bios.ipmi.cmds.SetBiosConfiguration').SetBiosConfigurationRsp
+    SetBiosConfigurationRsp = (require 'bios.ipmi.cmds.SetBiosConfiguration').SetBiosConfigurationRsp,
+    SetKrunVersionReq = (require 'bios.ipmi.cmds.SetKrunVersion').SetKrunVersionReq,
+    SetKrunVersionRsp = (require 'bios.ipmi.cmds.SetKrunVersion').SetKrunVersionRsp
 }
 
 return BiosIpmiCmdsMsg

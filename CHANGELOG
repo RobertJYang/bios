@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.69] - 2025-11-28
+支持krun固件升级
+
 ## [1.80.68] - 2025-11-27
 优化内存：1、支持数组存储常驻对象 2、清理多余代码
 

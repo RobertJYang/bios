@@ -1,4 +1,4 @@
---[[-- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+--[[-- Copyright (c) 2025 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -1028,6 +1028,25 @@ BiosIpmiCmds.SetBiosConfiguration = {
     req = msg.SetBiosConfigurationReq,
     rsp = msg.SetBiosConfigurationRsp,
     manufacturer = {-1, -1},
+    sysLockedPolicy = 'Allowed'
+}
+
+BiosIpmiCmds.SetKrunVersion = {
+    name = 'SetKrunVersion',
+    prio = types.Priority.OEM,
+    netfn = 0x30,
+    cmd = 0x92,
+    role = types.Role.Operator,
+    privilege = privilege.BasicSetting,
+    sensitive = false,
+    restricted_channels = {},
+    filters = [=[*,*,*,6D,00,00,00,00]=],
+    decode = [=[<<ManufactureId:3/unit:8, 0x6D:1/unit:8, 0x00:1/un]=] ..
+        [=[it:8, 0x00:1/unit:8, 0x0000:2/unit:8, Length:1/uni]=] .. [=[t:8, Version/string>>]=],
+    encode = [=[<<CompletionCode:1/unit:8, ManufactureId:3/unit:8>]=] .. [=[>]=],
+    req = msg.SetKrunVersionReq,
+    rsp = msg.SetKrunVersionRsp,
+    manufacturer = {0, 1},
     sysLockedPolicy = 'Allowed'
 }
 

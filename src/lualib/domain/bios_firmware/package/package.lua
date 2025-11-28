@@ -17,7 +17,7 @@ local Package = class()
 
 local AllOWED_BIOS_LOW_SECURITY_UPGRADE<const> = 1 --仅允许低安全包升级
 
-function Package:ctor(package_config, package_type, period, version)
+function Package:ctor(package_config, package_type, period, version, uid_list)
     -- 升级包配置
     self.package_config = package_config
     -- 升级包类型：正常包、补丁包
@@ -25,12 +25,15 @@ function Package:ctor(package_config, package_type, period, version)
     self.period = period
     -- 包版本,例如：6.60.HP0001，其中6.60为基础版本，HP0001为补丁版本
     self.version = version
+    self.uid_list = uid_list
 end
 
 function Package:dtor()
     self.package_config = nil
     self.package_type = nil
     self.period = nil
+    self.version = nil
+    self.uid_list = nil
 end
 
 local function get_basic_version(version)
@@ -76,13 +79,16 @@ function Package:_init_package_snapshot(snapshot)
     snapshot:set_effective(bios_enum.ActivateStatus.Begin)
     snapshot:set_period(self.period)
     snapshot:set_package_type(self.package_type)
-    snapshot:set_version(self.version)
+    if self.package_type ~= bios_enum.PackageType.Krun then
+        snapshot:set_version(self.version)
+    end
 end
 
 local name_map = {
     [bios_enum.PackageType.Normal] = 'bios.bin',
     [bios_enum.PackageType.Patch] = 'bios.bin',
-    [bios_enum.PackageType.Tee] = 'tmm.bin'
+    [bios_enum.PackageType.Tee] = 'tmm.bin',
+    [bios_enum.PackageType.Krun] = 'Krun.bin'
 }
 
 function Package:get_bin_name()
@@ -150,13 +156,15 @@ function Package:_start(upgrade_info, snapshot)
     local ctx = {
         -- 全局上下文：不可更改
         Global = {
-            UpgradeDBTable = upgrade_info.db.BiosUpdateCfgTable({Id = 'BiosCfg'}),
+            UpgradeDBTable = self.package_type == bios_enum.PackageType.Krun and
+                upgrade_info.db.KrunFirmware({Id = upgrade_info.krun_id}) or upgrade_info.db.BiosUpdateCfgTable({Id = 'BiosCfg'}),
             UpgradeMode = upgrade_info.upgrade_mode,
             Period = self.period,
             PackageType = self.package_type,
             PackageCfg = self.package_config,
             Snapshot = snapshot,
             SystemId = snapshot:get_system_id(),
+            KrunId = upgrade_info.krun_id,
             hpm_delete_flag = upgrade_info.hpm_delete_flag
         },
         -- 链间上下文
@@ -165,7 +173,8 @@ function Package:_start(upgrade_info, snapshot)
             BinName = self:get_bin_name(),
             -- 标识是否需要传包升级
             UpgradeFlag = true,
-            SystemId = snapshot:get_system_id()
+            SystemId = snapshot:get_system_id(),
+            Chip = upgrade_info.chip
         },
     }
     scenarios:execute(ctx)

@@ -21,47 +21,47 @@ TestStateMachine= {}
 
 local function test_state_machine_lock_success(machine)
     local ok = pcall(function()
-        machine:lock()
+        machine:lock(_, 'bios')
     end)
     lu.assertEquals(ok, true)
-    machine:unlock()
+    machine:unlock('bios')
 end
 
 local function test_state_machine_lock_fail(machine)
-    machine:run(bios_enum.UpgradeEvent.PrepareStart)
-    lu.assertEquals(machine:get_state(), 'PREPARE_START')
+    machine:run(bios_enum.UpgradeEvent.PrepareStart, 'bios')
+    lu.assertEquals(machine:get_state('bios'), 'PREPARE_START')
     local ok = pcall(function()
-        machine:lock()
+        machine:lock(_, 'bios')
     end)
     lu.assertEquals(ok, false)
-    machine:run(bios_enum.UpgradeEvent.Error)
+    machine:run(bios_enum.UpgradeEvent.Error, 'bios')
 end
 
 local function test_state_machine_state_invalid(machine)
-    lu.assertEquals(machine:get_state(), 'UPGRADE_READY')
+    lu.assertEquals(machine:get_state('bios'), 'UPGRADE_READY')
     local ok = pcall(function()
-        machine:run(bios_enum.UpgradeEvent.PrepareFinish)
+        machine:run(bios_enum.UpgradeEvent.PrepareFinish, 'bios')
     end)
     lu.assertEquals(ok, false)
-    machine:run(bios_enum.UpgradeEvent.Error)
+    machine:run(bios_enum.UpgradeEvent.Error, 'bios')
 end
 
 local function test_state_machine_state_valid(machine)
-    lu.assertEquals(machine:get_state(), 'UPGRADE_READY')
-    machine:run(bios_enum.UpgradeEvent.UpgradeReady)
-    lu.assertEquals(machine:get_state(), 'UPGRADE_READY')
-    machine:run(bios_enum.UpgradeEvent.PrepareStart)
-    lu.assertEquals(machine:get_state(), 'PREPARE_START')
-    machine:run(bios_enum.UpgradeEvent.PrepareFinish)
-    lu.assertEquals(machine:get_state(), 'PREPARE_FINISH')
-    machine:run(bios_enum.UpgradeEvent.ProcessStart)
-    lu.assertEquals(machine:get_state(), 'PROCESS_START')
-    machine:run(bios_enum.UpgradeEvent.ProcessFinish)
-    lu.assertEquals(machine:get_state(), 'PROCESS_FINISH')
-    machine:run(bios_enum.UpgradeEvent.FimwareStart)
-    lu.assertEquals(machine:get_state(), 'FIRMWARE_FINISHING')
-    machine:run(bios_enum.UpgradeEvent.FimwareFinish)
-    lu.assertEquals(machine:get_state(), 'UPGRADE_READY')
+    lu.assertEquals(machine:get_state('bios'), 'UPGRADE_READY')
+    machine:run(bios_enum.UpgradeEvent.UpgradeReady, 'bios')
+    lu.assertEquals(machine:get_state('bios'), 'UPGRADE_READY')
+    machine:run(bios_enum.UpgradeEvent.PrepareStart, 'bios')
+    lu.assertEquals(machine:get_state('bios'), 'PREPARE_START')
+    machine:run(bios_enum.UpgradeEvent.PrepareFinish, 'bios')
+    lu.assertEquals(machine:get_state('bios'), 'PREPARE_FINISH')
+    machine:run(bios_enum.UpgradeEvent.ProcessStart, 'bios')
+    lu.assertEquals(machine:get_state('bios'), 'PROCESS_START')
+    machine:run(bios_enum.UpgradeEvent.ProcessFinish, 'bios')
+    lu.assertEquals(machine:get_state('bios'), 'PROCESS_FINISH')
+    machine:run(bios_enum.UpgradeEvent.FimwareStart, 'bios')
+    lu.assertEquals(machine:get_state('bios'), 'FIRMWARE_FINISHING')
+    machine:run(bios_enum.UpgradeEvent.FimwareFinish, 'bios')
+    lu.assertEquals(machine:get_state('bios'), 'UPGRADE_READY')
 end
 
 function TestStateMachine:test_state_machine()
@@ -100,8 +100,9 @@ function TestStateMachine:test_state_machine_instance()
     client.FirmwareActiveFirmwareActiveActiveProcessReply = function()
         return
     end
+    signal.activating = {}
     signal.power_off_effective_process(construct_ctx(), 1, 'Bios', upgrade_service_instance)
-    signal.activating = true
+    signal.activating = {Bios = true}
     signal.power_off_effective_process(construct_ctx(), 1, 'Bios', upgrade_service_instance)
 
     local snapshot = package_snapshot.new(construct_db(), {ActivatedStatus = 1}, 1)

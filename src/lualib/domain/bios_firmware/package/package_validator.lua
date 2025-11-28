@@ -16,9 +16,11 @@ local fructl_handler = require 'infrastructure.fructl'
 local PackageValidator = class()
 
 local whlist_list = {
-    [bios_enum.UpgradeMode.Cold] = {bios_enum.PackageType.Normal, bios_enum.PackageType.Tee},
+    [bios_enum.UpgradeMode.Cold] = {bios_enum.PackageType.Normal,
+        bios_enum.PackageType.Tee, bios_enum.PackageType.Krun},
     [bios_enum.UpgradeMode.Hot] = {bios_enum.PackageType.Patch},
-    [bios_enum.UpgradeMode.Force] = {bios_enum.PackageType.Normal, bios_enum.PackageType.Tee},
+    [bios_enum.UpgradeMode.Force] = {bios_enum.PackageType.Normal,
+        bios_enum.PackageType.Tee, bios_enum.PackageType.Krun},
     [bios_enum.UpgradeMode.PowerOffEffective] = {bios_enum.PackageType.Normal,
         bios_enum.PackageType.Patch, bios_enum.PackageType.Tee},
     [bios_enum.UpgradeMode.OnlineForce] = {bios_enum.PackageType.Normal, bios_enum.PackageType.Tee}
@@ -65,9 +67,12 @@ function PackageValidator:_validate_package(ctx)
 end
 
 function PackageValidator:_validate_scenarios(ctx)
+    if ctx.UpgradeMode ~= bios_enum.UpgradeMode.Hot then
+        return
+    end
     local power_state = fructl_handler.get_power_status(ctx.SystemId)
     if power_state ~= 'ON' and ctx.UpgradeMode == bios_enum.UpgradeMode.Hot then
-        log:error('[bios]validate: power state not off, hot upgrade fail')
+        log:error('[bios]validate: power state not on, hot upgrade fail')
         error('power state not on, hot upgrade fail')
     end
 end

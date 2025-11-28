@@ -24,12 +24,21 @@ local db_selector = {}
 ---@field NodeId FieldBase
 ---@field SubjectType FieldBase
 
+---@class KrunFirmwareTable: Table
+---@field Id FieldBase
+---@field UId FieldBase
+---@field Name FieldBase
+---@field RefChip FieldBase
+---@field Version FieldBase
+---@field RelatedSystems FieldBase
+
 ---@class BiosDBDatabasePoweroff
 ---@field db DataBase
 ---@field select fun(db:DataBase, table: any, ...): SelectStatement
 ---@field update fun(db:DataBase, table: any, ...): UpdateStatement
 ---@field insert fun(db:DataBase, table: any, ...): InsertStatement
 ---@field EventMsg EventMsgTable
+---@field KrunFirmware KrunFirmwareTable
 
 local BiosDBDatabasePoweroff = {}
 BiosDBDatabasePoweroff.__index = BiosDBDatabasePoweroff
@@ -50,6 +59,14 @@ function BiosDBDatabasePoweroff.new(path, datas)
         NodeId = Col.TextField():cid(9),
         SubjectType = Col.TextField():cid(10)
     }):create_if_not_exist(datas and datas['t_event_msg'])
+    obj.KrunFirmware = db:Table('t_krun_fw_info', {
+        Id = Col.IntegerField():cid(1):primary_key():max_length(8),
+        UId = Col.TextField():cid(2):null(),
+        Name = Col.TextField():cid(3):null(),
+        RefChip = Col.JsonField():cid(4):null(),
+        Version = Col.TextField():cid(5):null(),
+        RelatedSystems = Col.JsonField():cid(6):null()
+    }):create_if_not_exist(datas and datas['t_krun_fw_info'])
 
     obj.tables = db.tables
     return setmetatable(obj, BiosDBDatabasePoweroff)

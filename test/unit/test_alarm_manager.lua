@@ -12,7 +12,6 @@ local lu = require 'luaunit'
 local open_local_db = require 'bios.local_db'
 local utils_core = require 'utils.core'
 local utils = require 'mc.utils'
-local signal = require 'interface.signal'
 
 test_alarm = {}
 

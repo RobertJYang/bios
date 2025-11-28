@@ -1365,5 +1365,38 @@
                 "baseType": "String"
             }
         }
+    },
+    "KrunFirmware": {
+        "tableName": "t_krun_fw_info",
+        "privilege": ["ConfigureSelf"],
+        "tableLocation": "Local",
+        "properties": {
+            "Id": {
+                "primaryKey": true,
+                "baseType": "U8",
+                "usage": ["CSR", "PoweroffPer"]
+            },
+            "UId": {
+                "usage": ["CSR"],
+                "baseType": "String"
+            },
+            "Name": {
+                "usage": ["CSR"],
+                "baseType": "String"
+            },
+            "RefChip": {
+                "usage": ["CSR"],
+                "baseType": "U8[]",
+                "refInterface": "bmc.kepler.Chip.FlashIO"
+            },
+            "Version": {
+                "usage": ["PoweroffPer"],
+                "baseType": "String"
+            },
+            "RelatedSystems": {
+                "usage": ["CSR"],
+                "baseType": "U8[]"
+            }
+        }
     }
 }

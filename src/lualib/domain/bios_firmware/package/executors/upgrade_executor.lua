@@ -83,8 +83,16 @@ end
 -- ctx[UpgradePath:升级包路径]
 function BackExecutor:execute(ctx, chain)
     log:notice('[bios]upgrade chain: back (executor) start')
-    self.cache_path = bs_util.get_bios_cached_path(ctx.Global.SystemId)
-    self.cache_dir = bs_util.get_bios_cached_dir(ctx.Global.SystemId)
+
+    if ctx.Global.PackageType == bios_enum.PackageType.Krun then
+        self.cache_path = bs_util.get_krun_cached_path(ctx.Global.KrunId)
+        self.cache_dir = bs_util.get_krun_cached_dir(ctx.Global.KrunId)
+    else
+        self.cache_path = bs_util.get_bios_cached_path(ctx.Global.SystemId)
+        self.cache_dir = bs_util.get_bios_cached_dir(ctx.Global.SystemId)
+    end
+
+    -- 下电生效情况下UpgradePath等于cache_path
     if ctx.Interchain.UpgradePath == self.cache_path then
         local err = chain:execute(ctx)
         if err then
@@ -108,9 +116,9 @@ function BackExecutor:execute(ctx, chain)
         log:error('[bios]upgrade package: cache bios upgrade package failed')
         error('cache bios upgrade package failed')
     end
-    -- /data/upgrade/bios.tar.gz
+    -- /data/upgrade/    bios.tar.gz  teeos.tar.gz  krun.tar.gz
     ctx.Interchain.UpgradePath = self.cache_path
-    local err = chain:execute(ctx)
+    err = chain:execute(ctx)
     if err then
         self:remove()
     end
@@ -123,8 +131,19 @@ local CacheExecutor = class(BaseExecutor)
 
 function CacheExecutor:execute(ctx, chain)
     log:notice('[bios]upgrade chain: cache (executor) start')
-    -- os上电状态直接返回升级成功,缓存升级包
-    local power_status = fructl_handler.get_power_status(ctx.Global.SystemId)
+    local power_status
+    if ctx.Global.PackageType == bios_enum.PackageType.Krun then
+        -- krun固件对应的os中有一个处于上电状态直接返回升级成功,缓存升级包
+        for sys_id in pairs(ctx.Global.SystemId) do
+            power_status = fructl_handler.get_power_status(sys_id)
+            if power_status ~= 'OFF' then
+                return
+            end
+        end
+    else
+        -- os上电状态直接返回升级成功,缓存升级包
+        power_status = fructl_handler.get_power_status(ctx.Global.SystemId)
+    end
     if power_status ~= 'OFF' then
         log:notice('[bios]upgrade package: the power status is not off')
         return
@@ -155,16 +174,38 @@ function PowerLockExecutor:ctor()
     self.lock_time = SEC_OF_PER_HOUR
 end
 
+function PowerLockExecutor:unlock_power(locks)
+    for _, lock in pairs(locks) do
+        lock:unlock()
+    end
+end
+
 function PowerLockExecutor:execute(ctx, chain)
     log:notice('[bios]upgrade chain: power_lock (executor) lock')
-    local lock = power_lock.new(ctx.Global.SystemId)
-    local res = lock:lock(self.lock_time)
-    if not res then
-        log:error('[bios]upgrade package: set power on lock failed')
-        error('set power on lock failed')
+    local locks = {}
+    local res
+    if ctx.Global.PackageType == bios_enum.PackageType.Krun then
+        for sys_id in pairs(ctx.Global.SystemId) do
+            local lock = power_lock.new(sys_id)
+            locks[#locks + 1] = lock
+            res = lock:lock(self.lock_time)
+            if not res then
+                log:error('[krun]upgrade package: set power on lock failed')
+                self:unlock_power(locks)
+                error('set power on lock failed')
+            end
+        end
+    else
+        local lock = power_lock.new(ctx.Global.SystemId)
+        locks[#locks + 1] = lock
+        res = lock:lock(self.lock_time)
+        if not res then
+            log:error('[bios]upgrade package: set power on lock failed')
+            error('set power on lock failed')
+        end
     end
     local err = chain:execute(ctx)
-    lock:unlock()
+    self:unlock_power(locks)
     log:notice('[bios]upgrade chain: power_lock (executor) unlock')
     _throws_error(err)
 end
@@ -245,7 +286,11 @@ local skynet = require 'skynet'
 -- /data/upgrade/bios.tar.gz -> /data/upgrade/bios.bin
 function DecompressFileExecutor:execute(ctx, chain)
     log:notice('[bios]upgrade chain: decompress_file (executor) start')
-    self.decompress_file = bs_util.get_bios_cached_path(ctx.Global.SystemId)
+    if ctx.Global.PackageType == bios_enum.PackageType.Krun then
+        self.decompress_file = bs_util.get_krun_cached_path(ctx.Global.KrunId)
+    else
+        self.decompress_file = bs_util.get_bios_cached_path(ctx.Global.SystemId)
+    end
     file_util.decompress_file(ctx.Interchain.UpgradePath, self.decompress_dir)
     skynet.sleep(1000)
     ctx.Interchain.BinPath = self.decompress_dir .. '/' .. ctx.Interchain.BinName
@@ -328,6 +373,13 @@ function UpgradeComponentExecutor:execute(ctx, chain)
         local components = ctx.Interchain.Components
         components:upgrade(ctx.Interchain, self.package_size)
     end)
+
+    if ctx.Global.PackageType == bios_enum.PackageType.Krun then
+        _throws_error(err)
+        log:notice('[krun]upgrade chain: upgrade_component (executor) finish')
+        _throws_error(chain:execute(ctx))
+        return
+    end
     snapshot:upgrade_finish()
     skynet.fork_once(function ()
         local bios_ser = bios_service.get_instance()
@@ -351,11 +403,26 @@ end
 
 function ForcePowerExecutor:execute(ctx, chain)
     log:notice('[bios]upgrade chain: force_power (executor) start')
-    local system_id = ctx.Global.SystemId
-    fructl_handler.try_set_power_state(self.force_off_times, 'ForceOff', 'ChassisControlCommand', system_id)
-    fructl_handler.wait_until_power_off(self.wait_off_times, system_id)
+
+    if ctx.Global.PackageType == bios_enum.PackageType.Krun then
+        for sys_id in pairs(ctx.Global.SystemId) do
+            fructl_handler.try_set_power_state(self.force_off_times, 'ForceOff', 'ChassisControlCommand', sys_id)
+            fructl_handler.wait_until_power_off(self.wait_off_times, sys_id)
+        end
+    else
+        local system_id = ctx.Global.SystemId
+        fructl_handler.try_set_power_state(self.force_off_times, 'ForceOff', 'ChassisControlCommand', system_id)
+        fructl_handler.wait_until_power_off(self.wait_off_times, system_id)
+    end
     local err = chain:execute(ctx)
-    fructl_handler.try_set_power_state(self.power_on_times, 'On', 'ChassisControlCommand', system_id)
+    if ctx.Global.PackageType == bios_enum.PackageType.Krun then
+        for sys_id in pairs(ctx.Global.SystemId) do
+            fructl_handler.try_set_power_state(self.force_off_times, 'On', 'ChassisControlCommand', sys_id)
+        end
+    else
+        local system_id = ctx.Global.SystemId
+        fructl_handler.try_set_power_state(self.power_on_times, 'On', 'ChassisControlCommand', system_id)
+    end
     log:notice('[bios]upgrade chain: force_power (executor) end')
     _throws_error(err)
 end

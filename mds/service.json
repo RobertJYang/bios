@@ -1,6 +1,6 @@
 {
     "name": "bios",
-    "version": "1.80.68",
+    "version": "1.80.69",
     "type": "application",
     "deployConfig": "ras.service",
     "author": "Huawei",
