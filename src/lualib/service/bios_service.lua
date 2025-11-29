@@ -925,6 +925,12 @@ local function get_pcie_silk_node(obj, pcie_obj_list, nic_obj_list)
         if not pcie_type_string then -- 只生成NVMe、PCIe、OCP设备的丝印信息
             return
         end
+
+        -- ZijinSwitch槽位11特殊处理，不放入丝印文件，确定方案后修改
+        if pcie_type_string == prop_def.COMPONENT_PCIE_STR and obj[obj_def.PCIE_ADDR_INFO_SLOT_ID]:value() == 11 then
+            return
+        end
+        
         -- 如果是默认值，就不放入丝印文件里。
         if obj[obj_def.PCIE_ADDR_INFO_DEVICE_PORT_ID]:value() == DEFAULT_PORT_ID then
             return
@@ -956,6 +962,11 @@ local function check_pcie_card_silk(obj, system_id, multihost_card_config)
     if not pcie_type_string then -- 只生成NVMe、PCIe、OCP设备的丝印信息
         return
     end
+    -- ZijinSwitch槽位11特殊处理，不放入丝印文件，确定方案后修改
+    if pcie_type_string == prop_def.COMPONENT_PCIE_STR and obj[obj_def.PCIE_ADDR_INFO_SLOT_ID]:value() == 11 then
+        return
+    end
+
     -- 如果是默认值，就不放入丝印文件里。
     if obj[obj_def.PCIE_ADDR_INFO_DEVICE_PORT_ID]:value() == DEFAULT_PORT_ID then
         return
@@ -1445,6 +1456,8 @@ bios_service.get_pcie_silk_config = get_pcie_silk_config
 bios_service.get_rd_prepare_resp = get_rd_prepare_resp
 bios_service.get_rd_finish_resp = get_rd_finish_resp
 bios_service.prepare_silk_config = prepare_silk_config
+bios_service.get_pcie_silk_node = get_pcie_silk_node
+bios_service.check_pcie_card_silk = check_pcie_card_silk
 -- 单元测试 END
 
 -- 清除CMOS，使BIOS恢复默认配置
