@@ -52,3 +52,35 @@ function TestBiosService:test_bios_fun()
     end)
     lu.assertEquals(ok, true)
 end
+
+function TestBiosService:test_get_pcie_silk_node_dpu_slot()
+    local obj = {
+        ['ComponentType'] = {
+            ['value'] = function()
+                return 8
+            end
+        },
+        ['SlotID'] = {
+            ['value'] = function()
+                return 11
+            end
+        }
+    }
+    lu.assertIsNil(bios_service.get_pcie_silk_node(obj, nil, nil))
+end
+
+function TestBiosService:test_check_pcie_card_silk_dpu_slot()
+    local obj = {
+        ['ComponentType'] = {
+            ['value'] = function()
+                return 8
+            end
+        },
+        ['SlotID'] = {
+            ['value'] = function()
+                return 11
+            end
+        }
+    }
+    lu.assertIsNil(bios_service.check_pcie_card_silk(obj, nil, {1}))
+end
