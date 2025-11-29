@@ -16,9 +16,13 @@ local krun_service = require 'service.krun_service'
 local fructl_handler = require 'infrastructure.fructl'
 local file_util = require 'infrastructure.file_util'
 local bs = require 'mc.bitstring'
+local mdb = require 'mc.mdb'
+local krun_firmware = require 'interface.mdb.krun_firmware'
 local bin_builder = require 'libmgmt_protocol.bios.bin_parser.bin_parser_builder'
 local package_builder = require 'domain.bios_firmware.package.package_builder'
+local hisport_channel = require 'domain.bios_firmware.package.channel.hisport_channel'
 local open_local_db = require 'bios.local_db'
+local open_db = require 'bios.db'
 local utils_core = require 'utils.core'
 local utils = require 'mc.utils'
 local ipmi = require 'ipmi'
@@ -42,6 +46,16 @@ local function construct_local_db()
                         utils_core.getcwd() ..
                             '/bios.db', datas, 'poweroff')
     return local_db
+end
+
+local function construct_db()
+    local ok, datas = pcall(require, 'bios.datas')
+    if not ok then
+        -- 如果没有datas配置，证明当前组件不需要datas，仅打开数据库
+        datas = nil
+    end
+    local db = open_db(':memory:', datas)
+    return db
 end
 
 local function construct_ctx()
@@ -278,7 +292,7 @@ function TestKrunUpgrade:test_signal()
         UId = '11111',
         RelatedSystems = {1}
     }
-    local krun_ser = krun_service.new(construct_local_db(), {})
+    local krun_ser = krun_service.new({}, construct_db(), construct_local_db())
     krun_ser:add_obj(obj)
     krun_ser:set_dft_mode()
     lu.assertEquals(krun_ser.upgrade_mode, 2)
@@ -295,4 +309,39 @@ function TestKrunUpgrade:test_signal()
     test_krun_service(krun_ser)
     test_register_signal(krun_ser)
     test_krun_version(krun_ser)
+end
+
+function TestKrunUpgrade:test_firmware_krun_version()
+    local mdb_obj = {}
+    local get_cached_object = mdb.get_cached_object
+    mdb.get_cached_object = function ()
+        return mdb_obj
+    end
+    local krun_fw = krun_firmware.new({}, construct_db(), 2)
+    krun_fw:update_krun_version('2.34')
+    lu.assertEquals(mdb_obj.Version, '2.34')
+    mdb.get_cached_object = get_cached_object
+end
+
+function TestKrunUpgrade:test_hisport_flash()
+    local his_channel = hisport_channel.new()
+    local ctx = {
+        BinPath = '',
+        BlockChip = {},
+        FlashChip = {},
+    }
+    local properties = {}
+    local ok = pcall(function ()
+        his_channel:upgrade(ctx, properties)
+    end)
+    lu.assertEquals(ok, false)
+
+    properties = {
+        Offset = 0,
+        Length = 32
+    }
+    ok = pcall(function ()
+        his_channel:upgrade(ctx, properties)
+    end)
+    lu.assertEquals(ok, false)
 end

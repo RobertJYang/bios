@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.72] - 2025-11-29
+支持krun固件注册
+
 ## [1.80.71] - 2025-11-28
 支持BIOS双主机配置项管理
 
