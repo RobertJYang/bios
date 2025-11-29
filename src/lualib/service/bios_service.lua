@@ -1528,9 +1528,6 @@ end
 
 -- 清空待生效配置
 function bios_service:remove_cache_setting(ctx, system_id)
-    if self.multihost then
-        return
-    end
     local obj = self:get_obj(system_id)
     if not obj then
         log:error('[bios]remove_cache_setting: system id invalid(%s) fail.', system_id)

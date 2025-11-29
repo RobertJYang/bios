@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.71] - 2025-11-28
+支持BIOS双主机配置项管理
+
 ## [1.80.70] - 2025-11-28
 支持紫金DPU卡适配
 
