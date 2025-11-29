@@ -174,7 +174,8 @@ function Package:_start(upgrade_info, snapshot)
             -- 标识是否需要传包升级
             UpgradeFlag = true,
             SystemId = snapshot:get_system_id(),
-            Chip = upgrade_info.chip
+            BlockChip = upgrade_info.block_chip,
+            FlashChip = upgrade_info.flash_chip
         },
     }
     scenarios:execute(ctx)

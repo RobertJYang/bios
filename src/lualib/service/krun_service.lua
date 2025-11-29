@@ -30,9 +30,10 @@ local E_FAILED = -1
 
 local KrunService =  class()
 
-function KrunService:ctor(db, bus)
+function KrunService:ctor(bus, db, local_db)
     self.bus = bus
     self.db = db
+    self.local_db = local_db
     self.state_machine = upgrade_state_machine.get_instance()
     self.krun_flash_collection = {}
     self.multihost = false
@@ -45,7 +46,7 @@ function KrunService:add_obj(obj)
     if self.krun_flash_collection[id] then
         return
     end
-    self.krun_flash_collection[id] = krun_flash.new(self.db, obj)
+    self.krun_flash_collection[id] = krun_flash.new(self.bus, self.db, self.local_db, obj)
 end
 
 function KrunService:set_dft_mode()
@@ -128,7 +129,7 @@ end
 
 function KrunService:construct_upgrade_info(upgrade_path)
     local upgrade_info = {
-        db = self.db,
+        db = self.local_db,
         upgrade_path = upgrade_path,
         upgrade_mode = self.upgrade_mode,
         hpm_delete_flag = true
@@ -153,7 +154,8 @@ function KrunService:_process(cfg)
         can_upgrade = true
         log:notice('[krun] upgrade krun id %s process', krun_obj:get_krun_id())
         local upgrade_info = self:build_info(cfg, krun_obj:get_krun_id())
-        upgrade_info.chip = krun_obj.chip
+        upgrade_info.block_chip = krun_obj.block_chip
+        upgrade_info.flash_chip = krun_obj.flash_chip
         self.package:process(upgrade_info, krun_obj)
         ::continue::
     end
@@ -242,7 +244,8 @@ function KrunService:_effective_process(krun_obj)
         end
         local upgrade_info = self:construct_upgrade_info(krun_obj:get_cache_path())
         upgrade_info.krun_id = krun_obj:get_krun_id()
-        upgrade_info.chip = krun_obj.chip
+        upgrade_info.block_chip = krun_obj.block_chip
+        upgrade_info.flash_chip = krun_obj.flash_chip
         self.package:process(upgrade_info, krun_obj)
         self:_set_state_machine(bios_enum.UpgradeEvent.ProcessFinish)
     end)

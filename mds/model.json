@@ -1367,7 +1367,7 @@
         }
     },
     "KrunFirmware": {
-        "tableName": "t_krun_fw_info",
+        "tableName": "t_krun_info",
         "privilege": ["ConfigureSelf"],
         "tableLocation": "Local",
         "properties": {
@@ -1387,6 +1387,11 @@
             "RefChip": {
                 "usage": ["CSR"],
                 "baseType": "U8[]",
+                "refInterface": "bmc.kepler.Chip.BlockIO"
+            },
+            "FlashChip": {
+                "usage": ["CSR"],
+                "baseType": "U8[]",
                 "refInterface": "bmc.kepler.Chip.FlashIO"
             },
             "Version": {
@@ -1396,6 +1401,117 @@
             "RelatedSystems": {
                 "usage": ["CSR"],
                 "baseType": "U8[]"
+            }
+        }
+    },
+    "KrunFwInfoTable": {
+        "tableName": "t_krun_fw_info",
+        "properties": {
+            "Id": {
+                "primaryKey": true,
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "Krun"
+            },
+            "Name": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "Krun"
+            },
+            "Version": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "0.00"
+            },
+            "BuildNum": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": ""
+            },
+            "ReleaseDate": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": ""
+            },
+            "LowestSupportedVersion": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": ""
+            },
+            "SoftwareId": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "Krun-Krun"
+            },
+            "Manufacturer": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "Huawei"
+            },
+            "Updateable": {
+                "baseType": "Boolean",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": true
+            },
+            "Location": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "U75"
+            },
+            "Capability": {
+                "baseType": "U16",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": 5
+            },
+            "State": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "Enabled"
+            },
+            "ActiveMode": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": ""
+            },
+            "ActiveModeSupported": {
+                "baseType": "Boolean",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": true
+            },
+            "ActiveModeEnabled": {
+                "baseType": "Boolean",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": true
             }
         }
     }

@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2025 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -103,6 +103,52 @@ function TVersion:unpack(_)
 end
 
 MKrunFirmware.Version = TVersion
+
+---@class MKrunFirmware.FlashChip
+---@field FlashChip integer[]
+local TFlashChip = {}
+TFlashChip.__index = TFlashChip
+TFlashChip.group = {}
+
+local function TFlashChip_from_obj(obj)
+    return setmetatable(obj, TFlashChip)
+end
+
+function TFlashChip.new(FlashChip)
+    return TFlashChip_from_obj({FlashChip = FlashChip})
+end
+---@param obj MKrunFirmware.FlashChip
+function TFlashChip:init_from_obj(obj)
+    self.FlashChip = obj.FlashChip
+end
+
+function TFlashChip:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TFlashChip.group)
+end
+
+TFlashChip.from_obj = TFlashChip_from_obj
+
+TFlashChip.proto_property = {'FlashChip'}
+
+TFlashChip.default = {{}}
+
+TFlashChip.struct = {{name = 'FlashChip', is_array = true, struct = nil}}
+
+function TFlashChip:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.OptionalArray(prefix .. 'FlashChip', self.FlashChip, 'uint8', false, errs, need_convert)
+
+    TFlashChip:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TFlashChip.proto_property, errs, need_convert)
+    return self
+end
+
+function TFlashChip:unpack(_)
+    return self.FlashChip
+end
+
+MKrunFirmware.FlashChip = TFlashChip
 
 ---@class MKrunFirmware.RefChip
 ---@field RefChip integer[]

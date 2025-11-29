@@ -437,6 +437,14 @@
                     ]
                 },
                 "RefChip": {
+                    "refInterface": "bmc.kepler.Chip.BlockIO",
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8[]"
+                        }
+                    ]
+                },
+                "FlashChip": {
                     "refInterface": "bmc.kepler.Chip.FlashIO",
                     "allOf": [
                         {

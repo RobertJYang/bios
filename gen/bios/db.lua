@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2025 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -130,6 +130,23 @@ local Col = require 'database.column'
 ---@field EventData FieldBase
 ---@field Id FieldBase
 
+---@class KrunFwInfoTableTable: Table
+---@field Id FieldBase
+---@field Name FieldBase
+---@field Version FieldBase
+---@field BuildNum FieldBase
+---@field ReleaseDate FieldBase
+---@field LowestSupportedVersion FieldBase
+---@field SoftwareId FieldBase
+---@field Manufacturer FieldBase
+---@field Updateable FieldBase
+---@field Location FieldBase
+---@field Capability FieldBase
+---@field State FieldBase
+---@field ActiveMode FieldBase
+---@field ActiveModeSupported FieldBase
+---@field ActiveModeEnabled FieldBase
+
 ---@class BiosDBDatabase
 ---@field db DataBase
 ---@field select fun(db:DataBase, table: any, ...): SelectStatement
@@ -147,6 +164,7 @@ local Col = require 'database.column'
 ---@field TeeOSFwInfoTable TeeOSFwInfoTableTable
 ---@field AllowedBiosUpgradeTable AllowedBiosUpgradeTableTable
 ---@field BaseOSBoot BaseOSBootTable
+---@field KrunFwInfoTable KrunFwInfoTableTable
 local BiosDBDatabase = {}
 BiosDBDatabase.__index = BiosDBDatabase
 
@@ -275,6 +293,23 @@ function BiosDBDatabase.new(path, datas)
         EventData = Col.IntegerField():cid(3):persistence_key('protect_reset'):null():max_length(32):default(4294967295),
         Id = Col.IntegerField():cid(4):primary_key():max_length(8):default(1)
     }):create_if_not_exist(datas and datas['t_base_os_boot'])
+    obj.KrunFwInfoTable = db:Table('t_krun_fw_info', {
+        Id = Col.TextField():cid(1):primary_key():persistence_key('protect_power_off'):default('\'Krun\''),
+        Name = Col.TextField():cid(2):persistence_key('protect_power_off'):null():default('\'Krun\''),
+        Version = Col.TextField():cid(3):persistence_key('protect_power_off'):null():default('\'0.00\''),
+        BuildNum = Col.TextField():cid(4):persistence_key('protect_power_off'):null():default('\'\''),
+        ReleaseDate = Col.TextField():cid(5):persistence_key('protect_power_off'):null():default('\'\''),
+        LowestSupportedVersion = Col.TextField():cid(6):persistence_key('protect_power_off'):null():default('\'\''),
+        SoftwareId = Col.TextField():cid(7):persistence_key('protect_power_off'):null():default('\'Krun-Krun\''),
+        Manufacturer = Col.TextField():cid(8):persistence_key('protect_power_off'):null():default('\'Huawei\''),
+        Updateable = Col.BooleandField():cid(9):persistence_key('protect_power_off'):null():default(true),
+        Location = Col.TextField():cid(10):persistence_key('protect_power_off'):null():default('\'U75\''),
+        Capability = Col.IntegerField():cid(11):persistence_key('protect_power_off'):null():max_length(16):default(5),
+        State = Col.TextField():cid(12):persistence_key('protect_power_off'):null():default('\'Enabled\''),
+        ActiveMode = Col.TextField():cid(13):persistence_key('protect_power_off'):null():default('\'\''),
+        ActiveModeSupported = Col.BooleandField():cid(14):persistence_key('protect_power_off'):null():default(true),
+        ActiveModeEnabled = Col.BooleandField():cid(15):persistence_key('protect_power_off'):null():default(true)
+    }):create_if_not_exist(datas and datas['t_krun_fw_info'])
 
     obj.tables = db.tables
     return setmetatable(obj, BiosDBDatabase)

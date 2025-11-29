@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2025 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -288,7 +288,7 @@ end
 
 function bios_service:pre_init()
     bios_service.super.pre_init(self)
-    self.persist = persist_client.new(self.bus, self.db, self, {['t_base_os_boot'] = true, ['t_krun_fw_info'] = true})
+    self.persist = persist_client.new(self.bus, self.db, self, {['t_base_os_boot'] = true, ['t_krun_info'] = true})
     object_manage.set_persist_client(self.persist)
 end
 

@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2025 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -31,6 +31,7 @@ local db_selector = {}
 ---@field RefChip FieldBase
 ---@field Version FieldBase
 ---@field RelatedSystems FieldBase
+---@field FlashChip FieldBase
 
 ---@class BiosDBDatabasePoweroff
 ---@field db DataBase
@@ -59,14 +60,15 @@ function BiosDBDatabasePoweroff.new(path, datas)
         NodeId = Col.TextField():cid(9),
         SubjectType = Col.TextField():cid(10)
     }):create_if_not_exist(datas and datas['t_event_msg'])
-    obj.KrunFirmware = db:Table('t_krun_fw_info', {
+    obj.KrunFirmware = db:Table('t_krun_info', {
         Id = Col.IntegerField():cid(1):primary_key():max_length(8),
         UId = Col.TextField():cid(2):null(),
         Name = Col.TextField():cid(3):null(),
         RefChip = Col.JsonField():cid(4):null(),
         Version = Col.TextField():cid(5):null(),
-        RelatedSystems = Col.JsonField():cid(6):null()
-    }):create_if_not_exist(datas and datas['t_krun_fw_info'])
+        RelatedSystems = Col.JsonField():cid(6):null(),
+        FlashChip = Col.JsonField():extend_field():cid(7):null()
+    }):create_if_not_exist(datas and datas['t_krun_info'])
 
     obj.tables = db.tables
     return setmetatable(obj, BiosDBDatabasePoweroff)

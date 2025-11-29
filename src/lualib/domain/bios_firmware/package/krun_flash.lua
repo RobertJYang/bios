@@ -12,6 +12,8 @@ local class = require 'mc.class'
 local bios_enum = require 'domain.bios_firmware.defs'
 local vos = require 'utils.vos'
 local bs_util = require 'util.base_util'
+local skynet = require 'skynet'
+local krun_firmware = require 'interface.mdb.krun_firmware'
 local KrunFlash = class()
 
 local function select_info_db(db, id)
@@ -28,14 +30,18 @@ local function select_info_db(db, id)
 end
 
 -- 升级包快照：包含升级包属性，是否异常中断等
-function KrunFlash:ctor(db, obj)
+function KrunFlash:ctor(bus, db, local_db, obj)
+    self.bus = bus
     self.db = db
+    self.local_db = local_db
     self.obj = obj
-    self.chip = obj.RefChip
+    self.block_chip = obj.RefChip
+    self.flash_chip = obj.FlashChip
     self.Id = obj.Id
     self.UId = obj.UId
     self.Name = obj.Name
-    local db_info = select_info_db(db, self.Id)
+    self.firmware = krun_firmware.new(bus, db, self.Id)
+    local db_info = select_info_db(local_db, self.Id)
     self.db_info = db_info
     self.Version = db_info.Version
     self.PackageType = bios_enum.PackageType.Krun
@@ -93,6 +99,9 @@ end
 
 function KrunFlash:set_version(version)
     self:_Persistence('Version', version)
+    skynet.fork_once(function ()
+        self.firmware:update_krun_version(version)
+    end)
 end
 
 function KrunFlash:set_cache_path(cache_path)

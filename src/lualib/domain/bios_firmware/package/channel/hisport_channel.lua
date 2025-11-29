@@ -20,12 +20,16 @@ function HisportChannel:ctor()
 end
 
 function HisportChannel:upgrade(ctx, properties)
-    if not ctx or not properties or not ctx.BinPath or
-        not ctx.Chip or not properties.Offset or not properties.Length then
+    if not ctx or not properties or not ctx.BinPath or not ctx.BlockChip or
+        not ctx.FlashChip or not properties.Offset or not properties.Length then
         error('hisport channel: invalid param')
     end
     skynet.sleep(50)
-    if hisport_flash.hisport_flash_copy(ctx.Chip, ctx.BinPath,
+    if hisport_flash.erase_all_flash(ctx.FlashChip) ~= E_OK then
+        error('erase all flash failed')
+    end
+    hisport_flash.wait_erase_finish(ctx.BlockChip)
+    if hisport_flash.hisport_flash_copy(ctx.BlockChip, ctx.BinPath,
         properties.Offset, properties.Length) ~= E_OK then
         error('write update region to flash failed')
     end

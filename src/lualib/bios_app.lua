@@ -330,7 +330,7 @@ function app_bios:init_service()
     self.is_multihost = false
     self.upgrade_service = upgrade_service.new(self.db, self.bus)
     bios_factory.register_bean('upgrade_service', self.upgrade_service)
-    self.krun_service = krun_service.new(self.local_db, self.bus)
+    self.krun_service = krun_service.new(self.bus, self.db, self.local_db)
     bios_factory.register_bean('krun_service', self.krun_service)
 
     self.reset_lock_instance = reset_lock.get_instance()

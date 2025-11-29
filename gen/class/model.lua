@@ -36,6 +36,7 @@ local allowed_bios_upgrade_table_class_types = require 'class.types.AllowedBiosU
 local base_os_boot_class_types = require 'class.types.BaseOSBoot'
 local system_info_table_class_types = require 'class.types.SystemInfoTable'
 local krun_firmware_class_types = require 'class.types.KrunFirmware'
+local krun_fw_info_table_class_types = require 'class.types.KrunFwInfoTable'
 local bios_intf_types = require 'bios.json_types.Bios'
 local retirement_intf_types = require 'bios.json_types.Retirement'
 local properties_intf_types = require 'mdb.bmc.kepler.Object.PropertiesInterface'
@@ -1847,7 +1848,7 @@ local SystemInfoTable = {
 }
 
 local KrunFirmware = {
-    ['table_name'] = 't_krun_fw_info',
+    ['table_name'] = 't_krun_info',
     ['prop_configs'] = {
         ['Id'] = {
             ['primaryKey'] = true,
@@ -1860,8 +1861,14 @@ local KrunFirmware = {
         ['RefChip'] = {
             ['usage'] = {'CSR'},
             ['baseType'] = 'U8[]',
-            ['refInterface'] = 'bmc.kepler.Chip.FlashIO',
+            ['refInterface'] = 'bmc.kepler.Chip.BlockIO',
             ['validator'] = krun_firmware_class_types.RefChip
+        },
+        ['FlashChip'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U8[]',
+            ['refInterface'] = 'bmc.kepler.Chip.FlashIO',
+            ['validator'] = krun_firmware_class_types.FlashChip
         },
         ['Version'] = {
             ['usage'] = {'PoweroffPer'},
@@ -1879,8 +1886,123 @@ local KrunFirmware = {
         ['UId'] = krun_firmware_class_types.UId.default[1],
         ['Name'] = krun_firmware_class_types.Name.default[1],
         ['RefChip'] = krun_firmware_class_types.RefChip.default[1],
+        ['FlashChip'] = krun_firmware_class_types.FlashChip.default[1],
         ['Version'] = krun_firmware_class_types.Version.default[1],
         ['RelatedSystems'] = krun_firmware_class_types.RelatedSystems.default[1]
+    }
+}
+
+local KrunFwInfoTable = {
+    ['table_name'] = 't_krun_fw_info',
+    ['prop_configs'] = {
+        ['Id'] = {
+            ['primaryKey'] = true,
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = 'Krun',
+            ['validator'] = krun_fw_info_table_class_types.Id
+        },
+        ['Name'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = 'Krun',
+            ['validator'] = krun_fw_info_table_class_types.Name
+        },
+        ['Version'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = '0.00',
+            ['validator'] = krun_fw_info_table_class_types.Version
+        },
+        ['BuildNum'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = '',
+            ['validator'] = krun_fw_info_table_class_types.BuildNum
+        },
+        ['ReleaseDate'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = '',
+            ['validator'] = krun_fw_info_table_class_types.ReleaseDate
+        },
+        ['LowestSupportedVersion'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = '',
+            ['validator'] = krun_fw_info_table_class_types.LowestSupportedVersion
+        },
+        ['SoftwareId'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = 'Krun-Krun',
+            ['validator'] = krun_fw_info_table_class_types.SoftwareId
+        },
+        ['Manufacturer'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = 'Huawei',
+            ['validator'] = krun_fw_info_table_class_types.Manufacturer
+        },
+        ['Updateable'] = {
+            ['baseType'] = 'Boolean',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = true,
+            ['validator'] = krun_fw_info_table_class_types.Updateable
+        },
+        ['Location'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = 'U75',
+            ['validator'] = krun_fw_info_table_class_types.Location
+        },
+        ['Capability'] = {
+            ['baseType'] = 'U16',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = 5,
+            ['validator'] = krun_fw_info_table_class_types.Capability
+        },
+        ['State'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = 'Enabled',
+            ['validator'] = krun_fw_info_table_class_types.State
+        },
+        ['ActiveMode'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = '',
+            ['validator'] = krun_fw_info_table_class_types.ActiveMode
+        },
+        ['ActiveModeSupported'] = {
+            ['baseType'] = 'Boolean',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = true,
+            ['validator'] = krun_fw_info_table_class_types.ActiveModeSupported
+        },
+        ['ActiveModeEnabled'] = {
+            ['baseType'] = 'Boolean',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = true,
+            ['validator'] = krun_fw_info_table_class_types.ActiveModeEnabled
+        }
+    },
+    ['default_props'] = {
+        ['Id'] = 'Krun',
+        ['Name'] = 'Krun',
+        ['Version'] = '0.00',
+        ['BuildNum'] = '',
+        ['ReleaseDate'] = '',
+        ['LowestSupportedVersion'] = '',
+        ['SoftwareId'] = 'Krun-Krun',
+        ['Manufacturer'] = 'Huawei',
+        ['Updateable'] = true,
+        ['Location'] = 'U75',
+        ['Capability'] = 5,
+        ['State'] = 'Enabled',
+        ['ActiveMode'] = '',
+        ['ActiveModeSupported'] = true,
+        ['ActiveModeEnabled'] = true
     }
 }
 
@@ -1915,6 +2037,7 @@ function M.init(bus)
     class('BaseOSBoot', BaseOSBoot):set_bus(bus)
     class('SystemInfoTable', SystemInfoTable):set_bus(bus)
     class('KrunFirmware', KrunFirmware):set_bus(bus)
+    class('KrunFwInfoTable', KrunFwInfoTable):set_bus(bus)
 end
 
 -- The callback needs to be registered during app initialization
