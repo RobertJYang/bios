@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.73] - 2025-12-01
+bios 上报电源告警的信息支持机型差异化配置
+
 ## [1.80.72] - 2025-11-29
 支持krun固件注册
 

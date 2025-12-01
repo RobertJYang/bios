@@ -15,6 +15,51 @@ local lu = require 'luaunit'
 
 TestBiosService = {}
 
+function TestBiosService:test_set_vrd_type_map()
+    local val = 1
+    bios_service:set_vrd_type_map(val)
+    lu.assertEquals(bios_service.vrd_type_map, val)
+end
+
+function TestBiosService:test_get_cpu_physical_id()
+    local logical_id = 1
+    local ret = bios_service:get_cpu_physical_id(logical_id, 1)
+    lu.assertEquals(ret, 2)
+
+    local mock_1 = bios_service.get_obj
+    bios_service.get_obj = function()
+        return {
+            get_cpu_info = function()
+                return {
+                    CPU = {
+                        LogicalSocketId = logical_id,
+                        PhysicalSocketId = 2,
+                        DeviceLocator = 3
+                    }
+                }
+            end
+        }
+    end
+    local ret1, ret2 = bios_service:get_cpu_physical_id(logical_id, nil)
+    lu.assertEquals(ret1, 2)
+    lu.assertEquals(ret2, 3)
+
+    bios_service.get_obj = mock_1
+end
+
+function TestBiosService:test_get_power_type()
+    local power_type = 2
+    bios_service.vrd_type_map = {
+        IdRange = {
+            power_type
+        },
+        NameRange = {
+            power_type
+        }
+    }
+    lu.assertEquals(bios_service:get_power_type(2), power_type)
+end
+
 function TestBiosService:test_write_data()
     local req = {}
     local data_opt = {}

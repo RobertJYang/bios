@@ -211,6 +211,7 @@ property_def.BIOS_SIKL_JSON_CONTROL_ID_SATA = 2
 property_def.BIOS_SILK_JSON_ROOT_BDF = "RootBDF"
 property_def.BIOS_SILK_JSON_DEVICE_TYPE = "DeviceType"
 property_def.BIOS_SILK_JSON_SILK = "Silk"
+property_def.CPU_DEVICE_LOCATOR = "DeviceLocator"
 -- silkconfig.json宏定义 END
 
 property_def.REGRIST_STRING_AND = "AND"

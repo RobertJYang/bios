@@ -17,6 +17,7 @@ local skynet = require 'skynet'
 local log = require 'mc.logging'
 local alarm_manager = require 'domain.alarm.alarm_manager'
 local fructl_handler = require 'infrastructure.fructl'
+local client = require 'bios.client'
 local Alarm = class()
 
 local MAX_COROUTINE_NUM<const> = 50
@@ -148,6 +149,10 @@ function Alarm:alarm(msg, system_id)
 end
 
 function Alarm:format_component_name(event, msg)
+    if event.ComponentName == 'CpuBoard' and event.SystemId == '' then
+        event.ComponentName = self:get_cpu_component_name(msg)
+        return
+    end
     if event.ComponentName ~= 'Memory' then
         return
     end
@@ -166,6 +171,20 @@ function Alarm:format_component_name(event, msg)
     msg.args[defs.MemaryLinkAlarmArgs.DimmIndex] = event.ComponentName
 end
 
+function Alarm:get_cpu_component_name(msg)
+    local component_name
+    if not msg.args['DeviceLocator'] then
+        return 'CpuBoard1'
+    end
+    client:ForeachProcessorObjects(function(obj)
+        if obj.Id and obj.Position then
+            if obj.Id == tonumber(string.match(msg.args['DeviceLocator'], 'CPU(%d+)') or 1) then
+                component_name = obj.Position
+            end
+        end
+    end)
+    return component_name or 'CpuBoard1'
+end
 
 function Alarm:get_physical_channel(cpu_id, logical_channel_id, dimm_id)
     local memory_obj = fructl_handler:get_memory_obj()

@@ -91,6 +91,7 @@ function bios_service:ctor(bus, db)
     self.queue = skynet_queue()
     self.multihost_card_config = {}
     self.cpu_die = {}
+    self.vrd_type_map = {}
     self.mem_cache_collection = {}
     self.before_power_on_solt = {}
     self.signal_slot = {}
@@ -108,6 +109,10 @@ end
 
 function bios_service:set_cpu_die(obj)
     self.cpu_die = obj
+end
+
+function bios_service:set_vrd_type_map(obj)
+    self.vrd_type_map = obj
 end
 
 function bios_service:set_os_boot(obj)
@@ -2008,14 +2013,39 @@ function bios_service:get_cpu_die(die_id)
 end
 
 function bios_service:get_power_type(type_id)
-    local type = defs.PowerTypeInfo[type_id]
-    if not type then
+    local power_type = nil
+    if self.vrd_type_map and self.vrd_type_map.IdRange and self.vrd_type_map.NameRange and 
+        #self.vrd_type_map.IdRange == #self.vrd_type_map.NameRange then
+        for i = 1, #self.vrd_type_map.IdRange do
+            if self.vrd_type_map.IdRange[i] == type_id then
+                power_type = self.vrd_type_map.NameRange[i]
+                break
+            end
+        end
+    else
+        power_type = defs.PowerTypeInfo[type_id]
+    end
+    if not power_type then
         error('[bios]notify_alarm: invalid info parameters')
     end
-    return type
+    return power_type
 end
 
-function bios_service:combine_alarm_args(device_id, alarm_type, info)
+function bios_service:get_cpu_physical_id(logical_id, system_id)
+    if system_id then
+        return logical_id + 1, nil
+    end
+    local obj = self:get_obj(bios_defs.SINGLE_HOST_SYSTEM_ID)
+    local cpu_list = obj:get_cpu_info()
+    for _, obj in pairs(cpu_list) do
+        if obj[prop_def.BIOS_SIKL_JSON_LOGICAL_ID] == logical_id then
+            return obj[prop_def.BIOS_SIKL_JSON_PHYSICAL_ID], obj[prop_def.CPU_DEVICE_LOCATOR]
+        end
+    end
+    return logical_id + 1, nil
+end
+
+function bios_service:combine_alarm_args(device_id, alarm_type, info, system_id)
     local data = nil
     local args = nil
     local type = nil
@@ -2028,8 +2058,8 @@ function bios_service:combine_alarm_args(device_id, alarm_type, info)
             type = defs.AlarmType.PowerLink
             data = bs_util.binary_to_struct(string.sub(info, 1, 4), '<<CpuId, TypeId, DieId, ChannelId>>')
             args = {
-                CPU = data.CpuId + 1,
-                Type = defs.PowerTypeInfo[data.TypeId],
+                CPU = self:get_cpu_physical_id(data.CpuId, system_id),
+                Type = self:get_power_type(data.TypeId),
                 Die = self:get_cpu_die(data.DieId),
                 Channel = defs.PowerChannel[data.ChannelId]
             }
@@ -2048,16 +2078,18 @@ function bios_service:combine_alarm_args(device_id, alarm_type, info)
             end
             type = defs.AlarmType.VRAbnormal
             data = bs_util.binary_to_struct(string.sub(info, 1, 3), '<<CpuId, TypeId, DieId>>')
-            if not check_cpuid_right(cpu_ids, data.CpuId + 1) then
-                log:error('cannot find Cpu id:%s', data.CpuId)
-                error('[bios]notify_alarm: invalid cpuid')
-            end
             local die = self:get_cpu_die(data.DieId)
             local power_type = self:get_power_type(data.TypeId)
+            local cpu_id, device_locator = self:get_cpu_physical_id(data.CpuId, system_id)
+            if not check_cpuid_right(cpu_ids, cpu_id) then
+                log:error('cannot find Cpu id:%s', cpu_id)
+                error('[bios]notify_alarm: invalid cpuid')
+            end
             args = {
-                CPU = data.CpuId + 1,
+                CPU = cpu_id,
                 Die = die,
-                Type = power_type
+                Type = power_type,
+                DeviceLocator = device_locator
             }
         end
     end
@@ -2067,7 +2099,7 @@ end
 function bios_service:notify_alarm(device_id, event_type, alarm_type, info, system_id)
     event_type = event_type & 0x80 ~= 0
     log:info('[bios]notify_alarm: alarm_type(%s) event_type(%s).', type, event_type)
-    local ok, type, args = pcall(self.combine_alarm_args, self, device_id, alarm_type, info)
+    local ok, type, args = pcall(self.combine_alarm_args, self, device_id, alarm_type, info, system_id)
     if not ok then
         return ok, type
     end
