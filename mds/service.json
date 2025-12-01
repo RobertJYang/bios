@@ -1,6 +1,6 @@
 {
     "name": "bios",
-    "version": "1.80.72",
+    "version": "1.80.73",
     "type": "application",
     "deployConfig": "ras.service",
     "author": "Huawei",
@@ -204,6 +204,11 @@
         {
             "path": "*",
             "interface": "bmc.kepler.UpdateService.FirmwareMatchRules",
+            "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/Systems/${SystemId}/Processors/CPU/${Id}",
+            "interface": "bmc.kepler.Systems.Processor",
             "properties": {}
         }
     ]

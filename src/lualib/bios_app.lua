@@ -179,6 +179,9 @@ function app_bios:on_add_object_extra(class_name, object, position)
         end,
         ['KrunFirmware'] = function()
             self.krun_service:add_obj(object)
+        end,
+        ['VRDTypeMap'] = function()
+            self.bios_service:set_vrd_type_map(object)
         end
     }
 

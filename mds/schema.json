@@ -299,6 +299,27 @@
             "interfaces": {},
             "additionalProperties": false
         },
+        "VRDTypeMap": {
+            "properties": {
+                "IdRange": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8[]"
+                        }
+                    ]
+                },
+                "NameRange": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String[]"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {},
+            "additionalProperties": false
+        },
         "BiosFirmwareCustomConfig": {
             "properties": {
                 "CMSSignEnable": {
@@ -491,6 +512,9 @@
         },
         "^CPUDie_": {
             "$ref": "#/defs/CPUDie"
+        },
+        "^VRDTypeMap_": {
+            "$ref": "#/defs/VRDTypeMap"
         },
         "^BiosFirmwareCustomConfig_": {
             "$ref": "#/defs/BiosFirmwareCustomConfig"

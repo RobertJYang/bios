@@ -1234,6 +1234,22 @@
             }
         }
     },
+    "VRDTypeMap": {
+        "properties": {
+            "IdRange": {
+                "baseType": "U8[]",
+                "usage": [
+                    "CSR"
+                ]
+            },
+            "NameRange": {
+                "baseType": "String[]",
+                "usage": [
+                    "CSR"
+                ]
+            }
+        }
+    },
     "BiosFirmwareCustomConfig": {
         "privilege": ["ConfigureSelf"],
         "description": "定制化固件包相关配置",

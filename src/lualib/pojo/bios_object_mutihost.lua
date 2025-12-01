@@ -148,6 +148,7 @@ function bios_object:cache_cpu_info()
             node_obj[prop_def.BIOS_SIKL_JSON_PHYSICAL_ID] = obj.PhysicalId
             node_obj[prop_def.BIOS_SIKL_JSON_LOGICAL_ID] = obj.LogicalId
             node_obj[prop_def.BIOS_SILK_JSON_SILK] = 'CPU' .. tostring(obj.PhysicalId)
+            node_obj[prop_def.CPU_DEVICE_LOCATOR] = obj.DeviceLocator
             table.insert(self.cpu_list, node_obj)
         end
     end)

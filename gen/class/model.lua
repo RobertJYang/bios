@@ -30,6 +30,7 @@ local biosipmi_channel_config_class_types = require 'class.types.BIOSIPMIChannel
 local spi_rate_class_types = require 'class.types.SPIRate'
 local bios_multihost_config_class_types = require 'class.types.BIOSMultihostConfig'
 local cpu_die_class_types = require 'class.types.CPUDie'
+local vrd_type_map_class_types = require 'class.types.VRDTypeMap'
 local bios_firmware_custom_config_class_types = require 'class.types.BiosFirmwareCustomConfig'
 local memory_silk_class_types = require 'class.types.MemorySilk'
 local allowed_bios_upgrade_table_class_types = require 'class.types.AllowedBiosUpgradeTable'
@@ -1671,6 +1672,21 @@ local CPUDie = {
     }
 }
 
+local VRDTypeMap = {
+    ['prop_configs'] = {
+        ['IdRange'] = {['baseType'] = 'U8[]', ['usage'] = {'CSR'}, ['validator'] = vrd_type_map_class_types.IdRange},
+        ['NameRange'] = {
+            ['baseType'] = 'String[]',
+            ['usage'] = {'CSR'},
+            ['validator'] = vrd_type_map_class_types.NameRange
+        }
+    },
+    ['default_props'] = {
+        ['IdRange'] = vrd_type_map_class_types.IdRange.default[1],
+        ['NameRange'] = vrd_type_map_class_types.NameRange.default[1]
+    }
+}
+
 local BiosFirmwareCustomConfig = {
     ['prop_configs'] = {
         ['CMSSignEnable'] = {
@@ -2031,6 +2047,7 @@ function M.init(bus)
     class('SPIRate', SPIRate):set_bus(bus)
     class('BIOSMultihostConfig', BIOSMultihostConfig):set_bus(bus)
     class('CPUDie', CPUDie):set_bus(bus)
+    class('VRDTypeMap', VRDTypeMap):set_bus(bus)
     class('BiosFirmwareCustomConfig', BiosFirmwareCustomConfig):set_bus(bus)
     class('MemorySilk', MemorySilk):set_bus(bus)
     class('AllowedBiosUpgradeTable', AllowedBiosUpgradeTable):set_bus(bus)

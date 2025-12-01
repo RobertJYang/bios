@@ -45,6 +45,7 @@ local SecureBoot = require 'bios.json_types.SecureBoot'
 local CPU = require 'bios.json_types.CPU'
 local SystemControl = require 'bios.json_types.SystemControl'
 local FirmwareMatchRules = require 'bios.json_types.FirmwareMatchRules'
+local Processor = require 'bios.json_types.Processor'
 
 ---@class bios_client: BasicClient
 local bios_client = class(app_base.Client)
@@ -636,6 +637,38 @@ end
 function bios_client:OnFirmwareMatchRulesInterfacesRemoved(cb)
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
         'bmc.kepler.UpdateService.FirmwareMatchRules')
+end
+
+function bios_client:GetCPUProcessorObject(path_params)
+    return mdb.try_get_object(self:get_bus(),
+        path_params and ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/Processors/CPU/' .. path_params['ID']) or
+            '/bmc/kepler/Systems/:SystemId/Processors/CPU/:ID', 'bmc.kepler.Systems.Processor')
+end
+
+function bios_client:GetProcessorObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Processor', true,
+        {'/bmc/kepler/Systems/:SystemId/Processors/CPU/:ID'})
+end
+
+function bios_client:ForeachProcessorObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Processor', cb, true,
+        {'/bmc/kepler/Systems/:SystemId/Processors/CPU/:ID'})
+end
+
+function bios_client:OnProcessorInterfacesAdded(cb, path_params)
+    local path_namespace = path_params and
+                               ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/Processors/CPU/' ..
+                                   path_params['ID']) or '/bmc/kepler/Systems/:SystemId/Processors/CPU/:ID'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
+        'bmc.kepler.Systems.Processor')
+end
+
+function bios_client:OnProcessorInterfacesRemoved(cb, path_params)
+    local path_namespace = path_params and
+                               ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/Processors/CPU/' ..
+                                   path_params['ID']) or '/bmc/kepler/Systems/:SystemId/Processors/CPU/:ID'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.Systems.Processor')
 end
 
 ---@param FilePath string
