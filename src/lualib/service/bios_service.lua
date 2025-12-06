@@ -774,7 +774,7 @@ function bios_service:deal_selector(file_selector, obj, system_id)
 
     if file_selector == prop_def.BIOS_FILE_CURRENT_VALUE_NUM then
         local boot_ser = bios_factory.get_service('boot_service')
-        boot_ser:update_order_from_file(system_id)
+        boot_ser:update_order_from_file(system_id, 'currentvalue.json')
         obj:deal_current()
     end
 end
