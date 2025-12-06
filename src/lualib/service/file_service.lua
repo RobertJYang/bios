@@ -269,6 +269,7 @@ function file_service:can_export_or_import(key, value, cfg_data, flag_data)
     if is_valid ~= prop_def.E_OK then
         -- 此时都是校验不通过的属性,都不需要导出
         if delete_err_flag then
+            table.insert(self.invalid_cfg, key)
             res_cfg = handler.handle(traverse_cfg, output_cfg)
             self.traverse_cfg = traverse_cfg
             valid = prop_def.E_END
@@ -453,8 +454,14 @@ function file_service:update_registry_and_check_cfg(is_check_setting)
     if not ok then
         log:error('update_registry_and_check_cfg: check boot order error.')
         error_engineer.set_error(prop_def.RESPONSE_BOOTTYPEORDER_ERROR)
-        return bs_util.err_msg(prop_def.RESPONSE_BOOTTYPEORDER_ERROR,
-            prop_def.REGRIST_PROP_BOOTTYPEORDER)
+        if not self.from_web then
+            return bs_util.err_msg(prop_def.RESPONSE_BOOTTYPEORDER_ERROR,
+                prop_def.REGRIST_PROP_BOOTTYPEORDER)
+        end
+        table.insert(self.invalid_cfg, prop_def.REGRIST_PROP_BOOTTYPEORDER0)
+        table.insert(self.invalid_cfg, prop_def.REGRIST_PROP_BOOTTYPEORDER1)
+        table.insert(self.invalid_cfg, prop_def.REGRIST_PROP_BOOTTYPEORDER2)
+        table.insert(self.invalid_cfg, prop_def.REGRIST_PROP_BOOTTYPEORDER3)
     end
 
     -- 根据currentvalue.json更新registry对象
@@ -489,14 +496,15 @@ local function set_file_ineffective(sys_id)
 end
 
 -- web导入，需要去掉非法配置
-local function remove_invalid_web_config(from_web, config_data)
+function file_service:remove_invalid_web_config(from_web, config_data)
+    for _, fill_key in pairs(self.fill_cfg) do
+        config_data[prop_def.REGRIST_PROP_ATTRIBUTES][fill_key] = self.current_service:get_prop_val(fill_key)
+    end
     if not from_web or not config_data then
         return
     end
-    for k, _ in pairs(config_data) do
-        if config_data[prop_def.REGRIST_PROP_ATTRIBUTES] then
-            config_data[prop_def.REGRIST_PROP_ATTRIBUTES][k] = nil
-        end
+    for _, invalid_key in pairs(self.invalid_cfg) do
+        config_data[prop_def.REGRIST_PROP_ATTRIBUTES][invalid_key] = nil
     end
     log:notice('[bios]remove some invalid web config')
 end
@@ -519,8 +527,35 @@ local function update_denpendency(sys_id)
     end)
 end
 
+function file_service:check_and_fill_boot_order()
+    self.fill_cfg = {}
+    local boot_order = {
+        [prop_def.REGRIST_PROP_BOOTTYPEORDER0] = self.json_data[prop_def.REGRIST_PROP_BOOTTYPEORDER0] or false,
+        [prop_def.REGRIST_PROP_BOOTTYPEORDER1] = self.json_data[prop_def.REGRIST_PROP_BOOTTYPEORDER1] or false,
+        [prop_def.REGRIST_PROP_BOOTTYPEORDER2] = self.json_data[prop_def.REGRIST_PROP_BOOTTYPEORDER2] or false,
+        [prop_def.REGRIST_PROP_BOOTTYPEORDER3] = self.json_data[prop_def.REGRIST_PROP_BOOTTYPEORDER3] or false
+    }
+    local need_fill = false
+    for _, boot_order_value in pairs(boot_order) do
+        if boot_order_value then
+            need_fill = true
+        end
+    end
+    if not need_fill then
+        return
+    end
+    for boot_order_key, boot_order_value in pairs(boot_order) do
+        if not boot_order_value then
+            self.json_data[boot_order_key] = self.current_service:get_prop_val(boot_order_key)
+            table.insert(self.fill_cfg, boot_order_key)
+        end
+    end
+end
+
 -- 配置写入setting.json文件
 function file_service:set_json_cfg(is_check_setting, is_append, sys_id)
+    self.invalid_cfg = {}
+    self:check_and_fill_boot_order()
     local json_data = self.json_data
     local message = self:contruct_setting_service(json_data, sys_id)
     if message.ErrCode ~= prop_def.E_OK then
@@ -545,7 +580,7 @@ function file_service:set_json_cfg(is_check_setting, is_append, sys_id)
     end
 
     local order_json_data = json.json_object_ordered_decode(self.raw_content)
-    remove_invalid_web_config(self.from_web, order_json_data)
+    self:remove_invalid_web_config(self.from_web, order_json_data)
     self.traverse_cfg = nil
     local err_code = json_util.write_file_extend(file_path,
         order_json_data[prop_def.REGRIST_PROP_ATTRIBUTES], is_append)
@@ -557,6 +592,16 @@ function file_service:set_json_cfg(is_check_setting, is_append, sys_id)
     prop_global.G_BIOS_SETTING_FILE_STATE = prop_def.BIOS_SETTING_FILE_INEFFECTIVE
     set_file_ineffective(sys_id)
     update_denpendency(sys_id)
+    local ok, res = pcall(function()
+        local boot_ser = bios_factory.get_service('boot_service')
+        local boot_obj = boot_ser:get_obj(sys_id)
+        if boot_obj then
+            boot_obj:update_order_from_file('setting.json')
+        end
+    end)
+    if not ok then
+        log:error('update order from setting failed, res: %s', res)
+    end
     return bs_util.err_msg(prop_def.E_OK, prop_def.RESPONSE_IMPORT_OK)
 end
 

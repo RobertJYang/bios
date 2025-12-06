@@ -95,10 +95,10 @@ function boot_object:get_prop(prop_name)
     return obj[prop_name]
 end
 
-function boot_object:update_order_from_file()
+function boot_object:update_order_from_file(file_name)
     log:notice('[bios]update order from file, system id is %s', self.system_id)
     local setting_ser = setting_service.new()
-    setting_ser:build_with_path(bs_util.get_data_path(self.system_id, 'currentvalue.json'))
+    setting_ser:build_with_path(bs_util.get_data_path(self.system_id, file_name))
     local order_json = setting_ser:get_boot_order()
     if order_json then
         self:set_prop('BootOrder', order_json)

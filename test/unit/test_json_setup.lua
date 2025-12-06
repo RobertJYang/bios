@@ -90,7 +90,7 @@ local function construct_ctx()
     return ctx
 end
 
-function import_bios_json_success(file_ser)
+local function import_bios_json_success(file_ser)
     --2.成功
     local setup_data = '{"Attributes": {"DDRDebugLevel": "Disabled"}}'
     json.json_object_dump_pretty = function()
@@ -249,4 +249,51 @@ function TestJsonSetup:test_set_power_state()
         }
     end
     fructl_handler.set_power_state("ForceOff", "Unknown", 1)
+end
+
+function TestJsonSetup:test_update_registry_and_check_cfg()
+    local file_ser = file_service.new()
+    file_ser.user_setting_service = {
+        check_boot_order = function ()
+            error('check boot order failed')
+        end
+    }
+    file_ser.register_service = {
+        update_registry = function ()
+            return {ErrCode = prop_def.E_OK}
+        end
+    }
+    file_ser.current_service = {
+        get_setting_obj = function ()
+        end
+    }
+    file_ser.check_setting_cfg = function ()
+        return {ErrCode = prop_def.E_OK}
+    end
+    file_ser.invalid_cfg = {}
+    local message = file_ser:update_registry_and_check_cfg()
+    lu.assertEquals(message.ErrCode, prop_def.RESPONSE_BOOTTYPEORDER_ERROR)
+    file_ser.from_web = true
+    message = file_ser:update_registry_and_check_cfg()
+    lu.assertEquals(message.ErrCode, prop_def.E_OK)
+    lu.assertEquals(file_ser.invalid_cfg, {'BootTypeOrder0', 'BootTypeOrder1',
+        'BootTypeOrder2', 'BootTypeOrder3'})
+end
+
+function TestJsonSetup:test_remove_invalid_web_config()
+    local file_ser = file_service.new()
+    file_ser.fill_cfg = {'a'}
+    file_ser.invalid_cfg = {'b'}
+    file_ser.current_service = {
+        get_prop_val = function ()
+            return '111'
+        end
+    }
+    local config_data = {
+        Attributes = {
+            b = '222'
+        }
+    }
+    file_ser:remove_invalid_web_config(true, config_data)
+    lu.assertEquals(config_data['Attributes'], {a = '111'})
 end

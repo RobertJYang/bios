@@ -29,6 +29,7 @@ local ipmi = require 'ipmi'
 local comp_code = ipmi.types.Cc
 local defs = require 'domain.system_info.defs'
 local clsmgmt = require 'mc.class_mgnt'
+local skynet = require 'skynet'
 
 local boot_service = class()
 
@@ -195,10 +196,10 @@ function boot_service:clear_forever_option(ctx, system_id)
     end
 end
 
-function boot_service:update_order_from_file(system_id)
+function boot_service:update_order_from_file(system_id, file_name)
     local boot_obj = self:get_obj(system_id)
     if boot_obj then
-        boot_obj:update_order_from_file()
+        boot_obj:update_order_from_file(file_name)
     end
     local ok, err = pcall(self.clear_forever_option, self, context.new(), system_id)
     if not ok then
@@ -242,6 +243,18 @@ function boot_service:set_boot_priority(ctx, boot_priority, system_id)
         error(base_messages.InternalError())
     end
     set_file_change(bios_obj)
+    -- 更新web全量配置菜单
+    skynet.fork(function()
+        skynet.sleep(100)
+        ok, res = pcall(function()
+            bios_obj:update_denpendency()
+        end)
+        if ok then
+            log:notice('[bios]update denpendency success after set boot priority')
+        else
+            log:error('[bios]update denpendency fail after set boot priority %s', res)
+        end
+    end)
     bs_util.record_operation(ctx, system_id,
         "BIOS Setup configuration issued successfully and will take effect upon the next startup")
     return RET_OK, "", ""
