@@ -269,7 +269,6 @@ function file_service:can_export_or_import(key, value, cfg_data, flag_data)
     if is_valid ~= prop_def.E_OK then
         -- 此时都是校验不通过的属性,都不需要导出
         if delete_err_flag then
-            table.insert(self.invalid_cfg, key)
             res_cfg = handler.handle(traverse_cfg, output_cfg)
             self.traverse_cfg = traverse_cfg
             valid = prop_def.E_END

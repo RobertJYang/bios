@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.80.76] - 2025-12-08
+修复配置导出失败的问题
+
 ## [1.80.75] - 2025-12-06
 修复web导入配置未过滤异常配置的问题
 
