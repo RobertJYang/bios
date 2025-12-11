@@ -15,6 +15,8 @@ local context = require 'mc.context'
 local upgrade_service = require 'service.upgrade_service'
 local bios_service = require 'service.bios_service'
 local open_db = require 'bios.db'
+local test_common = require 'test_common.utils'
+local bus = test_common.dbus_launch('../.dbus', nil, true)
 
 TestService= {}
 

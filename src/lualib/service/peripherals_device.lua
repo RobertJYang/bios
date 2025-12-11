@@ -10,6 +10,7 @@
 
 local class = require 'mc.class'
 local singleton = require 'mc.singleton'
+local clsmgmt = require 'mc.class_mgnt'
 
 local peripherals_device = class()
 
@@ -25,6 +26,15 @@ end
 function peripherals_device:add_object(object)
     local system_id = get_system_id(object.path)
     self.sys_fw_progress[system_id] = object
+end
+
+function peripherals_device:delete_object(object)
+    local system_id = get_system_id(object.path)
+    if not system_id or not self.sys_fw_progress[system_id] then
+        return
+    end
+    clsmgmt('SystemFirmwareProgress'):remove(object)
+    self.sys_fw_progress[system_id] = nil
 end
 
 function peripherals_device:set_kbc_err(system_id, value)

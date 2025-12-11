@@ -12,6 +12,8 @@ local bios_enum = require 'bios.types.enums'
 local bios_obj = require 'pojo.bios_object_mutihost'
 local bs_util = require 'util.base_util'
 local lu = require 'luaunit'
+local ipmi = require 'ipmi'
+local comp_code = ipmi.types.Cc
 
 TestBiosService = {}
 
@@ -166,4 +168,14 @@ function TestBiosService:test_check_pcie_card_silk_dpu_slot()
         }
     }
     lu.assertIsNil(bios_service.check_pcie_card_silk(obj, nil, {1}))
+end
+
+function TestBiosService:test_ipmi_set_base_os_boot_event()
+    local bios_ser = bios_service.get_instance()
+    local mdb_os_boot_mock = bios_ser.mdb_os_boot_mock
+    bios_ser.mdb_os_boot_mock = nil
+    local complete_code, manu_id = bios_ser:ipmi_set_base_os_boot_event()
+    lu.assertEquals(complete_code, comp_code.CommandNotAvailable)
+    lu.assertEquals(manu_id, bios_ser:get_manu_id())
+    bios_ser.mdb_os_boot_mock = mdb_os_boot_mock
 end

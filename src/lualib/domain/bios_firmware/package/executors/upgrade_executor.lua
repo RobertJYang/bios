@@ -42,6 +42,7 @@ local BASE_DIR<const> = '/dev/shm/upgrade'
 local UPGRADE_PATH<const> = '/data/upgrade'
 local CACHED_BIOS_PKG_PATH<const> = UPGRADE_PATH .. '/bios.tar.gz'
 local SPIKODRV<const> = '/lib/modules/ko/sfc0_drv.ko'
+local SEC_OF_PER_HOUR<const> = 1000  --5min
 
 local BIOS_FILE_LEN<const> = 16 * 1024 * 1024
 

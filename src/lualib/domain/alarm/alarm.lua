@@ -160,9 +160,9 @@ function Alarm:format_component_name(event, msg)
     if type(args) ~= 'string' or not args.format('DIMM') or #args < 7 then
         return args
     end
-    local cpu_id = tonumber(args:sub(5, 5))
+    local cpu_id = tonumber(args:sub(5, 5), 16)
     local logical_channel_id = tonumber(args:sub(6, 6), 16)
-    local dimm_id = tonumber(args:sub(7, 7))
+    local dimm_id = tonumber(args:sub(7, 7), 16)
     local physical_channel = self:get_physical_channel(cpu_id, logical_channel_id, dimm_id)
     if not physical_channel then
         error('[bios] input param error, not find physical channel')

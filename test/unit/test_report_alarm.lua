@@ -112,7 +112,7 @@ function TestReportAlarm:test_get_cpu_ids()
                 end
             }
         }
-        local obj_list = {obj1, obj2, obj3}
+        local obj_list = {obj1, obj2, nil}
         return obj_list
     end
     bios_factory.register_bean('object_service', obj_service)

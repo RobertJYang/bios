@@ -19,6 +19,7 @@ local resp_msg = require 'pojo.response_msg'
 local vos = require 'utils.vos'
 local file_sec = require 'utils.file'
 local bios_factory = require 'factory.bios_factory'
+local mc_initiator = require 'mc.initiator'
 
 local CPLDRAM_CHAN_NUM = 13
 local SYS_CHAN_NUM = 15
@@ -617,11 +618,17 @@ function base_util.get_krun_cached_dir(krun_id)
 end
 
 function base_util.record_operation(ctx, system_id, msg)
+    local op_initiator
+    if ctx and ctx.has_initiator and ctx:has_initiator() then
+        op_initiator = ctx:get_initiator()
+    else
+        op_initiator = mc_initiator.new('N/A', 'N/A', 'localhost')
+    end
     local bios_ser = bios_factory.get_service('bios_service')
     if bios_ser and bios_ser:is_multihost() then
-        log:system(system_id):operation(ctx:get_initiator(), 'BIOS', msg)
+        log:system(system_id):operation(op_initiator, 'BIOS', msg)
     else
-        log:operation(ctx:get_initiator(), 'BIOS', msg)
+        log:operation(op_initiator, 'BIOS', msg)
     end
 end
 
