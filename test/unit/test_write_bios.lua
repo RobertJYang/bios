@@ -252,7 +252,7 @@ local function get_obj()
 end
 
 function TestBiosWriteData:test_bios_write_prepare()
-    local bios_ser = bios_service.get_instance(bus, {}, obj)
+    local bios_ser = bios_service.get_instance(bus, {}, nil)
     local req = nil
 
     local data = bios_ser:bios_write_prepare(req, {}, get_obj())

@@ -56,6 +56,7 @@ local boot_def = require "macros.boot_def"
 local system_info_def = require 'domain.system_info.defs'
 local reset_lock = require 'infrastructure.reset_lock'
 local krun_service = require 'service.krun_service'
+local clsmgmt = require 'mc.class_mgnt'
 
 function app_bios:add_manual_obj(object, position)
     local system_id = object:get_system_id()
@@ -93,6 +94,10 @@ function app_bios:enable_multihost()
 end
 
 function app_bios:on_delete_object(class_name, object, position)
+    if not object then
+        log:error('class %s has been deleted', class_name)
+        return
+    end
     local switch = {
         ['Bios'] = function()
             if self.bios_service:check_load_obj(object, position) then
@@ -101,6 +106,13 @@ function app_bios:on_delete_object(class_name, object, position)
         end,
         ['SecureBootOptions'] = function()
             self.secure_boot_options_service:delete_object(object, position)
+        end,
+        ['BaseOSBoot'] = function()
+            clsmgmt('BaseOSBoot'):remove(object)
+            self.bios_service:delete_os_boot()
+        end,
+        ['SystemFirmwareProgress'] = function()
+            self.peripherals_device:delete_object(object)
         end
     }
 

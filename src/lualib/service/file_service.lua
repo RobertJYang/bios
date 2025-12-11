@@ -902,8 +902,7 @@ function file_service:get_op_initiator()
     if ctx and ctx.has_initiator and ctx:has_initiator() then
         op_initiator = ctx:get_initiator()
     else
-        local mc_initiator = require 'mc.initiator'
-        op_initiator = mc_initiator.new('N/A', 'N/A', 'localhost')
+        op_initiator = initiator.new('N/A', 'N/A', 'localhost')
     end
     return op_initiator
 end

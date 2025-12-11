@@ -34,6 +34,8 @@ local object_service = require 'service.object_service'
 local mdb_service = require 'mc.mdb.mdb_service'
 local fructl_handler = require 'infrastructure.fructl'
 local privilege_check = require 'infrastructure.privilege_check'
+local test_common = require 'test_common.utils'
+local bus = test_common.dbus_launch('../.dbus', nil, true)
 
 local mdb = require 'mc.mdb'
 

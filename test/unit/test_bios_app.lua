@@ -19,6 +19,7 @@ local secure_boot_options_service = require 'service.secure_boot_options_service
 local boot_service = require 'service.boot_service'
 local firmware_collection = require 'interface.mdb.firmware_multihost_collection'
 local clsmgmt = require 'mc.class_mgnt'
+local peripherals_device = require 'service.peripherals_device'
 
 local open_db = require 'bios.db'
 local test_common = require 'test_common.utils'
@@ -133,6 +134,8 @@ local function init_service()
     clsmgmt('SecureBootOptions', {})
     clsmgmt('SmBios', {})
     clsmgmt('BiosUpgradeService', {})
+    clsmgmt('BaseOSBoot', {})
+    clsmgmt('SystemFirmwareProgress', {})
     bios_app.bios_service = bios_service.new(bus, construct_db())
     bios_app.boot_service = boot_service.new(construct_db(), {})
     bios_app.smbios_service = smbios_service.new(construct_db())
@@ -140,6 +143,7 @@ local function init_service()
     bios_app.upgrade_service = upgrade_service.new(construct_db(), bus)
     bios_app.pfr_service = pfr_service.new(construct_db())
     bios_app.secure_boot_options_service = secure_boot_options_service.new(construct_db())
+    bios_app.peripherals_device = peripherals_device.new(bus)
     firmware_collection.get_firmware = function ()
         return {}
     end
@@ -157,12 +161,17 @@ function TestBiosApp:test_on_delete_object()
     init_service()
     local object = {
         Slot = 0,
+        path = '/bmc/kepler/Systems/1/',
         get_system_id = function ()
             return 1
         end,
         register_mdb_objects = function ()
+        end,
+        get_mdb_object = function ()
+            return 'aaaaa'
         end
     }
+    bios_app:on_delete_object('Bios', nil, '010101')
     bios_app:on_add_object('Bios', object, '010101')
     lu.assertEquals(#bios_app.bios_service.bios_object_collection, 1)
     lu.assertEquals(#bios_app.boot_service.boot_object_collection, 1)
@@ -187,6 +196,16 @@ function TestBiosApp:test_on_delete_object()
     lu.assertEquals(#bios_app.pfr_service.gold_package_collection, 0)
     bios_app:on_delete_object('SecureBootOptions', object, '010102')
     lu.assertEquals(#bios_app.secure_boot_options_service.obj_collection, 0)
+
+    bios_app:on_add_object('BaseOSBoot', object, '010101')
+    lu.assertEquals(bios_app.bios_service.mdb_os_boot, 'aaaaa')
+    bios_app:on_delete_object('BaseOSBoot', object, '010101')
+    lu.assertEquals(bios_app.bios_service.mdb_os_boot, nil)
+
+    bios_app:on_add_object_extra('SystemFirmwareProgress', object, '010101')
+    lu.assertEquals(#bios_app.peripherals_device.sys_fw_progress, 1)
+    bios_app:on_delete_object('SystemFirmwareProgress', object, '010101')
+    lu.assertEquals(#bios_app.peripherals_device.sys_fw_progress, 0)
 
     recover_service()
 end

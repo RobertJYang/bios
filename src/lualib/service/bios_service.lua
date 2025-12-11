@@ -119,6 +119,10 @@ function bios_service:set_os_boot(obj)
     self.mdb_os_boot = obj
 end
 
+function bios_service:delete_os_boot()
+    self.mdb_os_boot = nil
+end
+
 function bios_service:enable_multihost()
     self.multihost = true
 end
@@ -1902,6 +1906,11 @@ function bios_service:update_post_status(req, ctx)
 end
 
 function bios_service:ipmi_set_base_os_boot_event(req, ctx)
+    local manu_id = self:get_manu_id()
+    if not self.mdb_os_boot then
+        log:error('os boot obj is nil')
+        return comp_code.CommandNotAvailable, manu_id
+    end
     local asserted = req.EventDir == 0
     if req.DeviceStatus == 6 then
         -- 判断当前事件是否已经assert，如果是需要先deassert才能实现连续上报
@@ -1914,7 +1923,6 @@ function bios_service:ipmi_set_base_os_boot_event(req, ctx)
     end
 
     -- 写入启动信息
-    local manu_id = self:get_manu_id()
     local system_id = self:get_system_id(ctx)
     local obj = self:get_obj(system_id)
     if not obj then
