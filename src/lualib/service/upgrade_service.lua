@@ -159,8 +159,8 @@ function Upgrade:get_preserve_config_enabled(cfg)
 end
 
 function Upgrade:is_need_reset_bios(preserve_config_enabled)
-    if (next(self.para) ~= nil and self.para.RestoreFactorySettings and self.para.RestoreFactorySettings == 'true')
-        or not preserve_config_enabled then
+    if (next(self.para) ~= nil and self.para.RestoreFactorySettings and
+        self.para.RestoreFactorySettings == 'true') or not preserve_config_enabled then
         log:notice('[bios] RestoreFactorySettings is %s, PreserveConfigEnabled is %s, need reset bios config',
             self.para.RestoreFactorySettings, preserve_config_enabled)
         return true

@@ -67,7 +67,7 @@ function smbios_service:add_obj(sys_id, smbios_gen_obj)
     end
 
     self.smbios_object_collection[tonumber(sys_id)] = smbios_object.new(self.db, tonumber(sys_id), smbios_gen_obj)
-    self.smbios_handler_collection[tonumber(sys_id)] = 
+    self.smbios_handler_collection[tonumber(sys_id)] =
         smbios_handler.new(tonumber(sys_id), bs_util.get_data_path(sys_id, prop_def.SMBIOS_CONF_FILE))
 end
 

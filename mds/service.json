@@ -1,6 +1,6 @@
 {
     "name": "bios",
-    "version": "1.80.77",
+    "version": "1.80.78",
     "type": "application",
     "deployConfig": "ras.service",
     "author": "Huawei",
@@ -210,6 +210,13 @@
             "path": "/bmc/kepler/Systems/${SystemId}/Processors/CPU/${Id}",
             "interface": "bmc.kepler.Systems.Processor",
             "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/Systems/${SystemId}/PCIeDevices/PcieAddrInfo/${Id}",
+            "interface": "bmc.kepler.Systems.PcieAddrInfo",
+            "properties": {
+                "ReadyToEnumerate": ["subscribe"]
+            }
         }
     ]
 }
