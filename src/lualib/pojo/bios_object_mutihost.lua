@@ -13,7 +13,6 @@ local bs_util = require 'util.base_util'
 local prop_def = require "macros.property_def"
 local class = require 'mc.class'
 local log = require 'mc.logging'
-local org_freedesktop_dbus = require 'sd_bus.org_freedesktop_dbus'
 local initiator = require 'mc.initiator'
 local skynet_queue = require 'skynet.queue'
 local obj_def = require 'macros.object_def'
@@ -26,7 +25,6 @@ local s_unpack = string.unpack
 local vos = require 'utils.vos'
 local base_messages = require 'messages.base'
 local comp_code = ipmi.types.Cc
-local match_rule = org_freedesktop_dbus.MatchRule
 local utils = require 'mc.utils'
 local syslog_core = require 'syslog.core'
 local file_util = require 'infrastructure.file_util'
@@ -37,6 +35,8 @@ local menu_config = require 'domain.config.Config'
 local bios_object = class()
 local event = require 'infrastructure.event'
 local client = require 'bios.client'
+local table_cache = require 'mc.table_cache'
+local tbl_cache = table_cache.new()
 
 local function get_valid_version(version)
     local valid_version = ''
@@ -86,17 +86,16 @@ function bios_object:ctor(obj, db, bus, position)
     self.private_obj = get_private_obj()
     self.memory_info_path = string.format('/bmc/kepler/Systems/%s/Memory', self.system_id)
     self.firmware = firmware_collection.get_firmware(self.system_id, bus, db)
-    self.cached_mem_info = {}
     self.queue = skynet_queue()
     self.task_status = {}
     self.task_status[0] = prop_def.BIOS_CHANGE_PWD_TASK_IDLE
     self.task_status[1] = prop_def.BIOS_CHANGE_PWD_TASK_IDLE
     self.cpt_manager = component_collection.get_component(self.system_id)
-    self.cached_mem_info = {}
-    self.mem_info_by_path = {}
+    self.cpu_list = tbl_cache:allocate()
+    self.cpu_info_by_path = {}
     self.mem_silk_array = {}
-    self.pcie_list = {}
-    self.sas_list = {}
+    self.pcie_info_by_path = {}
+    self.sas_info_by_path = {}
 end
 
 function bios_object:init()
@@ -104,6 +103,10 @@ function bios_object:init()
     self:select_config_db()
     self:init_prop()
     self:async_fetch_info()
+    skynet.fork(function ()
+        self:cache_cpu_silk_info()
+        self:cache_pcie_silk_info()
+    end)
 end
 
 function bios_object:async_fetch_info()
@@ -129,70 +132,199 @@ function bios_object:cache_info(system_id)
     return object_service:get_object_list(obj_def.PCIE_DEVICE_SERVICE_NAME,
         path, obj_def.PCIE_ADDR_INFO_INTERFACE)
 end
- 
+
 function bios_object:cache_pcie_info()
-    self.pcie_list = self:cache_info(self.system_id)
+    log:notice('[bios] start cache pcie and sas info')
+    local pcie_list = self:cache_info(self.system_id)
+    for _, pcie_obj in pairs(pcie_list) do
+        if not self.pcie_info_by_path[pcie_obj.path] then
+            self.pcie_info_by_path[pcie_obj.path] = pcie_obj
+        end
+    end
     if self.system_id == prop_def.DEFAULT_SYSTEM_ID then
-        self.sas_list = self.pcie_list
+        self.sas_info_by_path = self.pcie_info_by_path
     else
-        self.sas_list = self:cache_info(prop_def.DEFAULT_SYSTEM_ID)
+        local sas_list = self:cache_info(prop_def.DEFAULT_SYSTEM_ID)
+        for _, sas_obj in pairs(sas_list) do
+            if not self.sas_info_by_path[sas_obj.path] then
+                self.sas_info_by_path[sas_obj.path] = sas_obj
+            end
+        end
     end
 end
 
 function bios_object:cache_cpu_info()
-    self.cpu_list = {}
+    log:notice('[bios] start cache cpu info')
     local node_obj = {}
     client:ForeachCPUObjects(function(obj)
-        if obj.LogicalId and obj.PhysicalId then
-            node_obj = {}
-            node_obj[prop_def.BIOS_SIKL_JSON_PHYSICAL_ID] = obj.PhysicalId
-            node_obj[prop_def.BIOS_SIKL_JSON_LOGICAL_ID] = obj.LogicalId
-            node_obj[prop_def.BIOS_SILK_JSON_SILK] = 'CPU' .. tostring(obj.PhysicalId)
-            node_obj[prop_def.CPU_DEVICE_LOCATOR] = obj.DeviceLocator
-            table.insert(self.cpu_list, node_obj)
+        if obj.LogicalId and obj.PhysicalId and obj.path then
+            -- 防止重复获取
+            if not self.cpu_info_by_path[obj.path] then
+                node_obj = {}
+                node_obj[prop_def.BIOS_SIKL_JSON_PHYSICAL_ID] = obj.PhysicalId
+                node_obj[prop_def.BIOS_SIKL_JSON_LOGICAL_ID] = obj.LogicalId
+                node_obj[prop_def.BIOS_SILK_JSON_SILK] = 'CPU' .. tostring(obj.PhysicalId)
+                node_obj[prop_def.CPU_DEVICE_LOCATOR] = obj.DeviceLocator
+                self.cpu_info_by_path[obj.path] = node_obj
+            end
         end
     end)
-    return self.cpu_list
 end
- 
+
+function bios_object:handle_cpu_silk_config_add(path, props)
+    -- 防止重复获取
+    if self.cpu_info_by_path[path] then
+        return
+    end
+    log:debug('[bios] need to add cache cpu info')
+    if props.LogicalId and props.PhysicalId and path then
+        local node_obj = {}
+        node_obj[prop_def.BIOS_SIKL_JSON_PHYSICAL_ID] = props.PhysicalId
+        node_obj[prop_def.BIOS_SIKL_JSON_LOGICAL_ID] = props.LogicalId
+        node_obj[prop_def.BIOS_SILK_JSON_SILK] = 'CPU' .. tostring(props.PhysicalId)
+        node_obj[prop_def.CPU_DEVICE_LOCATOR] = props.DeviceLocator
+        self.cpu_info_by_path[path] = node_obj
+    end
+end
+
+function bios_object:handle_cpu_silk_config_del(path)
+    -- 防止重复删除
+    if not self.cpu_info_by_path[path] then
+        return
+    end
+    log:debug('[bios] need to delete cache cpu info')
+    self.cpu_info_by_path[path] = nil
+end
+
+function bios_object:cache_cpu_silk_info()
+    -- 目前multihost不获取cpu丝印
+    local bios_ser = bios_factory.get_service('bios_service')
+    if bios_ser:is_multihost() then
+        return
+    end
+    -- 监听资源树变化, 如果有增加或者删减，重新获取cpu丝印信息
+    client:OnCPUInterfacesAdded(function(_, path, props)
+        self.queue(function ()
+            self:handle_cpu_silk_config_add(path, props)
+        end)
+    end)
+    client:OnCPUInterfacesRemoved(function(_, path)
+        self.queue(function ()
+            self:handle_cpu_silk_config_del(path)
+        end)
+    end)
+    -- 提前获取一下
+    self.queue(function()
+        self:cache_cpu_info()
+    end)
+end
+
+function bios_object:handle_pcie_silk_config_change(values, path)
+    if values['ReadyToEnumerate']:value() ~= true then
+        return
+    end
+    -- 更新pcie_list和sas_list
+    local system_id = tonumber(string.match(path, '/bmc/kepler/Systems/(%d+)/PCIeDevices/PcieAddrInfo'))
+    local object_service = bios_factory.get_service('object_service')
+    local node_obj = object_service:get_object(obj_def.PCIE_DEVICE_SERVICE_NAME,
+        path, obj_def.PCIE_ADDR_INFO_INTERFACE)
+    if system_id == self.system_id then
+        log:debug('[bios] need to update cache pcie silk info')
+        self.pcie_info_by_path[path] = node_obj
+    end
+    if system_id == prop_def.DEFAULT_SYSTEM_ID then
+        log:debug('[bios] need to update cache sas silk info')
+        self.sas_info_by_path[path] = node_obj
+    end
+end
+
+function bios_object:handle_pcie_silk_config_del(path)
+    local system_id = tonumber(string.match(path, '/bmc/kepler/Systems/(%d+)/PCIeDevices/PcieAddrInfo'))
+    if system_id == self.system_id then
+        if self.pcie_info_by_path[path] then
+            log:debug('[bios] need to delete cache pcie silk info')
+            self.pcie_info_by_path[path] = nil
+        end
+    end
+    if system_id == prop_def.DEFAULT_SYSTEM_ID then
+        if self.sas_info_by_path[path] then
+            log:debug('[bios] need to delete cache sas silk info')
+            self.sas_info_by_path[path] = nil
+        end
+    end
+end
+
+function bios_object:handle_pcie_silk_config_add(path, node_obj)
+    local system_id = tonumber(string.match(path, '/bmc/kepler/Systems/(%d+)/PCIeDevices/PcieAddrInfo'))
+    if system_id == self.system_id then
+        if self.pcie_info_by_path[path] == nil then
+            log:debug('[bios] need to add cache pcie silk info')
+            self.pcie_info_by_path[path] = node_obj
+        end
+    end
+    if system_id == prop_def.DEFAULT_SYSTEM_ID then
+        if self.sas_info_by_path[path] == nil then
+            log:debug('[bios] need to update cache sas silk info')
+            self.sas_info_by_path[path] = node_obj
+        end
+    end
+end
+
+function bios_object:cache_pcie_silk_info()
+    -- 监听资源树变化, 如果有增加或者删减，重新获取内存丝印信息
+    client:OnPcieAddrInfoInterfacesAdded(function(_, path, node_obj)
+        self.queue(function ()
+            self:handle_pcie_silk_config_add(path, node_obj)
+        end)
+    end)
+    client:OnPcieAddrInfoPropertiesChanged(function(values, path, interfaces)
+        if interfaces ~= obj_def.PCIE_ADDR_INFO_INTERFACE then
+            return
+        end
+        self.queue(function ()
+            self:handle_pcie_silk_config_change(values, path)
+        end)
+    end)
+    client:OnPcieAddrInfoInterfacesRemoved(function(_, path)
+        self.queue(function ()
+            self:handle_pcie_silk_config_del(path)
+        end)
+    end)
+    -- 提前获取一下
+    self.queue(function()
+        self:cache_pcie_info()
+    end)
+end
+
 function bios_object:get_sas_info()
-    if not self.sas_list or not next(self.sas_list) then
-        log:notice('[bios]need cache sas info')
-        self.sas_list = self:cache_info(prop_def.DEFAULT_SYSTEM_ID)
+    if not self.sas_info_by_path or not next(self.sas_info_by_path) then
+        log:notice('[bios] need cache sas info')
+        self.sas_info_by_path = self:cache_info(prop_def.DEFAULT_SYSTEM_ID)
     end
-    return self.sas_list
+    return self.sas_info_by_path
 end
- 
+
 function bios_object:get_pcie_info()
-    if not self.pcie_list or not next(self.pcie_list) then
-        log:notice('[bios]need cache pcie info')
-        self.pcie_list = self:cache_info(self.system_id)
+    if not self.pcie_info_by_path or not next(self.pcie_info_by_path) then
+        log:notice('[bios] need cache pcie info')
+        self.pcie_info_by_path = self:cache_info(self.system_id)
     end
-    return self.pcie_list
+    return self.pcie_info_by_path
 end
 
 function bios_object:get_cpu_info()
+    if self.cpu_list then
+        tbl_cache:deallocate(self.cpu_list)
+    end
+    self.cpu_list = tbl_cache:allocate()
+    for _, v in pairs(self.cpu_info_by_path) do
+        table.insert(self.cpu_list, v)
+    end
     if not self.cpu_list or not next(self.cpu_list) then
-        log:notice('[bios]need cache cpu info')
-        self.cpu_list = self:cache_cpu_info(self.system_id)
+        log:notice('[bios] need cache cpu info')
+        self.cpu_list = self:cache_cpu_info()
     end
     return self.cpu_list
-end
- 
-function bios_object:start_cache_pcie(is_multihost)
-    skynet.fork(function()
-        local times = 0
-        log:notice('[bios]start cache system %s pcie info', self.system_id)
-        if not is_multihost then
-            self:cache_cpu_info()
-        end
-        while times < 3 do
-            self:cache_pcie_info()
-            times = times + 1
-            skynet.sleep(10 * 100)
-        end
-        log:notice('[bios]finish cache system %s pcie info', self.system_id)
-    end)
 end
 
 function bios_object:init_path()
@@ -456,108 +588,11 @@ function bios_object:add_memsilk(object)
     end)
 end
 
-function bios_object:get_memory_silk_config()
-    local mem_obj_array = {}
-    local obj_util = bios_factory.get_service('object_service')
-    if not obj_util then
-        return
-    end
-
-    local mem_info_list = obj_util:get_object_list(obj_def.COMPUTE_SERVICE_NAME,
-        self.memory_info_path, obj_def.MEMORY_INFO_INTERFACE)
-
-    log:info('get_memory_silk_config: MemoryAddrInfo count=%s, system id: %s', #mem_info_list, self.system_id)
-    for _, obj in pairs(mem_info_list) do
-        if obj and not self.mem_info_by_path[obj.path] then
-            local node_obj = {}
-            node_obj[prop_def.BIOS_SILK_JSON_SOCKET_ID] = obj[obj_def.PROPERTY_MEM_CPU_ID]:value()
-            node_obj[prop_def.BIOS_SILK_JSON_PHY_CHANNEL_ID] =
-                obj[obj_def.PROPERTY_MEM_CHANNEL_ID]:value()
-            node_obj[prop_def.BIOS_SILK_JSON_LOGICAL_CHANNEL_ID] =
-                obj[obj_def.PROPERTY_LOGICAL_CHANNEL_ID]:value()
-            node_obj[prop_def.BIOS_SILK_JSON_DIMM_ID] = obj[obj_def.PROPERTY_MEM_DIMM_ID]:value()
-            node_obj[prop_def.BIOS_SILK_JSON_SILK] = obj[obj_def.PROPERTY_MEM_NAME]:value()
-            table.insert(self.cached_mem_info, node_obj)
-            self.mem_info_by_path[obj.path] = node_obj  -- 防止重复获取
-        end
-    end
-    return mem_obj_array
-end
-
-function bios_object:handle_memory_silk_config_add(path, props)
-    -- 防止重复获取
-    if self.mem_info_by_path[path] then
-        return
-    end
- 
-    self.mem_info_by_path[path] = {
-        [prop_def.BIOS_SILK_JSON_SOCKET_ID] = props[obj_def.PROPERTY_MEM_CPU_ID]:value(),
-        [prop_def.BIOS_SILK_JSON_PHY_CHANNEL_ID] = props[obj_def.PROPERTY_MEM_CHANNEL_ID]:value(),
-        [prop_def.BIOS_SILK_JSON_LOGICAL_CHANNEL_ID] = props[obj_def.PROPERTY_LOGICAL_CHANNEL_ID]:value(),
-        [prop_def.BIOS_SILK_JSON_DIMM_ID] = props[obj_def.PROPERTY_MEM_DIMM_ID]:value(),
-        [prop_def.BIOS_SILK_JSON_SILK] = props[obj_def.PROPERTY_MEM_NAME]:value()
-    }
- 
-    table.insert(self.cached_mem_info, self.mem_info_by_path[path])
-end
- 
-function bios_object:handle_memory_silk_config_del(path)
-    self.mem_info_by_path[path] = nil
-    -- 重新生成cached_mem_info
-    self.cached_mem_info = {}
-    for _, v in pairs(self.mem_info_by_path) do
-        table.insert(self.cached_mem_info, v)
-    end
-end
-
-function bios_object:cache_mem_silk_info()
-    -- 监听资源树变化
-    local add = org_freedesktop_dbus.ObjMgrInterfacesAdded
-    local add_sig = match_rule.signal(add.name):with_interface(add.interface):with_path_namespace(
-        self.memory_info_path)
-
-    -- 如果有增加或者删减，重新获取内存丝印信息
-    self.add_slot = self.bus:match(add_sig, function(msg)
-        local path, interfaces_and_properties = msg:read('oa{sa{sv}}')
-        local props = interfaces_and_properties[obj_def.MEMORY_INFO_INTERFACE]
-        if not props then
-            return
-        end
-        self.queue(function()
-            self:handle_memory_silk_config_add(path, props)
-        end)
-    end)
-
-    local del = org_freedesktop_dbus.ObjMgrInterfacesRemoved
-    local del_sig = match_rule.signal(del.name):with_interface(del.interface):with_path_namespace(
-        self.memory_info_path)
-    self.del_slot = self.bus:match(del_sig, function(msg)
-        local path, interfaces = msg:read('oas')
-        if not interfaces[obj_def.MEMORY_INFO_INTERFACE] then
-            return
-        end
-        self.queue(function()
-            self:handle_memory_silk_config_del(path)
-        end)
-    end)
-    -- 提前获取一下
-    self.queue(function()
-        self:get_memory_silk_config()
-    end)
-end
-
 function bios_object:get_mem_silk_array()
     pcall(function()
         log:notice('get_mem_silk_array: MemoryAddrInfo count=%s, system id: %s', #self.mem_silk_array, self.system_id)
     end)
     return self.mem_silk_array
-end
-
-function bios_object:get_cahche_mem_info()
-    pcall(function()
-        log:notice('get_cahche_mem_info: MemoryAddrInfo count=%s, system id: %s', #self.cached_mem_info, self.system_id)
-    end)
-    return self.cached_mem_info
 end
 
 local function construct_result_obj(result_json)

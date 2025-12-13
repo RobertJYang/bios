@@ -7,8 +7,6 @@
 -- MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 -- See the Mulan PSL v2 for more details.
 
-local validate = require 'mc.validate'
-local utils = require 'mc.utils'
 local create_enum_type = require 'mc.enum'
 
 local BiosEnum = {}

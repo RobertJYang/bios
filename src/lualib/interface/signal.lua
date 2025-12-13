@@ -463,12 +463,10 @@ function UpgradeSignal.activate_bios_fw_callback(values, path, interface)
                 peripherals_device.get_instance():recover_device_status(system_id)
             end)
             if not UpgradeSignal.is_multihost() then
-                local pfr_ser = bios_factory.get_service('pfr_service')
-                pfr_ser:try_unlock_forever()
+                bios_factory.get_service('pfr_service'):try_unlock_forever()
             end
             pcall(function()
-                local upgrade_ser = upgrade_service.get_instance()
-                upgrade_ser:clear_slave_upgrade(system_id)
+                upgrade_service.get_instance():clear_slave_upgrade(system_id)
             end)
             UpgradeSignal.unlock_bmc(system_id)
         end)
@@ -503,7 +501,6 @@ function UpgradeSignal.activate_bios_fw_callback(values, path, interface)
         end)
     else
         log:info('[bios]monitor power state: power state no changed')
-        return
     end
 end
 

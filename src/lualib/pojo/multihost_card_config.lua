@@ -34,7 +34,7 @@ function multihost_cfg_obj:init()
     if not self.mds_obj.Maps or not next(self.mds_obj.Maps) or not next(self.mds_obj.Maps[1]) then
         return
     end
-    local str_key = ''
+    local str_key
     for i, config in ipairs(self.mds_obj.Maps) do
         self.mds_obj.Maps[i] = config_new(table.unpack(config))
 

@@ -36,6 +36,12 @@ local fructl_handler = require 'infrastructure.fructl'
 local privilege_check = require 'infrastructure.privilege_check'
 local test_common = require 'test_common.utils'
 local bus = test_common.dbus_launch('../.dbus', nil, true)
+local component_collection = require 'domain.mapping.component_manager_collection'
+local firmware_collection = require 'interface.mdb.firmware_multihost_collection'
+local skynet_queue = require 'skynet.queue'
+local client = require 'bios.client'
+
+local client_mock = {}
 
 local mdb = require 'mc.mdb'
 
@@ -536,117 +542,6 @@ function TestMultihost:test_check_multiflash_and_effective_process()
     bios_ser.set_prop = c_set_prop
 end
 
-function TestMultihost:test_cache_mem_silk_info()
-    msg.read = function()
-        local interfaces_and_properties = {}
-        interfaces_and_properties[obj_def.MEMORY_INFO_INTERFACE] = true
-        return "path", interfaces_and_properties
-    end
-    bios_object.memory_info_path = string.format('/bmc/kepler/Systems/%s/Memory', 1)
-    bios_object.bus = {type = 'signal', path_namespace = '/bmc/kepler/Systems/1/Memory',
-        interface = 'org.freedesktop.DBus.ObjectManager', member = 'InterfacesAdded'}
-
-    bios_object.bus.match = function(self, obj, cb)
-        cb(msg)
-        return true
-    end
-    bios_object.queue = function()
-
-    end
-
-    local ok
-    ok, _ = pcall(function()
-        return bios_object:cache_mem_silk_info()
-    end)
-    lu.assertEquals(ok, true)
-end
-
-function TestMultihost:test_handle_memory_silk_config_add()
-    local props = {}
-    local mem_info_by_path = {}
-    mem_info_by_path[obj_def.MEMORY_INFO_INTERFACE] = true
-    bios_object.memory_info_path = string.format('/bmc/kepler/Systems/%s/Memory', 1)
-    bios_object.cached_mem_info = {}
-    bios_object.mem_info_by_path = mem_info_by_path
-    props[obj_def.PROPERTY_MEM_CPU_ID] = {value = function ()
-        return 1
-    end}
-    props[obj_def.PROPERTY_MEM_CHANNEL_ID] = {value = function ()
-        return 1
-    end}
-    props[obj_def.PROPERTY_LOGICAL_CHANNEL_ID] = {value = function ()
-        return 1
-    end}
-    props[obj_def.PROPERTY_MEM_DIMM_ID] = {value = function ()
-        return 1
-    end}
-    props[obj_def.PROPERTY_MEM_NAME] = {value = function ()
-        return "test"
-    end}
-
-    local ok
-    ok, _ = pcall(function()
-        return bios_object:handle_memory_silk_config_add(bios_object.memory_info_path, props)
-    end)
-    lu.assertEquals(ok, true)
-end
-
-function TestMultihost:test_handle_memory_silk_config_del()
-    bios_object.cached_mem_info = {}
-    local mem_info_by_path = {}
-    mem_info_by_path[obj_def.MEMORY_INFO_INTERFACE] = true
-    bios_object.mem_info_by_path = mem_info_by_path
-    
-    local ok
-    ok, _ = pcall(function()
-        return bios_object:handle_memory_silk_config_del(bios_object.memory_info_path)
-    end)
-    lu.assertEquals(ok, true)
-end
-
-function TestMultihost:test_get_memory_silk_config()
-    local ok, _ = pcall(function()
-        return bios_object:get_memory_silk_config()
-    end)
-    lu.assertEquals(ok, true)
-    local mem_info_by_path = {}
-    mem_info_by_path[obj_def.MEMORY_INFO_INTERFACE] = true
-    bios_object.memory_info_path = string.format('/bmc/kepler/Systems/%s/Memory', 1)
-    bios_object.cached_mem_info = {}
-    bios_object.mem_info_by_path = mem_info_by_path
-    local props = {}
-    props[obj_def.PROPERTY_MEM_CPU_ID] = {value = function ()
-        return 1
-    end}
-    props[obj_def.PROPERTY_MEM_CHANNEL_ID] = {value = function ()
-        return 1
-    end}
-    props[obj_def.PROPERTY_LOGICAL_CHANNEL_ID] = {value = function ()
-        return 1
-    end}
-    props[obj_def.PROPERTY_MEM_DIMM_ID] = {value = function ()
-        return 1
-    end}
-    props[obj_def.PROPERTY_MEM_NAME] = {value = function ()
-        return "test"
-    end}
-    props.path = "test"
-    local get_service = bios_factory.get_service
-    bios_factory.get_service = function()
-        local obj_util = {get_object_list = function(name, path, int)
-            return {
-                props
-            }
-        end}
-        return obj_util
-    end
-    local ok, _ = pcall(function()
-        return bios_object:get_memory_silk_config()
-    end)
-    bios_factory.get_service = get_service
-    lu.assertEquals(ok, true)
-end
-
 function TestMultihost:test_get_object_list()
     object_service.bus = {type = 'signal', path_namespace = '/bmc/kepler/Systems/1/Memory',
         interface = 'org.freedesktop.DBus.ObjectManager', member = 'InterfacesAdded'}
@@ -785,46 +680,6 @@ function TestMultihost:test_get_power_restart_cause()
     fructl_handler.get_fructl_obj = get_fructl_obj
 end
 
-function TestMultihost:test_cache_pcie_info()
-    bios_object.system_id = 1
-    local ok, _ = pcall(function()
-        return bios_object:cache_pcie_info()
-    end)
-    lu.assertEquals(ok, true)
-
-    local tmp= {
-        bios_factory = {
-            get_service = function() return 1 end
-        }
-    }
-    bios_object.system_id = 0
-    local ok, _ = pcall(function()
-        return bios_object:cache_pcie_info(tmp)
-    end)
-    lu.assertEquals(ok, true)
-end
-
-function TestMultihost:test_get_sas_info()
-    local ok, _ = pcall(function()
-        bios_object:get_sas_info()
-    end)
-    lu.assertEquals(ok, true)
-end
-
-function TestMultihost:test_get_pcie_info()
-    local ok, _ = pcall(function()
-        bios_object:get_pcie_info()
-    end)
-    lu.assertEquals(ok, true)
-end
-
-function TestMultihost:test_start_cache_pcie()
-    local ok, _ = pcall(function()
-        bios_object:start_cache_pcie(true)
-    end)
-    lu.assertEquals(ok, true)
-end
-
 function TestMultihost:test_get_perserve_config_enabled()
     local snapshot_obj = {
         ActivatedStatus = 1,
@@ -869,4 +724,174 @@ function TestMultihost:test_is_need_reset_bios()
     lu.assertEquals(is_need_reset_bios, false)
     is_need_reset_bios = upgrade_service_instance.effective_upgrade:is_need_reset_bios(false)
     lu.assertEquals(is_need_reset_bios, true)
+end
+
+local function cache_cpu_silk_info_mock()
+    client_mock.OnCPUInterfacesAdded = client.OnCPUInterfacesAdded
+    client_mock.OnCPUInterfacesRemoved = client.OnCPUInterfacesRemoved
+    client_mock.ForeachCPUObjects = client.ForeachCPUObjects
+    client.OnCPUInterfacesAdded = function (_, func)
+        local path = '/bmc/kepler/Systems/1/CPU/CPU1'
+        local props = {
+            LogicalId = 0,
+            PhysicalId = 1,
+            DeviceLocator = 'aaa'
+        }
+        func(_, path, props)
+        path = '/bmc/kepler/Systems/1/CPU/CPU2'
+        props = {
+            LogicalId = 1,
+            PhysicalId = 2,
+            DeviceLocator = 'bbb'
+        }
+        func(_, path, props)
+    end
+    client.OnCPUInterfacesRemoved = function (_, func)
+        local path = '/bmc/kepler/Systems/1/CPU/CPU2'
+        func(_, path)
+    end
+    client.ForeachCPUObjects = function (_, func)
+        local objs = {
+            {path = '/bmc/kepler/Systems/1/CPU/CPU3', LogicalId = 2, PhysicalId = 3, DeviceLocator = 'ccc'},
+            {path = '/bmc/kepler/Systems/1/CPU/CPU4', LogicalId = 3, PhysicalId = 4, DeviceLocator = 'ddd'}
+        }
+        for _, obj in pairs(objs) do
+            func(obj)
+        end
+    end
+end
+
+local function recover_cache_cpu_silk_info_mock()
+    client.OnCPUInterfacesAdded = client_mock.OnCPUInterfacesAdded
+    client.OnCPUInterfacesRemoved = client_mock.OnCPUInterfacesRemoved
+    client.ForeachCPUObjects = client_mock.ForeachCPUObjects
+end
+
+local function cache_pcie_silk_info_mock()
+    client_mock.OnPcieAddrInfoInterfacesAdded = client.OnPcieAddrInfoInterfacesAdded
+    client_mock.OnPcieAddrInfoPropertiesChanged = client.OnPcieAddrInfoPropertiesChanged
+    client_mock.OnPcieAddrInfoInterfacesRemoved = client.OnPcieAddrInfoInterfacesRemoved
+    
+    client.OnPcieAddrInfoInterfacesAdded = function (_, func)
+        local path = '/bmc/kepler/Systems/1/PCIeDevices/PcieAddrInfo1'
+        local obj = {Name = 'PcieAddrInfo1'}
+        func(_, path, obj)
+        path = '/bmc/kepler/Systems/1/PCIeDevices/PcieAddrInfo2'
+        obj = {Name = 'PcieAddrInfo2'}
+        func(_, path, obj)
+    end
+    client.OnPcieAddrInfoPropertiesChanged = function (_, func)
+        local objs = {
+            {
+                values = {
+                    ReadyToEnumerate = {value = function ()
+                        return false
+                    end}
+                },
+                path = '/bmc/kepler/Systems/1/PCIeDevices/PcieAddrInfo3'
+            },
+            {
+                values = {
+                    ReadyToEnumerate = {value = function ()
+                        return true
+                    end}
+                },
+                path = '/bmc/kepler/Systems/1/PCIeDevices/PcieAddrInfo4'
+            }
+        }
+        local interfaces = 'bmc.kepler.Systems.PcieAddrInfo'
+        for _, obj in pairs(objs) do
+            func(obj.values, obj.path, interfaces)
+        end
+    end
+    client.OnPcieAddrInfoInterfacesRemoved = function (_, func)
+        local path = '/bmc/kepler/Systems/1/PCIeDevices/PcieAddrInfo2'
+        func(_, path)
+    end
+end
+
+local function recover_cache_pcie_silk_info_mock()
+    client.OnPcieAddrInfoInterfacesAdded = client_mock.OnPcieAddrInfoInterfacesAdded
+    client.OnPcieAddrInfoPropertiesChanged = client_mock.OnPcieAddrInfoPropertiesChanged
+    client.OnPcieAddrInfoInterfacesRemoved = client_mock.OnPcieAddrInfoInterfacesRemoved
+end
+
+local function test_cache_cpu_silk_info(bios_obj)
+    local cpu_info = bios_obj:get_cpu_info()
+    local cpu_info_result = {
+        CPU1 = {LogicalSocketId = 0, PhysicalSocketId = 1, DeviceLocator = 'aaa', Silk = "CPU1"},
+        CPU3 = {LogicalSocketId = 2, PhysicalSocketId = 3, DeviceLocator = 'ccc', Silk = "CPU3"},
+        CPU4 = {LogicalSocketId = 3, PhysicalSocketId = 4, DeviceLocator = 'ddd', Silk = "CPU4"}
+    }
+    for _, cpu_info_signal_obj in pairs(cpu_info) do
+        lu.assertEquals(cpu_info_signal_obj, cpu_info_result[cpu_info_signal_obj.Silk])
+    end
+end
+
+local function test_cache_pcie_silk_info(bios_obj)
+    local pcie_info = bios_obj:get_pcie_info()
+    local pcie_info_result = {
+        ['/bmc/kepler/Systems/1/PCIeDevices/PcieAddrInfo1'] = {Name = 'PcieAddrInfo1'},
+        ['/bmc/kepler/Systems/1/PCIeDevices/PcieAddrInfo4'] = {Name = 'PcieAddrInfo4'}
+    }
+    lu.assertEquals(pcie_info, pcie_info_result)
+
+    local sas_info = bios_obj:get_sas_info()
+    lu.assertEquals(sas_info, pcie_info_result)
+end
+
+function TestMultihost:test_cache_silk_info()
+    local obj = {
+        get_system_id = function ()
+            return 1
+        end
+    }
+    local get_component_mock = component_collection.get_component
+    component_collection.get_component = function ()
+        return {}
+    end
+    local get_firmware_mock  = firmware_collection.get_firmware
+    firmware_collection.get_firmware = function ()
+        return {}
+    end
+    local get_service_mock = bios_factory.get_service
+    bios_factory.get_service = function ()
+        local service = {}
+        service.get_object = function (_, service_name, path, interface)
+            return {
+                Name = string.match(path, '([^/]+)$')
+            }
+        end
+        service.get_object_list = function ()
+            return {}
+        end
+        service.is_multihost = function ()
+            return false
+        end
+        return service
+    end
+
+    local skynet_queue_mock = skynet_queue
+    skynet_queue = function ()
+        local f = function (func)
+            func()
+        end
+        return f
+    end
+
+    cache_cpu_silk_info_mock()
+    cache_pcie_silk_info_mock()
+
+    local bios_obj = bios_object.new(obj, construct_db(), bus, '0101')
+    bios_obj:cache_cpu_silk_info()
+    bios_obj:cache_pcie_silk_info()
+    test_cache_cpu_silk_info(bios_obj)
+    test_cache_pcie_silk_info(bios_obj)
+
+    skynet_queue = skynet_queue_mock
+    recover_cache_cpu_silk_info_mock()
+    recover_cache_pcie_silk_info_mock()
+    component_collection.get_component = get_component_mock
+    firmware_collection.get_firmware = get_firmware_mock
+    bios_factory.get_service = get_service_mock
 end

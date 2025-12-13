@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2025 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -46,6 +46,7 @@ local CPU = require 'bios.json_types.CPU'
 local SystemControl = require 'bios.json_types.SystemControl'
 local FirmwareMatchRules = require 'bios.json_types.FirmwareMatchRules'
 local Processor = require 'bios.json_types.Processor'
+local PcieAddrInfo = require 'bios.json_types.PcieAddrInfo'
 
 ---@class bios_client: BasicClient
 local bios_client = class(app_base.Client)
@@ -669,6 +670,46 @@ function bios_client:OnProcessorInterfacesRemoved(cb, path_params)
                                    path_params['ID']) or '/bmc/kepler/Systems/:SystemId/Processors/CPU/:ID'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
         cb, 'bmc.kepler.Systems.Processor')
+end
+
+function bios_client:GetPcieAddrInfoPcieAddrInfoObject(path_params)
+    return mdb.try_get_object(self:get_bus(), path_params and
+        ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/PCIeDevices/PcieAddrInfo/' .. path_params['ID']) or
+        '/bmc/kepler/Systems/:SystemId/PCIeDevices/PcieAddrInfo/:ID', 'bmc.kepler.Systems.PcieAddrInfo')
+end
+
+function bios_client:GetPcieAddrInfoObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.PcieAddrInfo', true,
+        {'/bmc/kepler/Systems/:SystemId/PCIeDevices/PcieAddrInfo/:ID'})
+end
+
+function bios_client:ForeachPcieAddrInfoObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.PcieAddrInfo', cb, true,
+        {'/bmc/kepler/Systems/:SystemId/PCIeDevices/PcieAddrInfo/:ID'})
+end
+
+function bios_client:OnPcieAddrInfoPropertiesChanged(cb, path_params)
+    local path_namespace = path_params and
+                               ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/PCIeDevices/PcieAddrInfo/' ..
+                                   path_params['ID']) or '/bmc/kepler/Systems/:SystemId/PCIeDevices/PcieAddrInfo/:ID'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_properties_changed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.Systems.PcieAddrInfo', {'ReadyToEnumerate'})
+end
+
+function bios_client:OnPcieAddrInfoInterfacesAdded(cb, path_params)
+    local path_namespace = path_params and
+                               ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/PCIeDevices/PcieAddrInfo/' ..
+                                   path_params['ID']) or '/bmc/kepler/Systems/:SystemId/PCIeDevices/PcieAddrInfo/:ID'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
+        'bmc.kepler.Systems.PcieAddrInfo')
+end
+
+function bios_client:OnPcieAddrInfoInterfacesRemoved(cb, path_params)
+    local path_namespace = path_params and
+                               ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/PCIeDevices/PcieAddrInfo/' ..
+                                   path_params['ID']) or '/bmc/kepler/Systems/:SystemId/PCIeDevices/PcieAddrInfo/:ID'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.Systems.PcieAddrInfo')
 end
 
 ---@param FilePath string

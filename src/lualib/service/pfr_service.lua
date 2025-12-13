@@ -105,7 +105,7 @@ function PfrService:try_unlock_forever(system_id)
     log:notice('[PfrService]PfrService: system %s try unlock fructl forever lock.', system_id)
     local lock
 
-    local system_id = system_id or SYSTEM_ID
+    system_id = system_id or SYSTEM_ID
     if self.forever_lock_collection[system_id] then
         lock = self.forever_lock_collection[system_id]
     else

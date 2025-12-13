@@ -197,7 +197,6 @@ function bios_service:add_object(obj, position)
     end
     self.bios_object_collection[system_id] = bios_object.new(obj, self.db, self.bus, position)
     obj:register_mdb_objects()
-
     --监听预上电信号
     pcall(function()
         local path = string.format('/bmc/kepler/Systems/%s/FruCtrl/:Id', system_id)
@@ -518,7 +517,6 @@ function bios_service:update_bios_version(req, ctx)
     pcall(function()
         local upgrade_ser = bios_factory.get_service('upgrade_service')
         upgrade_ser:clear_slave_upgrade(system_id)
-        obj:start_cache_pcie(self:is_multihost())
     end)
     return msg.SetBiosVersionRsp.new(comp_code.Success, resp)
 end
@@ -939,7 +937,7 @@ local function get_pcie_silk_node(obj, pcie_obj_list, nic_obj_list)
         if pcie_type_string == prop_def.COMPONENT_PCIE_STR and obj[obj_def.PCIE_ADDR_INFO_SLOT_ID]:value() == 11 then
             return
         end
-        
+
         -- 如果是默认值，就不放入丝印文件里。
         if obj[obj_def.PCIE_ADDR_INFO_DEVICE_PORT_ID]:value() == DEFAULT_PORT_ID then
             return
@@ -965,7 +963,6 @@ local function check_pcie_card_silk(obj, system_id, multihost_card_config)
     if not multihost_card_config or not next(multihost_card_config) then
         return true
     end
-    local node_obj = {}
     local pcie_type_string = convert_device_type_to_string(
         obj[obj_def.PCIE_ADDR_INFO_COMPONENT_TYPE]:value())
     if not pcie_type_string then -- 只生成NVMe、PCIe、OCP设备的丝印信息
@@ -994,9 +991,20 @@ local function check_pcie_card_silk(obj, system_id, multihost_card_config)
     return true
 end
 
+local function get_obj_counts(obj_list)
+    local cnt = 0
+    if not obj_list then
+        return cnt
+    end
+    for _ in pairs(obj_list) do
+        cnt = cnt + 1
+    end
+    return cnt
+end
+
 local function update_pcie_nic_obj_array(object_service, system_id, path, multihost_card_config, pcie_obj_array,
     nic_obj_array, obj_list)
-    log:notice('get_pcie_silk_config: PCIeAddrInfo count=%s, system id(%s)', #obj_list, system_id)
+    log:notice('get_pcie_silk_config: PCIeAddrInfo count=%s, system id(%s)', get_obj_counts(obj_list), system_id)
     for _, obj in pairs(obj_list) do
         if check_pcie_card_silk(obj, system_id, multihost_card_config) then
             get_pcie_silk_node(obj, pcie_obj_array, nic_obj_array)
@@ -1051,7 +1059,7 @@ local function get_cpu_ids()
     if not object_service then
         return cpu_ids
     end
-    
+
     local cpu_info_list = object_service:get_object_list(obj_def.COMPUTE_SERVICE_NAME,
         obj_def.CPU_INFO_PATH, obj_def.CPU_INFO_INTERFACE)
     for _, obj in pairs(cpu_info_list) do
@@ -1203,8 +1211,7 @@ function bios_service:prepare_psu_file(data_opt, obj, system_id)
     data_opt:set_offset(0)
     local resp = get_rd_prepare_resp(data_opt:get_len())
     log:info('[bios]generate psu_info success.')
-    return msg.ReadFileFromBmcRsp
-               .new(bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value(), manu_id, resp)
+    return msg.ReadFileFromBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value(), manu_id, resp)
 end
 
 local function get_file_selector_valie(req)
@@ -1302,8 +1309,7 @@ function bios_service:bios_read_data_check(req, buf)
     -- 长度不应小于偏移量(4字节) + 读取长度（1字节）
     if #req.Srcdata < 5 then
         log:error('[bios]bios_read_data:Invalid Srcdata length:%d', #req.Srcdata)
-        return msg.ReadFileFromBmcRsp
-                   .new(bios_enum.BiosErrCode.BIOS_ERR_IV_LEN:value(), manu_id, '')
+        return msg.ReadFileFromBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_IV_LEN:value(), manu_id, '')
     end
 end
 
@@ -1391,8 +1397,7 @@ function bios_service:bios_read_finish(req, ctx, obj)
     end
     log:notice('[bios] system %s read file(%s) success', system_id, req.FileSelector)
     local resp = get_rd_finish_resp(check_sum) -- 将默认返回值和校验和打包为二进制串
-    return msg.ReadFileFromBmcRsp
-               .new(bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value(), manu_id, resp)
+    return msg.ReadFileFromBmcRsp.new(bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value(), manu_id, resp)
 end
 
 function bios_service:default_read()

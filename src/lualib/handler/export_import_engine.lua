@@ -361,7 +361,8 @@ local function multihost_export_bios_cfg(ctx, config, bios_service)
             log:notice("[bios]export bios config: system (%s) json not found, no need export", system_id)
             goto continue
         end
-        local ok, message = pcall(function()
+        local ok
+        ok, message = pcall(function()
             return file_ser:export_bios_json(system_id)
         end)
         if not ok then
@@ -399,7 +400,7 @@ local function export_bios_cfg(ctx, config, bios_service)
         throws_export_exception(ctx)
     end
 
-    local bios_config_json = message.Data
+    bios_config_json = message.Data
     if message.ErrCode ~= prop_def.E_OK or not bios_config_json then
         log:error("[bios]export bios config: bios json config is nil")
         throws_export_exception(ctx)
