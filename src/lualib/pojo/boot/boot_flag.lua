@@ -114,6 +114,15 @@ function boot_flag:set_effective_time(times)
     return self:update_db_info()
 end
 
+local format_tbl = {
+    [0] = '<<reserved:5, boot_type:1, effect_opt:1, flags_valid:1>>',
+    [1] = '<<lockout_rst_btn:1, screen_blank:1, boot_dev:4, lock_kbd:1, clear_cmos:1>>',
+    [2] = '<<cons_redirection_ctrl:2, lockout_sleep_btn:1, upw_bypass:1, ' ..
+        'force_pet:1, bios_fw_verbose:2, lockout_via_power_btn:1>>',
+    [3] = '<<mux_ctrl_override:3, shared_override:1, reserved:4>>',
+    [4] = '<<dev_selector:5, reserved:3>>'
+}
+
 -- 设置启动项，并确保至少生效一次，如果之前是永久生效的话，则永久生效
 function boot_flag:set_start_option(start_option, current_effective_times)
     local data = self.data
@@ -149,15 +158,6 @@ function boot_flag:set_start_option(start_option, current_effective_times)
 
     return self:update_db_info()
 end
-
-local format_tbl = {
-    [0] = '<<reserved:5, boot_type:1, effect_opt:1, flags_valid:1>>',
-    [1] = '<<lockout_rst_btn:1, screen_blank:1, boot_dev:4, lock_kbd:1, clear_cmos:1>>',
-    [2] = '<<cons_redirection_ctrl:2, lockout_sleep_btn:1, upw_bypass:1, ' ..
-        'force_pet:1, bios_fw_verbose:2, lockout_via_power_btn:1>>',
-    [3] = '<<mux_ctrl_override:3, shared_override:1, reserved:4>>',
-    [4] = '<<dev_selector:5, reserved:3>>'
-}
 
 function boot_flag:fetch_boot_flag(config_data)
     local params_info = {}
@@ -243,7 +243,7 @@ function boot_flag:update_boot_info(params_info, ctx)
     -- 设置启动项
     boot_ser:set_boot_prop(obj_def.BOOT_SOURCE_OVERRIDE_TARGET, start_option_string, self.system_id)
 
-    if boot_options_ser:is_boot_option_policy(self.system_id) and effective_tims == boot_def.EFFECTIVE_FOREVER and 
+    if boot_options_ser:is_boot_option_policy(self.system_id) and effective_tims == boot_def.EFFECTIVE_FOREVER and
         not boot_options_ser:receive_from_bios(ctx, self.system_id) then
         log:notice('[bios] start option policy, update_boot_option %s EFFECTIVE_FOREVER', start_option_string)
         boot_options_ser:set_boot_type_order_1st(context.new(), start_option_string, self.system_id)

@@ -2697,6 +2697,10 @@ function bios_service:set_bios_configuration(req, ctx)
         return comp_code.ParmOutOfRange, manu_id
     end
 
+    return self:import_configuration(prop, value, ctx, system_id, manu_id)
+end
+
+function bios_service:import_configuration(prop, value, ctx, system_id, manu_id)
     local import_json = tbl_cache:allocate()
     import_json["Attributes"] = tbl_cache:allocate()
     import_json["Attributes"][prop] = value

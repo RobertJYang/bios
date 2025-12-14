@@ -166,7 +166,7 @@ function TIntegerCheck.check_type(attribute, value)
 
     -- 获取正则表达式
     local attr_expression = attribute:get_val_by_name(prop_def.REGRIST_PROP_VALUEEXPRESSION)
-    local valid = false
+    local valid
     if type(attr_expression) == 'nil' or type(attr_expression) == 'userdata' then
         log:info("TIntegerCheck.check_type attr_expression is nil")
         valid = true
