@@ -413,7 +413,7 @@ function app_bios:register_ipmi()
     self:register_ipmi_cmd(ipmi_req.UpdateBiosPassword, app_bios.update_bios_password)
     self:register_ipmi_cmd(ipmi_req.UpdateBiosStatus, app_bios.update_bios_status)
     self:register_ipmi_cmd(ipmi_req.GetBiosGoldValid, app_bios.get_bios_gold_valid)
-    
+
     -- 启动信息ipmi获取/设置命令
     self:register_bios_config_info_ipmi()
 
@@ -552,7 +552,7 @@ function app_bios:init()
         self:init_domain()
         self:init_insure_action()
         intf_config_manage.on_get_preserved_config(function (...)
-            return self:get_preserved_config_cb(...)   
+            return self:get_preserved_config_cb(...)
         end)
         log:notice('[bios]fork init end')
     end)

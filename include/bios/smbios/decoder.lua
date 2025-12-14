@@ -157,7 +157,7 @@ function M.get_memory_devices(collection)
             devices[alias_name] = fields
         end
         if fields and fields.manufacturer ~= 'NO DIMM' and fields.manufacturer ~= 'empty' then
-            presence_memory = #presence_memory == 0 and alias_name or 
+            presence_memory = #presence_memory == 0 and alias_name or
                 string.format('%s, %s', presence_memory, alias_name)
         end
     end
