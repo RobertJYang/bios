@@ -179,10 +179,10 @@ function bios_object:handle_cpu_silk_config_add(path, props)
     log:debug('[bios] need to add cache cpu info')
     if props.LogicalId and props.PhysicalId and path then
         local node_obj = {}
-        node_obj[prop_def.BIOS_SIKL_JSON_PHYSICAL_ID] = props.PhysicalId
-        node_obj[prop_def.BIOS_SIKL_JSON_LOGICAL_ID] = props.LogicalId
-        node_obj[prop_def.BIOS_SILK_JSON_SILK] = 'CPU' .. tostring(props.PhysicalId)
-        node_obj[prop_def.CPU_DEVICE_LOCATOR] = props.DeviceLocator
+        node_obj[prop_def.BIOS_SIKL_JSON_PHYSICAL_ID] = props.PhysicalId:value()
+        node_obj[prop_def.BIOS_SIKL_JSON_LOGICAL_ID] = props.LogicalId:value()
+        node_obj[prop_def.BIOS_SILK_JSON_SILK] = 'CPU' .. tostring(props.PhysicalId:value())
+        node_obj[prop_def.CPU_DEVICE_LOCATOR] = props.DeviceLocator:value()
         self.cpu_info_by_path[path] = node_obj
     end
 end
@@ -313,16 +313,16 @@ function bios_object:get_pcie_info()
 end
 
 function bios_object:get_cpu_info()
+    if not self.cpu_info_by_path or not next(self.cpu_info_by_path) then
+        log:notice('[bios] need cache cpu info')
+        self:cache_cpu_info()
+    end
     if self.cpu_list then
         tbl_cache:deallocate(self.cpu_list)
     end
     self.cpu_list = tbl_cache:allocate()
     for _, v in pairs(self.cpu_info_by_path) do
         table.insert(self.cpu_list, v)
-    end
-    if not self.cpu_list or not next(self.cpu_list) then
-        log:notice('[bios] need cache cpu info')
-        self.cpu_list = self:cache_cpu_info()
     end
     return self.cpu_list
 end

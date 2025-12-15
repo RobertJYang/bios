@@ -733,16 +733,40 @@ local function cache_cpu_silk_info_mock()
     client.OnCPUInterfacesAdded = function (_, func)
         local path = '/bmc/kepler/Systems/1/CPU/CPU1'
         local props = {
-            LogicalId = 0,
-            PhysicalId = 1,
-            DeviceLocator = 'aaa'
+            LogicalId = {
+                value = function ()
+                    return 0
+                end
+            },
+            PhysicalId = {
+                value = function ()
+                    return 1
+                end
+            },
+            DeviceLocator = {
+                value = function ()
+                    return 'aaa'
+                end
+            },
         }
         func(_, path, props)
         path = '/bmc/kepler/Systems/1/CPU/CPU2'
         props = {
-            LogicalId = 1,
-            PhysicalId = 2,
-            DeviceLocator = 'bbb'
+            LogicalId = {
+                value = function ()
+                    return 1
+                end
+            },
+            PhysicalId = {
+                value = function ()
+                    return 2
+                end
+            },
+            DeviceLocator = {
+                value = function ()
+                    return 'bbb'
+                end
+            },
         }
         func(_, path, props)
     end
