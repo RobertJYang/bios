@@ -933,8 +933,7 @@ local function get_pcie_silk_node(obj, pcie_obj_list, nic_obj_list)
             return
         end
 
-        -- ZijinSwitch槽位11特殊处理，不放入丝印文件，确定方案后修改
-        if pcie_type_string == prop_def.COMPONENT_PCIE_STR and obj[obj_def.PCIE_ADDR_INFO_SLOT_ID]:value() == 11 then
+        if pcie_type_string == prop_def.COMPONENT_PCIE_STR and obj[obj_def.PCIE_ADDR_INFO_SLOT_TYPE]:value() == 'OEM' then
             return
         end
 
@@ -968,8 +967,8 @@ local function check_pcie_card_silk(obj, system_id, multihost_card_config)
     if not pcie_type_string then -- 只生成NVMe、PCIe、OCP设备的丝印信息
         return
     end
-    -- ZijinSwitch槽位11特殊处理，不放入丝印文件，确定方案后修改
-    if pcie_type_string == prop_def.COMPONENT_PCIE_STR and obj[obj_def.PCIE_ADDR_INFO_SLOT_ID]:value() == 11 then
+    
+    if pcie_type_string == prop_def.COMPONENT_PCIE_STR and obj[obj_def.PCIE_ADDR_INFO_SLOT_TYPE]:value() == 'OEM' then
         return
     end
 

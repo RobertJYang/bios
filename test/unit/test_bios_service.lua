@@ -149,6 +149,11 @@ function TestBiosService:test_get_pcie_silk_node_dpu_slot()
             ['value'] = function()
                 return 11
             end
+        },
+        ['SlotType'] = {
+            ['value'] = function()
+                return 'OEM'
+            end
         }
     }
     lu.assertIsNil(bios_service.get_pcie_silk_node(obj, nil, nil))
@@ -164,6 +169,11 @@ function TestBiosService:test_check_pcie_card_silk_dpu_slot()
         ['SlotID'] = {
             ['value'] = function()
                 return 11
+            end
+        },
+        ['SlotType'] = {
+            ['value'] = function()
+                return 'OEM'
             end
         }
     }
