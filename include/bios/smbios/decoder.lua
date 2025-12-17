@@ -137,6 +137,36 @@ function M.get_processor_devices(collection)
     return devices
 end
 
+local function get_sorted_table_by_key(tbl)
+    local keys = {}
+    local tab = {}
+    for k in pairs(tbl) do
+        table.insert(keys, k)
+    end
+    table.sort(keys)
+    for _, key in ipairs(keys) do
+        tab[#tab + 1] = tbl[key]
+    end
+    return tab
+end
+
+function M.get_ordered_processor_info(collection)
+    local processor_collection = collection:get_entries(SMBiosInfoType.ProcessorInformation)
+    if not processor_collection then
+        return nil
+    end
+    local devices = {}
+    for _, entry in ipairs(processor_collection) do
+        local alias_name = processor_decoder.get_alias_name_in_smbios(entry)
+        local fields = entry.Fields
+        if alias_name and fields then
+            devices[alias_name] = fields
+        end
+    end
+    devices = get_sorted_table_by_key(devices)
+    return devices
+end
+
 function M.get_memory_devices(collection)
     local memory_collection = collection:get_entries(SMBiosInfoType.MemoryDevice)
     if not memory_collection then
