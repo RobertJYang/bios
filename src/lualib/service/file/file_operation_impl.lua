@@ -19,6 +19,7 @@ local json = require 'cjson'
 local prop_def = require 'macros.property_def'
 local utils_core = require 'utils.core'
 local utils = require 'mc.utils'
+local bios_factory = require 'factory.bios_factory'
 
 local OperationImpl = {}
 
@@ -45,6 +46,15 @@ function TOperationSecureBoot.write_data(bios_obj, file_selector, data_opt)
     bs_util.clear_file(new_path)
     utils_core.chmod_s(current_path, utils.S_IRUSR | utils.S_IWUSR) -- 修改权限为600
     utils_core.chmod_s(new_path, utils.S_IRUSR | utils.S_IWUSR) -- 修改权限为600
+    local secure_boot_options_ser = bios_factory.get_service('secure_boot_options_service')
+    if not secure_boot_options_ser then
+        log:error('secure_boot_options_service is nil')
+    else
+        local sec_options_obj = secure_boot_options_ser:get_obj(bios_obj.system_id)
+        if sec_options_obj then
+            sec_options_obj:update_cer_info_db(json.encode(bs_util.create_default_cer_json()))
+        end
+    end
     return bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value()
 end
 

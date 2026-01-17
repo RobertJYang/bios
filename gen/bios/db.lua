@@ -1,4 +1,4 @@
--- Copyright (c) 2025 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2026 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -90,6 +90,8 @@ local Col = require 'database.column'
 ---@class CertInfoTableTable: Table
 ---@field Id FieldBase
 ---@field CertificateExpired FieldBase
+---@field CertInfo FieldBase
+---@field CertHash FieldBase
 
 ---@class BiosConfigTableTable: Table
 ---@field Id FieldBase
@@ -252,7 +254,9 @@ function BiosDBDatabase.new(path, datas)
     obj.CertInfoTable = db:Table('t_cert_info', {
         Id = Col.TextField():cid(1):primary_key():persistence_key('protect_power_off'),
         CertificateExpired = Col.IntegerField():cid(2):persistence_key('protect_power_off'):null():max_length(8)
-            :default(0)
+            :default(0),
+        CertInfo = Col.TextField():cid(3):persistence_key('protect_power_off'):null(),
+        CertHash = Col.IntegerField():cid(4):persistence_key('protect_power_off'):null():max_length(32)
     }):create_if_not_exist(datas and datas['t_cert_info'])
     obj.BiosConfigTable = db:Table('t_bios_config_info', {
         Id = Col.TextField():cid(1):primary_key():persistence_key('protect_power_off'),

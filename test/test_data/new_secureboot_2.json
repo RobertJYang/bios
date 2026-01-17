@@ -1,0 +1,33 @@
+{
+    "SecureBoot": {
+        "SecureBootDataBases": {
+            "db": {
+                "Certificates": [
+                    {
+                        "Operation": "DeleteAllKeys",
+                        "Test": "Error"
+                    }
+                ]
+            },
+            "dbx": {
+                "Certificates": [
+                    {
+                        "Operation": "Add",
+                        "CertificateString": "",
+                        "Size": 10
+                    }
+                ]
+            }
+        }
+    },
+    "Boot": {
+        "Crl": [
+            {
+                "Operation": "Add",
+                "CertificateString": "",
+                "Size": 0
+            }
+        ],
+        "Certificates": []
+    }
+}

@@ -522,12 +522,11 @@ function app_bios:init_insure_action()
             pfr_ser:try_unlock_forever()
             local alarm_mgr = alarm_manager.get_instance()
             alarm_mgr:recover()
+            log:notice('[bios]power status is off, execute insure action successfully')
         end
     end)
     if not ok then
-        log:error('[bios]power status is off, execute insure action failed, err: %s', err)
-    else
-        log:notice('[bios]power status is off, execute insure action successfully')
+        log:error('[bios]execute insure action failed, err: %s', err)
     end
 end
 

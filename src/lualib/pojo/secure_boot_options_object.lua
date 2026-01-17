@@ -38,7 +38,8 @@ function secure_boot_options_object:ctor(db, sys_id, obj, position)
     self.cert_db_obj = get_secure_boot_options_table(db, sys_id)
     -- 当前只有一个证书过期告警属性，无需新建对象，不作额外处理
     self.secure_boot_options_obj = obj
-
+    self.cer_info_recover_flag = false
+    self.system_id = sys_id
     self.new_secureboot = bs_util.get_conf_path(sys_id, prop_def.NEW_SECUREBOOT_FILE)
     self.current_secureboot = bs_util.get_conf_path(sys_id, prop_def.CURRENT_SECUREBOOT_FILE)
 
@@ -100,6 +101,13 @@ function secure_boot_options_object:get_prop(prop)
     end
 
     return self.secure_boot_options_obj[prop]
+end
+
+function secure_boot_options_object:update_cer_info_db(cer_info)
+    self.cert_db_obj[prop_def.INTERACT_KEY_CERTIFICATE_INFO] = cer_info
+    self.cert_db_obj[prop_def.INTERACT_KEY_HASH_VALUE] = bs_util.scm3_string_hash(cer_info)
+    self.cert_db_obj:save()
+    log:notice("[bios] system %s update cerinfo sucess", self.system_id)
 end
 
 return secure_boot_options_object

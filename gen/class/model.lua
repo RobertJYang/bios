@@ -1,4 +1,4 @@
--- Copyright (c) 2025 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2026 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -1240,9 +1240,24 @@ local CertInfoTable = {
             ['usage'] = {'PoweroffPer'},
             ['default'] = 0,
             ['validator'] = cert_info_table_class_types.CertificateExpired
+        },
+        ['CertInfo'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['validator'] = cert_info_table_class_types.CertInfo
+        },
+        ['CertHash'] = {
+            ['baseType'] = 'U32',
+            ['usage'] = {'PoweroffPer'},
+            ['validator'] = cert_info_table_class_types.CertHash
         }
     },
-    ['default_props'] = {['Id'] = cert_info_table_class_types.Id.default[1], ['CertificateExpired'] = 0}
+    ['default_props'] = {
+        ['Id'] = cert_info_table_class_types.Id.default[1],
+        ['CertificateExpired'] = 0,
+        ['CertInfo'] = cert_info_table_class_types.CertInfo.default[1],
+        ['CertHash'] = cert_info_table_class_types.CertHash.default[1]
+    }
 }
 
 local BiosConfigTable = {
