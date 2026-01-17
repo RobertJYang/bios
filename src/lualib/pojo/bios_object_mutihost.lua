@@ -166,6 +166,8 @@ function bios_object:cache_cpu_info()
                 node_obj[prop_def.BIOS_SILK_JSON_SILK] = 'CPU' .. tostring(obj.PhysicalId)
                 node_obj[prop_def.CPU_DEVICE_LOCATOR] = obj.DeviceLocator
                 self.cpu_info_by_path[obj.path] = node_obj
+                log:notice("CPU silkinfo: PhysicalSocketId=%s, LogicalSocketId=%s, Silk=%s, DeviceLocator=%s", node_obj[prop_def.BIOS_SIKL_JSON_PHYSICAL_ID],
+                node_obj[prop_def.BIOS_SIKL_JSON_LOGICAL_ID], node_obj[prop_def.BIOS_SILK_JSON_SILK], node_obj[prop_def.CPU_DEVICE_LOCATOR])
             end
         end
     end)
@@ -176,7 +178,7 @@ function bios_object:handle_cpu_silk_config_add(path, props)
     if self.cpu_info_by_path[path] then
         return
     end
-    log:debug('[bios] need to add cache cpu info')
+    log:info('[bios] need to add cache cpu info, path is %s', path)
     if props.LogicalId and props.PhysicalId and path then
         local node_obj = {}
         node_obj[prop_def.BIOS_SIKL_JSON_PHYSICAL_ID] = props.PhysicalId:value()
@@ -184,6 +186,8 @@ function bios_object:handle_cpu_silk_config_add(path, props)
         node_obj[prop_def.BIOS_SILK_JSON_SILK] = 'CPU' .. tostring(props.PhysicalId:value())
         node_obj[prop_def.CPU_DEVICE_LOCATOR] = props.DeviceLocator:value()
         self.cpu_info_by_path[path] = node_obj
+        log:notice("CPU silkinfo: PhysicalSocketId=%s, LogicalSocketId=%s, Silk=%s, DeviceLocator=%s", node_obj[prop_def.BIOS_SIKL_JSON_PHYSICAL_ID],
+        node_obj[prop_def.BIOS_SIKL_JSON_LOGICAL_ID], node_obj[prop_def.BIOS_SILK_JSON_SILK], node_obj[prop_def.CPU_DEVICE_LOCATOR])
     end
 end
 
@@ -192,7 +196,7 @@ function bios_object:handle_cpu_silk_config_del(path)
     if not self.cpu_info_by_path[path] then
         return
     end
-    log:debug('[bios] need to delete cache cpu info')
+    log:notice('[bios] need to delete cache cpu info, path is %s', path)
     self.cpu_info_by_path[path] = nil
 end
 
@@ -229,11 +233,11 @@ function bios_object:handle_pcie_silk_config_change(values, path)
     local node_obj = object_service:get_object(obj_def.PCIE_DEVICE_SERVICE_NAME,
         path, obj_def.PCIE_ADDR_INFO_INTERFACE)
     if system_id == self.system_id then
-        log:debug('[bios] need to update cache pcie silk info')
+        log:info('[bios] need to update cache pcie silk info, path is %s', path)
         self.pcie_info_by_path[path] = node_obj
     end
     if system_id == prop_def.DEFAULT_SYSTEM_ID then
-        log:debug('[bios] need to update cache sas silk info')
+        log:info('[bios] need to update cache sas silk info, path is %s', path)
         self.sas_info_by_path[path] = node_obj
     end
 end
@@ -242,13 +246,13 @@ function bios_object:handle_pcie_silk_config_del(path)
     local system_id = tonumber(string.match(path, '/bmc/kepler/Systems/(%d+)/PCIeDevices/PcieAddrInfo'))
     if system_id == self.system_id then
         if self.pcie_info_by_path[path] then
-            log:debug('[bios] need to delete cache pcie silk info')
+            log:info('[bios] need to delete cache pcie silk info, path is %s', path)
             self.pcie_info_by_path[path] = nil
         end
     end
     if system_id == prop_def.DEFAULT_SYSTEM_ID then
         if self.sas_info_by_path[path] then
-            log:debug('[bios] need to delete cache sas silk info')
+            log:info('[bios] need to delete cache sas silk info, path is %s', path)
             self.sas_info_by_path[path] = nil
         end
     end
@@ -258,13 +262,13 @@ function bios_object:handle_pcie_silk_config_add(path, node_obj)
     local system_id = tonumber(string.match(path, '/bmc/kepler/Systems/(%d+)/PCIeDevices/PcieAddrInfo'))
     if system_id == self.system_id then
         if self.pcie_info_by_path[path] == nil then
-            log:debug('[bios] need to add cache pcie silk info')
+            log:info('[bios] need to add cache pcie silk info, path is %s', path)
             self.pcie_info_by_path[path] = node_obj
         end
     end
     if system_id == prop_def.DEFAULT_SYSTEM_ID then
         if self.sas_info_by_path[path] == nil then
-            log:debug('[bios] need to update cache sas silk info')
+            log:info('[bios] need to update cache sas silk info, path is %s', path)
             self.sas_info_by_path[path] = node_obj
         end
     end

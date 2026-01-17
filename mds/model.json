@@ -900,6 +900,18 @@
                     "PoweroffPer"
                 ],
                 "default": 0
+            },
+            "CertInfo": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ]
+            },
+            "CertHash": {
+                "baseType": "U32",
+                "usage": [
+                    "PoweroffPer"
+                ]
             }
         }
     },

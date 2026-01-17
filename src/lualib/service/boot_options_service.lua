@@ -572,36 +572,12 @@ local function makeup_import_item(cert_string, cert_type)
     return target
 end
 
--- 创建默认的json模板，用于全量写到文件中
-local function create_default_json_template()
-    local database_db_obj = {}
-    local database_dbx_obj = {}
-    local database_obj = {}
-    local secureboot_obj = {}
-    -- 创建secureboot空对象
-    database_db_obj[prop_def.INTERACT_KEY_CERTIFICATES] = {}
-    database_dbx_obj[prop_def.INTERACT_KEY_CERTIFICATES] = {}
-    database_obj[prop_def.INTERACT_KEY_SECUREBOOT_DB] = database_db_obj
-    database_obj[prop_def.INTERACT_KEY_SECUREBOOT_DBX] = database_dbx_obj
-    secureboot_obj[prop_def.INTERACT_KEY_SECUREBOOT_DATABASES] = database_obj
-    -- 创建boot空对象
-    local boot_obj = {}
-    boot_obj[prop_def.INTERACT_KEY_CERTIFICATES] = {}
-    boot_obj[prop_def.INTERACT_KEY_CRL] = {}
-    -- 合并secureboot和boot对象
-    local file_obj = {}
-    file_obj[prop_def.INTERACT_KEY_SECUREBOOT] = secureboot_obj
-    file_obj[prop_def.INTERACT_KEY_BOOT] = boot_obj
-
-    return file_obj
-end
-
 -- 将待导入的证书文本写入到json文件中,type区分写入的区域
-local function import_to_file(path, json_obj, type)
+local function import_to_file(path, json_obj, type, sec_obj)
     local E_OK = 1
     local file_json = {}
     if bs_util.is_file_exist(path) == false or vos.get_file_length(path) == 0 then
-        file_json = create_default_json_template()
+        file_json = bs_util.create_default_cer_json()
     else
         file_json = bs_util.get_file_json(path)
     end
@@ -612,13 +588,23 @@ local function import_to_file(path, json_obj, type)
         return prop_def.SECUREBOOT_METHOD_IMPORT_LIMIT
     end
     table.insert(file_json[prop_def.INTERACT_KEY_BOOT][type], json_obj)
-    if bs_util.write_file_data(path, json.encode(file_json)) ~= E_OK then
+    local file_data = json.encode(file_json)
+    if bs_util.write_file_data(path, file_data) ~= E_OK then
         return prop_def.SECUREBOOT_METHOD_ERR
     end
     utils_core.chmod_s(path, utils.S_IRUSR | utils.S_IWUSR)
+    sec_obj:update_cer_info_db(file_data)
+
     return prop_def.SECUREBOOT_METHOD_OK
 end
 
+local function get_secure_boot_obj(system_id)
+    local secure_boot_options_ser = bios_factory.get_service('secure_boot_options_service')
+    if not secure_boot_options_ser then
+        return nil
+    end
+    return secure_boot_options_ser:get_obj(system_id)
+end
 -- Http证书相关接口
 function boot_options_service:import_boot_certificate(ctx, cert_string, cert_type, system_id)
     local ret = check_bios_startup_state(system_id)
@@ -638,7 +624,7 @@ function boot_options_service:import_boot_certificate(ctx, cert_string, cert_typ
     end
     local added_json = makeup_import_item(cert_string, cert_type)
     ret = import_to_file(boot_option_obj:get_path('new_secureboot_file'),
-        added_json, prop_def.INTERACT_KEY_CERTIFICATES)
+        added_json, prop_def.INTERACT_KEY_CERTIFICATES, get_secure_boot_obj(system_id))
     if ret ~= prop_def.SECUREBOOT_METHOD_OK then
         bs_util.record_operation(ctx, system_id, "Import BIOS Boot cert failed")
         error_process(ret)
@@ -655,11 +641,11 @@ local function makeup_reset_item(creset_type)
 end
 
 -- 将待生效的重置动作记录到json文件中,并删除待导入证书,type区分操作的区域
-local function reset_to_file(path, json_obj, type)
+local function reset_to_file(path, json_obj, type, sec_obj)
     local E_OK = 1
     local file_json = {}
     if bs_util.is_file_exist(path) == false or vos.get_file_length(path) == 0 or vos.get_file_length(path) == 1 then
-        file_json = create_default_json_template()
+        file_json = bs_util.create_default_cer_json()
     else
         file_json = bs_util.get_file_json(path)
     end
@@ -668,9 +654,12 @@ local function reset_to_file(path, json_obj, type)
     end
     file_json[prop_def.INTERACT_KEY_BOOT][type] = {}
     table.insert(file_json[prop_def.INTERACT_KEY_BOOT][type], json_obj)
-    if bs_util.write_file_data(path, json.encode(file_json)) ~= E_OK then
+    local file_data = json.encode(file_json)
+    if bs_util.write_file_data(path, file_data) ~= E_OK then
         return prop_def.SECUREBOOT_METHOD_ERR
     end
+    sec_obj:update_cer_info_db(file_data)
+
     utils_core.chmod_s(path, utils.S_IRUSR | utils.S_IWUSR)
     return prop_def.SECUREBOOT_METHOD_OK
 end
@@ -688,7 +677,7 @@ function boot_options_service:reset_boot_certificate(ctx, reset_type, system_id)
     end
     local added_json = makeup_reset_item(reset_type)
     ret = reset_to_file(boot_option_obj:get_path('new_secureboot_file'),
-        added_json, prop_def.INTERACT_KEY_CERTIFICATES)
+        added_json, prop_def.INTERACT_KEY_CERTIFICATES, get_secure_boot_obj(system_id))
     if ret ~= prop_def.SECUREBOOT_METHOD_OK then
         bs_util.record_operation(ctx, system_id, "Reset BIOS Boot cert failed")
         error_process(ret)
@@ -726,7 +715,7 @@ function boot_options_service:import_boot_crl(ctx, cert_string, cert_type, syste
     end
     local added_json = makeup_import_item(cert_string, cert_type)
     ret = import_to_file(boot_option_obj:get_path('new_secureboot_file'),
-        added_json, prop_def.INTERACT_KEY_CRL)
+        added_json, prop_def.INTERACT_KEY_CRL, get_secure_boot_obj(system_id))
     if ret ~= prop_def.SECUREBOOT_METHOD_OK then
         bs_util.record_operation(ctx, system_id, "Import BIOS Boot crl failed")
         error_process(ret)
@@ -749,7 +738,7 @@ function boot_options_service:reset_boot_crl(ctx, reset_type, system_id)
     end
     local added_json = makeup_reset_item(reset_type)
     ret = reset_to_file(boot_option_obj:get_path('new_secureboot_file'),
-        added_json, prop_def.INTERACT_KEY_CRL)
+        added_json, prop_def.INTERACT_KEY_CRL, get_secure_boot_obj(system_id))
     if ret ~= prop_def.SECUREBOOT_METHOD_OK then
         bs_util.record_operation(ctx, system_id, "Reset BIOS Boot crl failed")
         error_process(ret)

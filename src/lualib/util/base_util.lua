@@ -632,4 +632,40 @@ function base_util.record_operation(ctx, system_id, msg)
     end
 end
 
+function base_util.scm3_string_hash(str)
+    if type(str) ~= "string" then
+        return nil
+    end
+    local hash = 0
+    local prime = 31
+    for i = 1, #str do
+        hash = (hash * prime + string.byte(str, i)) % 0xFFFFFFFF
+    end
+    return hash
+end
+
+-- 创建默认的json模板，用于全量写到文件中
+function base_util.create_default_cer_json()
+    local database_db_obj = {}
+    local database_dbx_obj = {}
+    local database_obj = {}
+    local secureboot_obj = {}
+    -- 创建secureboot空对象
+    database_db_obj[prop_def.INTERACT_KEY_CERTIFICATES] = {}
+    database_dbx_obj[prop_def.INTERACT_KEY_CERTIFICATES] = {}
+    database_obj[prop_def.INTERACT_KEY_SECUREBOOT_DB] = database_db_obj
+    database_obj[prop_def.INTERACT_KEY_SECUREBOOT_DBX] = database_dbx_obj
+    secureboot_obj[prop_def.INTERACT_KEY_SECUREBOOT_DATABASES] = database_obj
+    -- 创建boot空对象
+    local boot_obj = {}
+    boot_obj[prop_def.INTERACT_KEY_CERTIFICATES] = {}
+    boot_obj[prop_def.INTERACT_KEY_CRL] = {}
+    -- 合并secureboot和boot对象
+    local file_obj = {}
+    file_obj[prop_def.INTERACT_KEY_SECUREBOOT] = secureboot_obj
+    file_obj[prop_def.INTERACT_KEY_BOOT] = boot_obj
+
+    return file_obj
+end
+
 return base_util

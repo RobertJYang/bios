@@ -50,6 +50,7 @@ local prop_method_app = require 'macros.property_method_app'
 local clsmgmt = require 'mc.class_mgnt'
 local org_freedesktop_dbus = require 'sd_bus.org_freedesktop_dbus'
 local table_cache = require 'mc.table_cache'
+local cert_core = require 'certificate.core'
 local tbl_cache = table_cache.new()
 
 local class = require 'mc.class'
@@ -967,7 +968,7 @@ local function check_pcie_card_silk(obj, system_id, multihost_card_config)
     if not pcie_type_string then -- 只生成NVMe、PCIe、OCP设备的丝印信息
         return
     end
-    
+
     if pcie_type_string == prop_def.COMPONENT_PCIE_STR and obj[obj_def.PCIE_ADDR_INFO_SLOT_TYPE]:value() == 'OEM' then
         return
     end
@@ -1161,6 +1162,98 @@ local function get_rd_prepare_resp(string_len)
     return resp
 end
 
+local function check_import_crl_string(cert_string)
+    if string.len(cert_string) > prop_def.CERT_MAX_SIZE then
+        return prop_def.SECUREBOOT_METHOD_STRING_TOO_LONG
+    end
+    local ret = cert_core.verify_pem_crl(cert_string)
+    if ret == -1 then
+        log:error("invalid crl format")
+        return prop_def.SECUREBOOT_METHOD_PEM_FORMAT_ERR
+    end
+    return prop_def.SECUREBOOT_METHOD_OK
+end
+
+local function check_import_cert_string(cert_string)
+    if string.len(cert_string) > prop_def.CERT_MAX_SIZE then
+        return prop_def.SECUREBOOT_METHOD_STRING_TOO_LONG
+    end
+
+    local ok, info = pcall(function()
+        return cert_core.get_cert_info_from_mem(cert_string)
+    end)
+    if not ok then
+        log:error("invalid certificate format")
+        return prop_def.SECUREBOOT_METHOD_PEM_FORMAT_ERR
+    end
+    local not_after = info['ValidNotAfter']
+    local not_before = info['ValidNotBefore']
+    local now = os.time()
+    if not_after < now or not_before > now then
+        log:error("certificate expired")
+        return prop_def.SECUREBOOT_METHOD_EXPIRED_CERT
+    end
+    return prop_def.SECUREBOOT_METHOD_OK
+end
+
+local function check_one_cer(cer_info, check_cert_string_mode)
+    if get_obj_counts(cer_info) ~= 4 or cer_info[prop_def.INTERACT_KEY_CERTIFICATE_TYPE] ~= "PEM" or
+ 	    not cer_info[prop_def.INTERACT_KEY_CERTIFICATE_STRING] or not cer_info[prop_def.INTERACT_KEY_SIZE] then
+            return prop_def.SECUREBOOT_METHOD_ERR
+    end
+
+    if #cer_info[prop_def.INTERACT_KEY_CERTIFICATE_STRING] ~= cer_info[prop_def.INTERACT_KEY_SIZE] then
+        return  prop_def.SECUREBOOT_METHOD_ERR
+    end
+
+    if check_cert_string_mode == prop_def.INTERACT_KEY_CERTIFICATES then
+        return check_import_cert_string(cer_info[prop_def.INTERACT_KEY_CERTIFICATE_STRING])
+    elseif check_cert_string_mode == prop_def.INTERACT_KEY_CRL then
+        return check_import_crl_string(cer_info[prop_def.INTERACT_KEY_CERTIFICATE_STRING])
+    end
+end
+
+local function verify_cer_format(cers_info, obj, check_cert_string_mode)
+    if not cers_info or obj.cer_info_recover_flag then
+        return
+    end
+    for _, cer_info in pairs(cers_info) do
+        if cer_info[prop_def.INTERACT_KEY_OPERATION] == prop_def.CERT_OPERATION_ADD then
+            local ret = check_one_cer(cer_info, check_cert_string_mode)
+            if ret == prop_def.SECUREBOOT_METHOD_OK then
+                goto continue
+            end
+        elseif cer_info[prop_def.INTERACT_KEY_OPERATION] == prop_def.CERT_OPERATION_DELETE or
+            cer_info[prop_def.INTERACT_KEY_OPERATION] == prop_def.CERT_OPERATION_RESET then
+            if get_obj_counts(cer_info) == 1 then
+                goto continue
+            end
+        end
+        obj.cer_info_recover_flag = true
+        break
+        ::continue::
+    end
+end
+
+local function verify_secure_boot_file(cer_data, obj)
+    if #cer_data == 0 or not obj then
+        return
+    end
+    obj.cer_info_recover_flag = false
+    local ok = pcall(function ()
+        local cer_json = json.decode(cer_data)
+        verify_cer_format(cer_json[prop_def.INTERACT_KEY_SECUREBOOT][prop_def.INTERACT_KEY_SECUREBOOT_DATABASES]
+            [prop_def.INTERACT_KEY_SECUREBOOT_DB][prop_def.INTERACT_KEY_CERTIFICATES], obj, prop_def.INTERACT_KEY_CERTIFICATES)
+        verify_cer_format(cer_json[prop_def.INTERACT_KEY_SECUREBOOT][prop_def.INTERACT_KEY_SECUREBOOT_DATABASES]
+            [prop_def.INTERACT_KEY_SECUREBOOT_DBX][prop_def.INTERACT_KEY_CERTIFICATES], obj, prop_def.INTERACT_KEY_CERTIFICATES)
+        verify_cer_format(cer_json[prop_def.INTERACT_KEY_BOOT][prop_def.INTERACT_KEY_CERTIFICATES], obj, prop_def.INTERACT_KEY_CERTIFICATES)
+        verify_cer_format(cer_json[prop_def.INTERACT_KEY_BOOT][prop_def.INTERACT_KEY_CRL], obj, prop_def.INTERACT_KEY_CRL)
+    end)
+    if not ok then
+        obj.cer_info_recover_flag = true
+    end
+end
+
 local function read_file_prepare(file_selector, file_path, data_opt)
     if not file_path or file_path == '' then
         log:error('read_file_prepare: file path is invalid.')
@@ -1183,14 +1276,51 @@ local function read_file_prepare(file_selector, file_path, data_opt)
     return bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value()
 end
 
-function bios_service:prepare_secure_file(data_opt, obj)
-    local completion_code = read_file_prepare(0, obj:get_prop('SecureBootNewFile'),
-        data_opt)
-    local resp = get_rd_prepare_resp(data_opt:get_len())
-    if completion_code ~= bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value() then
-        resp = ''
+local function get_secure_file(obj)
+    local file, err = file_sec.open_s(obj:get_prop('SecureBootNewFile'), 'rb')
+    if not file then
+        log:error('[bios] system %s read_file_prepare: open new_secure_boot file failed. err: %s', obj.system_id, err)
+        return bios_enum.BiosErrCode.BIOS_ERR_FM_FAIL:value(), nil
     end
-    log:notice('[bios] read file: start read new secureboot file.')
+    local new_secureboot_data = file:read('*a')
+    file:close()
+    if new_secureboot_data == nil then
+        log:error('[bios] system %s read_file_prepare: file string is null.', obj.system_id)
+        return bios_enum.BiosErrCode.BIOS_ERR_FM_FAIL:value(), nil
+    end
+    local secure_boot_options_ser = bios_factory.get_service('secure_boot_options_service')
+    local new_secureboot_bak_data, sec_options_obj
+    if not secure_boot_options_ser then
+        log:error('[bios] system %s secure_boot_options_service is nil', obj.system_id)
+    else
+        sec_options_obj = secure_boot_options_ser:get_obj(obj.system_id)
+        if sec_options_obj and sec_options_obj.cert_db_obj then
+            new_secureboot_bak_data = sec_options_obj.cert_db_obj[prop_def.INTERACT_KEY_CERTIFICATE_INFO]
+        end
+    end
+    log:notice("[bios] system %s start verify SecureBootNewFile", obj.system_id)
+    verify_secure_boot_file(new_secureboot_data, sec_options_obj)
+
+    if sec_options_obj and sec_options_obj.cer_info_recover_flag and new_secureboot_bak_data then
+        log:notice("[bios] system %s SecureBootNewFile format is wrong, report backup certinfo to bios", obj.system_id)
+        return bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value(), new_secureboot_bak_data
+    end
+    if not sec_options_obj or not sec_options_obj.cer_info_recover_flag or not new_secureboot_bak_data then
+        log:notice("[bios] system %s SecureBootNewFile is correct or certificate backup is bull, report raw file to bios", obj.system_id)
+        return bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value(), new_secureboot_data
+    end
+end
+
+function bios_service:prepare_secure_file(data_opt, obj)
+    local completion_code, new_secureboot_data = get_secure_file(obj)
+    if completion_code ~= bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value() then
+        return msg.ReadFileFromBmcRsp.new(completion_code, self:get_manu_id(), '')
+    end
+    data_opt:set_buf(new_secureboot_data)
+    data_opt:set_len(#new_secureboot_data)
+    data_opt:set_offset(0)
+    local resp = get_rd_prepare_resp(data_opt:get_len())
+    log:notice('[bios] system %s start report new secureboot file.', obj.system_id)
     return msg.ReadFileFromBmcRsp.new(completion_code, self:get_manu_id(), resp)
 end
 

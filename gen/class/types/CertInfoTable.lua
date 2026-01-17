@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2026 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -11,6 +11,98 @@ local validate = require 'mc.validate'
 local utils = require 'mc.utils'
 
 local MCertInfoTable = {}
+
+---@class MCertInfoTable.CertHash
+---@field CertHash integer
+local TCertHash = {}
+TCertHash.__index = TCertHash
+TCertHash.group = {}
+
+local function TCertHash_from_obj(obj)
+    return setmetatable(obj, TCertHash)
+end
+
+function TCertHash.new(CertHash)
+    return TCertHash_from_obj({CertHash = CertHash})
+end
+---@param obj MCertInfoTable.CertHash
+function TCertHash:init_from_obj(obj)
+    self.CertHash = obj.CertHash
+end
+
+function TCertHash:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TCertHash.group)
+end
+
+TCertHash.from_obj = TCertHash_from_obj
+
+TCertHash.proto_property = {'CertHash'}
+
+TCertHash.default = {0}
+
+TCertHash.struct = {{name = 'CertHash', is_array = false, struct = nil}}
+
+function TCertHash:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'CertHash', self.CertHash, 'uint32', false, errs, need_convert)
+
+    TCertHash:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TCertHash.proto_property, errs, need_convert)
+    return self
+end
+
+function TCertHash:unpack(_)
+    return self.CertHash
+end
+
+MCertInfoTable.CertHash = TCertHash
+
+---@class MCertInfoTable.CertInfo
+---@field CertInfo string
+local TCertInfo = {}
+TCertInfo.__index = TCertInfo
+TCertInfo.group = {}
+
+local function TCertInfo_from_obj(obj)
+    return setmetatable(obj, TCertInfo)
+end
+
+function TCertInfo.new(CertInfo)
+    return TCertInfo_from_obj({CertInfo = CertInfo})
+end
+---@param obj MCertInfoTable.CertInfo
+function TCertInfo:init_from_obj(obj)
+    self.CertInfo = obj.CertInfo
+end
+
+function TCertInfo:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TCertInfo.group)
+end
+
+TCertInfo.from_obj = TCertInfo_from_obj
+
+TCertInfo.proto_property = {'CertInfo'}
+
+TCertInfo.default = {''}
+
+TCertInfo.struct = {{name = 'CertInfo', is_array = false, struct = nil}}
+
+function TCertInfo:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'CertInfo', self.CertInfo, 'string', false, errs, need_convert)
+
+    TCertInfo:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TCertInfo.proto_property, errs, need_convert)
+    return self
+end
+
+function TCertInfo:unpack(_)
+    return self.CertInfo
+end
+
+MCertInfoTable.CertInfo = TCertInfo
 
 ---@class MCertInfoTable.CertificateExpired
 ---@field CertificateExpired integer

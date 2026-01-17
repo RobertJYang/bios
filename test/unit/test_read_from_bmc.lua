@@ -18,6 +18,10 @@ local lu = require 'luaunit'
 local open_db = require 'bios.db'
 local utils = require 'mc.utils'
 local client = require 'bios.client'
+local cert_core = require 'certificate.core'
+local secure_boot_options_service = require 'service.secure_boot_options_service'
+local secure_boot_options_obj = require 'pojo.secure_boot_options_object'
+local bios_factory = require 'factory.bios_factory'
 local project_dir = os.getenv('PROJECT_DIR')
 
 local test_common = require 'test_common.utils'
@@ -311,4 +315,75 @@ function TestReadFromBmc:test_get_rd_finish_resp()
     lu.assertNotIsNil(req)
     lu.assertEquals(req.Reserved, prop_def.BIOS_FILE_NO_MORE_DATA)
     lu.assertEquals(req.CheckSum, 0xFF)
+end
+
+function TestReadFromBmc:test_prepare_secure_file()
+    local verify_pem_crl = cert_core.verify_pem_crl
+    local get_cert_info_from_mem = cert_core.get_cert_info_from_mem
+    cert_core.verify_pem_crl = function ()
+        return 0
+    end
+    cert_core.get_cert_info_from_mem = function ()
+        local info = {}
+        info['ValidNotAfter'] = os.time() - 36000
+        info['ValidNotBefore'] = os.time() - 36000
+        return info
+    end
+    local obj = {}
+    obj.system_id = 1
+    obj.get_prop = function ()
+        return project_dir .. '/test/test_data/new_secureboot_1.json'
+    end
+    local secure_boot_ser = secure_boot_options_service.get_instance(construct_db())
+    local secure_boot_obj = secure_boot_options_obj.new(secure_boot_ser.db, 1, obj)
+    local get_service_mock = bios_factory.get_service
+    bios_factory.get_service = function ()
+        return secure_boot_ser
+    end
+    secure_boot_ser.obj_collection[1] = secure_boot_obj
+    local bios_ser = bios_service.get_instance()
+    local buf = file_object.new()
+
+    local rsp = bios_ser:prepare_secure_file(buf, obj)
+    lu.assertEquals(rsp.CompletionCode, bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value())
+
+    cert_core.get_cert_info_from_mem = function ()
+        error("test")
+    end
+    cert_core.verify_pem_crl = function ()
+        return -1
+    end
+    rsp = bios_ser:prepare_secure_file(buf, obj)
+    lu.assertEquals(rsp.CompletionCode, bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value())
+
+    cert_core.get_cert_info_from_mem = function ()
+        local info = {}
+        info['ValidNotAfter'] = os.time() + 36000
+        info['ValidNotBefore'] = os.time() - 36000
+        return info
+    end
+    rsp = bios_ser:prepare_secure_file(buf, obj)
+    lu.assertEquals(rsp.CompletionCode, bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value())
+
+    obj.get_prop = function ()
+        return project_dir .. '/test/test_data/new_secureboot_2.json'
+    end
+    rsp = bios_ser:prepare_secure_file(buf, obj)
+    lu.assertEquals(rsp.CompletionCode, bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value())
+
+    obj.get_prop = function ()
+        return project_dir .. '/test/test_data/no_exist.json'
+    end
+    rsp = bios_ser:prepare_secure_file(buf, obj)
+    lu.assertEquals(rsp.CompletionCode, bios_enum.BiosErrCode.BIOS_ERR_FM_FAIL:value())
+
+    bios_factory.get_service = function ()
+        return nil
+    end
+    rsp = bios_ser:prepare_secure_file(buf, obj)
+    lu.assertEquals(rsp.CompletionCode, bios_enum.BiosErrCode.BIOS_ERR_FM_FAIL:value())
+
+    bios_factory.get_service = get_service_mock
+    cert_core.verify_pem_crl = verify_pem_crl
+    cert_core.get_cert_info_from_mem = get_cert_info_from_mem
 end

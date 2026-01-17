@@ -19,7 +19,8 @@ local pro_global = require 'macros.property_global'
 local struct = require 'pojo.struct_def'
 local open_db = require 'bios.db'
 local json = require "cjson"
-
+local secure_boot_options_service = require 'service.secure_boot_options_service'
+local secure_boot_options_object = require 'pojo.secure_boot_options_object'
 local test_common = require 'test_common.utils'
 local bus = test_common.dbus_launch('../.dbus', nil, true)
 
@@ -562,8 +563,21 @@ function TestBiosWriteData:test_bios_write_finish_CURRENT_SECUREBOOT()
         Srcdata = src_data
     }
     local obj = bios_ser:get_obj(1)
+    local update_cer_info_db_mock = bs_util.update_cer_info_db
+    local get_service_mock = bios_factory.get_service
+    local secure_ser = secure_boot_options_service.get_instance(construct_db())
+    secure_ser.obj_collection[1] = secure_boot_options_object.new(secure_ser.db, 1, obj, nil)
+    bios_factory.get_service = function (_)
+        return secure_ser
+    end
+
+    bs_util.update_cer_info_db = function ()
+        return
+    end
     local data = bios_ser:bios_write_finish(req, construct_ctx(), obj)
     assert(data ~= nil)
     assert(data.CompletionCode == bios_enum.BiosErrCode.BIOS_ERR_NORMALLY:value())
     assert(data.ManufactureId == 0x0007DB)
+    bs_util.update_cer_info_db = update_cer_info_db_mock
+    bios_factory.get_service = get_service_mock
 end
