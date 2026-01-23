@@ -95,7 +95,9 @@ function firmware:register_fw_info()
                 {Id = bios_info.Id, Name = bios_info.Name, Version = bios_info.Version, BuildNum = bios_info.BuildNum,
                 ReleaseDate = bios_info.ReleaseDate, LowestSupportedVersion = bios_info.LowestSupportedVersion,
                 SoftwareId = bios_info.SoftwareId, Manufacturer = bios_info.Manufacturer,
-                Location = bios_info.Location, State = 'Enabled', Severity = 'Informational'},
+                Location = bios_info.Location, State = 'Enabled', Severity = 'Informational', StageSupported = 'true',
+                RelatedItem = '/redfish/v1/Systems/' .. self.sysid .. '/Bios',
+                ComponentID = '2', SubComponentID = '130', FirmwareType = 'Bios', TargetUIDs = ''},
                 bios_info.Updateable, bios_info.Capability, 20) -- bios固件包需预留20MB的tmp空间
             if not ok then
                 retries = retries + 1
@@ -143,7 +145,7 @@ function firmware:create_teeos_db_info()
 end
 
 function firmware:register_teeos_info()
-    -- 注册BIOS固件信息到资源树
+    -- 注册Teeos固件信息到资源树
     skynet.fork_once(function()
         local bios_info = self:create_teeos_db_info()
         if not bios_info then
@@ -157,7 +159,8 @@ function firmware:register_teeos_info()
                 {Id = bios_info.Id, Name = bios_info.Name, Version = bios_info.Version, BuildNum = bios_info.BuildNum,
                 ReleaseDate = bios_info.ReleaseDate, LowestSupportedVersion = bios_info.LowestSupportedVersion,
                 SoftwareId = bios_info.SoftwareId, Manufacturer = bios_info.Manufacturer,
-                Location = bios_info.Location, State = 'Enabled', Severity = 'Informational'},
+                Location = bios_info.Location, State = 'Enabled', Severity = 'Informational', StageSupported = 'false',
+                RelatedItem = '', ComponentID = '2', SubComponentID = '131', FirmwareType = 'Teeos', TargetUIDs = ''},
                 bios_info.Updateable, bios_info.Capability, 20) -- bios固件包需预留20MB的tmp空间
             if not ok then
                 retries = retries + 1

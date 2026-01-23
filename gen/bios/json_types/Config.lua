@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2026 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -399,7 +399,8 @@ Config.interface = mdb.register_interface('bmc.kepler.Managers.TPCM.Config', {
     TrustedCenterServerAddr = {'s', {['emitsChangedSignal'] = 'true'}, false, nil},
     MeasureEnable = {'b', {['emitsChangedSignal'] = 'true'}, false, nil},
     MeasureControlPolicy = {'b', {['emitsChangedSignal'] = 'true'}, false, nil},
-    vTPCMSupported = {'b', {['emitsChangedSignal'] = 'false'}, true, nil}
+    vTPCMSupported = {'b', {['emitsChangedSignal'] = 'false'}, true, nil},
+    ComponentMeasurementPolicy = {'y', {['emitsChangedSignal'] = 'true'}, false, nil}
 }, {
     RefreshBIOSDigest = {'a{ss}', 'y', TRefreshBIOSDigestReq, TRefreshBIOSDigestRsp},
     GetTsbLicense = {'a{ss}', 'us', TGetTsbLicenseReq, TGetTsbLicenseRsp},

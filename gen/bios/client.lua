@@ -1,4 +1,4 @@
--- Copyright (c) 2025 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2026 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -971,6 +971,42 @@ function bios_client:PUpdateServiceUpdateServiceParseFirmwarePackage(ctx, FilePa
     end)
 end
 
+---@param FirmwareIds string[]
+---@return UpdateService.ActiveStagedFirmwaresRsp
+function bios_client:UpdateServiceUpdateServiceActiveStagedFirmwares(ctx, FirmwareIds)
+    local req = UpdateService.ActiveStagedFirmwaresReq.new(FirmwareIds):validate()
+    local obj = self:GetUpdateServiceUpdateServiceObject()
+
+    return UpdateService.ActiveStagedFirmwaresRsp.new(obj:ActiveStagedFirmwares(ctx, req:unpack(true)))
+end
+
+function bios_client:PUpdateServiceUpdateServiceActiveStagedFirmwares(ctx, FirmwareIds)
+    return pcall(function()
+        local req = UpdateService.ActiveStagedFirmwaresReq.new(FirmwareIds):validate()
+        local obj = self:GetUpdateServiceUpdateServiceObject()
+
+        return UpdateService.ActiveStagedFirmwaresRsp.new(obj:ActiveStagedFirmwares(ctx, req:unpack(true)))
+    end)
+end
+
+---@param FirmwareIds string[]
+---@return UpdateService.DiscardStagedFirmwaresRsp
+function bios_client:UpdateServiceUpdateServiceDiscardStagedFirmwares(ctx, FirmwareIds)
+    local req = UpdateService.DiscardStagedFirmwaresReq.new(FirmwareIds):validate()
+    local obj = self:GetUpdateServiceUpdateServiceObject()
+
+    return UpdateService.DiscardStagedFirmwaresRsp.new(obj:DiscardStagedFirmwares(ctx, req:unpack(true)))
+end
+
+function bios_client:PUpdateServiceUpdateServiceDiscardStagedFirmwares(ctx, FirmwareIds)
+    return pcall(function()
+        local req = UpdateService.DiscardStagedFirmwaresReq.new(FirmwareIds):validate()
+        local obj = self:GetUpdateServiceUpdateServiceObject()
+
+        return UpdateService.DiscardStagedFirmwaresRsp.new(obj:DiscardStagedFirmwares(ctx, req:unpack(true)))
+    end)
+end
+
 ---@param FirmwareInfoTable FirmwareInventory.Object
 ---@param Updateable boolean
 ---@param Capability integer
@@ -1025,6 +1061,24 @@ function bios_client:PFirmwareInventoryFirmwareInventoryGetAllFirmwareInfo(ctx)
         local obj = self:GetFirmwareInventoryFirmwareInventoryObject()
 
         return FirmwareInventory.GetAllFirmwareInfoRsp.new(obj:GetAllFirmwareInfo(ctx))
+    end)
+end
+
+---@param Options FirmwareInventory.Object
+---@return FirmwareInventory.GetFirmwareListRsp
+function bios_client:FirmwareInventoryFirmwareInventoryGetFirmwareList(ctx, Options)
+    local req = FirmwareInventory.GetFirmwareListReq.new(Options):validate()
+    local obj = self:GetFirmwareInventoryFirmwareInventoryObject()
+
+    return FirmwareInventory.GetFirmwareListRsp.new(obj:GetFirmwareList(ctx, req:unpack(true)))
+end
+
+function bios_client:PFirmwareInventoryFirmwareInventoryGetFirmwareList(ctx, Options)
+    return pcall(function()
+        local req = FirmwareInventory.GetFirmwareListReq.new(Options):validate()
+        local obj = self:GetFirmwareInventoryFirmwareInventoryObject()
+
+        return FirmwareInventory.GetFirmwareListRsp.new(obj:GetFirmwareList(ctx, req:unpack(true)))
     end)
 end
 
