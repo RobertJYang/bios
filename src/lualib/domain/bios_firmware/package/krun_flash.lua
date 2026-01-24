@@ -39,7 +39,8 @@ function KrunFlash:ctor(bus, db, local_db, obj)
     self.Id = obj.Id
     self.UId = obj.UId
     self.Name = obj.Name
-    self.firmware = krun_firmware.new(bus, db, self.Id)
+    self.RelatedSystems = obj.RelatedSystems
+    self.firmware = krun_firmware.new(bus, db, self.Id, self.UId, self.RelatedSystems)
     local db_info = select_info_db(local_db, self.Id)
     self.db_info = db_info
     self.Version = db_info.Version
@@ -47,7 +48,6 @@ function KrunFlash:ctor(bus, db, local_db, obj)
     self.Period = bios_enum.PackagePeriod.Period3
     -- 缓存包路径
     self.CachePath = bs_util.get_krun_cached_path(self.Id)
-    self.RelatedSystems = obj.RelatedSystems
 end
 
 function KrunFlash:check_uid_suitable(uid_list)

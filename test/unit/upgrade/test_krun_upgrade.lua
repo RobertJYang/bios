@@ -317,7 +317,7 @@ function TestKrunUpgrade:test_firmware_krun_version()
     mdb.get_cached_object = function ()
         return mdb_obj
     end
-    local krun_fw = krun_firmware.new({}, construct_db(), 2)
+    local krun_fw = krun_firmware.new({}, construct_db(), 2, '', {1, 2})
     krun_fw:update_krun_version('2.34')
     lu.assertEquals(mdb_obj.Version, '2.34')
     mdb.get_cached_object = get_cached_object

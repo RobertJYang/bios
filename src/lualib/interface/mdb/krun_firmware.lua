@@ -27,10 +27,12 @@ local function get_firmware_path(path, id)
     return path .. id
 end
 
-function krun_firmware:ctor(bus, db, id)
+function krun_firmware:ctor(bus, db, id, uid, related_systems)
     self.bus = bus
     self.db = db
     self.id = id
+    self.uid = uid
+    self.related_systems = related_systems
     self.krun_path = get_firmware_path(KRUN_PATH, id)
 end
 
@@ -77,6 +79,13 @@ function krun_firmware:register_krun_info()
         log:error('get Krun info failed')
         return
     end
+    local related_items = ''
+    for _, sys_id in pairs(self.related_systems) do
+        if related_items ~= '' then
+            related_items = related_items .. ','
+        end
+        related_items = related_items .. '/redfish/v1/Systems/' .. sys_id .. '/Bios'
+    end
     -- 注册Krun固件信息到资源树
     skynet.fork_once(function()
         local retries = 0
@@ -86,7 +95,8 @@ function krun_firmware:register_krun_info()
                 {Id = krun_info.Id, Name = krun_info.Name, Version = krun_info.Version, BuildNum = krun_info.BuildNum,
                 ReleaseDate = krun_info.ReleaseDate, LowestSupportedVersion = krun_info.LowestSupportedVersion,
                 SoftwareId = krun_info.SoftwareId, Manufacturer = krun_info.Manufacturer,
-                Location = krun_info.Location, State = 'Enabled', Severity = 'Informational'},
+                Location = krun_info.Location, State = 'Enabled', Severity = 'Informational', StageSupported = 'true',
+                RelatedItem = related_items, ComponentID = '2', SubComponentID = '132', FirmwareType = 'Krun', TargetUIDs = self.uid},
                 krun_info.Updateable, krun_info.Capability, 20) -- krun固件包需预留20MB的tmp空间
             if not ok then
                 retries = retries + 1
