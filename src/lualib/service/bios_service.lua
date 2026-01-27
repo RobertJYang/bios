@@ -1063,39 +1063,6 @@ function bios_service:add_multihost_memsilk_config(system_id, object)
     end
 end
 
-local function get_cpu_ids()
-    local cpu_ids = {}
-    local object_service = bios_factory.get_service('object_service')
-    if not object_service then
-        return cpu_ids
-    end
-
-    local cpu_info_list = object_service:get_object_list(obj_def.COMPUTE_SERVICE_NAME,
-        obj_def.CPU_INFO_PATH, obj_def.CPU_INFO_INTERFACE)
-    for _, obj in pairs(cpu_info_list) do
-        local cpu_device_locator, cpu_id
-        if obj then
-            cpu_device_locator = obj[obj_def.CPU_PROPERTY_DEVICELOCATOR]:value()
-            cpu_id = tonumber(string.match(cpu_device_locator, '(%d+)'))
-            if cpu_id then
-                table.insert(cpu_ids, cpu_id)
-            else
-                log:error('device_locator:%s can not get cpuid', cpu_device_locator)
-            end
-        end
-    end
-    return cpu_ids
-end
-
-local function check_cpuid_right(cpu_ids, target_cpu_id)
-    for _, id in pairs(cpu_ids) do
-        if target_cpu_id == id then
-            return true
-        end
-    end
-    return false
-end
-
 function bios_service:get_disk_silk_config(system_id, obj)
     local object_service = bios_factory.get_service('object_service')
     if not object_service then
@@ -1143,9 +1110,7 @@ local function prepare_silk_config(data_opt, cached_mem_info, disk_info, system_
     file_obj[prop_def.BIOS_SILK_JSON_PCIE_TITLE], file_obj[prop_def.BIOS_SILK_JSON_NIC_TITLE] =
         get_pcie_silk_config(system_id, multihost_card_config, obj)
     file_obj[prop_def.BIOS_SILK_JSON_DISK_TITLE] = disk_info
-    if not is_multihost then
-        file_obj[prop_def.BIOS_SILK_JSON_CPU_TITLE] = obj:get_cpu_info()
-    end
+    file_obj[prop_def.BIOS_SILK_JSON_CPU_TITLE] = obj:get_cpu_info()
     local file_string = json.encode(file_obj)
     local silk_file, err = file_sec.open_s(silk_path, 'w')
     if not silk_file then
@@ -2184,24 +2149,23 @@ function bios_service:get_power_type(type_id)
 end
 
 function bios_service:get_cpu_physical_id(logical_id, system_id)
-    if system_id then
-        return logical_id + 1, nil
+    local obj = self:get_obj(tonumber(system_id))
+    if not obj then
+        error('[bios]notify_alarm: invalid system_id')
     end
-    local obj = self:get_obj(bios_defs.SINGLE_HOST_SYSTEM_ID)
     local cpu_list = obj:get_cpu_info()
-    for _, obj in pairs(cpu_list) do
-        if obj[prop_def.BIOS_SIKL_JSON_LOGICAL_ID] == logical_id then
-            return obj[prop_def.BIOS_SIKL_JSON_PHYSICAL_ID], obj[prop_def.CPU_DEVICE_LOCATOR]
+    for _, cpu_obj in pairs(cpu_list) do
+        if cpu_obj[prop_def.BIOS_SIKL_JSON_LOGICAL_ID] == logical_id then
+            return cpu_obj[prop_def.BIOS_SIKL_JSON_PHYSICAL_ID], cpu_obj[prop_def.CPU_DEVICE_LOCATOR]
         end
     end
-    return logical_id + 1, nil
+    error('[bios]notify_alarm: invalid logical_id')
 end
 
 function bios_service:combine_alarm_args(device_id, alarm_type, info, system_id)
     local data = nil
     local args = nil
     local type = nil
-    local cpu_ids = get_cpu_ids()
     if device_id == defs.DeviceId.PSU then
         if alarm_type == 0 then
             if #info < 4 then
@@ -2233,10 +2197,6 @@ function bios_service:combine_alarm_args(device_id, alarm_type, info, system_id)
             local die = self:get_cpu_die(data.DieId)
             local power_type = self:get_power_type(data.TypeId)
             local cpu_id, device_locator = self:get_cpu_physical_id(data.CpuId, system_id)
-            if not check_cpuid_right(cpu_ids, cpu_id) then
-                log:error('cannot find Cpu id:%s', cpu_id)
-                error('[bios]notify_alarm: invalid cpuid')
-            end
             args = {
                 CPU = cpu_id,
                 Die = die,
@@ -2872,8 +2832,5 @@ function bios_service:import_configuration(prop, value, ctx, system_id, manu_id)
     end
     return comp_code.Success, manu_id
 end
-
-bios_service.get_cpu_ids = get_cpu_ids
-bios_service.check_cpuid_right = check_cpuid_right
 
 return singleton(bios_service)
