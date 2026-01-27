@@ -88,6 +88,16 @@ function KrunService:get_krun_prop(prop, system_id)
     return krun_obj:get_prop(prop)
 end
 
+-- 判断是否所有的krun版本都和升级包一致
+function KrunService:check_all_host_same_version(version)
+    for _, krun_obj in pairs(self.krun_flash_collection) do
+        if not krun_obj:get_prop('Version') or krun_obj:get_prop('Version') ~= version then
+            return false
+        end
+    end
+    return true
+end
+
 function KrunService:_set_state_machine(event)
     self.state_machine:run(event, 'krun')
 end

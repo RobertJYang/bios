@@ -11,6 +11,8 @@ local lu = require 'luaunit'
 local bios_factory = require 'factory.bios_factory'
 local bios_fw_signal = require 'interface.signal'
 local client = require 'bios.client'
+local bios_service = require 'service.bios_service'
+local krun_service = require'service.krun_service'
 
 TestSignal = {}
 
@@ -37,4 +39,63 @@ function TestSignal:test_not_support_parallel_upgrade()
     lu.assertEquals(ok, nil)
     bios_factory.get_service = get_service
     bios_factory.UpdateServiceUpdateServicePrepareReply = UpdateServiceUpdateServicePrepareReply
+end
+
+function TestSignal:test_check_same_version()
+    local lu_obj = {}
+    local PUpdateServiceUpdateServicePrepareReply = client.PUpdateServiceUpdateServicePrepareReply
+    client.PUpdateServiceUpdateServicePrepareReply = function(_,
+        ctx, system_id, firmware_type, version, status, parameters)
+        lu_obj.firmware_type = firmware_type
+        lu_obj.version = version
+        lu_obj.status = status
+    end
+
+    local cfg = {
+        firmware_type = 'Bios',
+        system_id = 255
+    }
+    local parameters = {
+        ForceUpdate = 'false',
+        Version = '1.23'
+    }
+    local bios_ser = bios_service.get_instance()
+    local bios_object_collection = bios_ser.bios_object_collection
+    bios_ser.bios_object_collection = {
+        {
+            get_prop = function ()
+                return '1.23'
+            end
+        }
+    }
+    local get_service = bios_factory.get_service
+    bios_factory.get_service = function ()
+        return bios_ser
+    end
+    bios_fw_signal.prepare_upgrade(cfg, parameters)
+    lu.assertEquals(lu_obj.status, 71)
+
+    local krun_ser = krun_service.get_instance()
+    local krun_flash_collection = krun_ser.krun_flash_collection
+    krun_ser.krun_flash_collection = {
+        {
+            get_prop = function ()
+                return '1.23'
+            end
+        }
+    }
+    bios_factory.get_service = function ()
+        return krun_ser
+    end
+    cfg = {
+        firmware_type = 'Krun',
+        system_id = 255
+    }
+    bios_fw_signal.prepare_upgrade(cfg, parameters)
+    lu.assertEquals(lu_obj.status, 71)
+
+    client.PUpdateServiceUpdateServicePrepareReply = PUpdateServiceUpdateServicePrepareReply
+    bios_ser.bios_object_collection = bios_object_collection
+    krun_ser.krun_flash_collection = krun_flash_collection
+    bios_factory.get_service = get_service
 end

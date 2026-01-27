@@ -403,6 +403,16 @@ function bios_service.judge_manu_id_valid(req, manu_id)
     return E_OK
 end
 
+-- 判断是否所有的bios版本都和升级包一致
+function bios_service:check_all_host_same_version(version, prop)
+    for _, bios_obj in pairs(self.bios_object_collection) do
+        if not bios_obj:get_prop(prop) or bios_obj:get_prop(prop) ~= version then
+            return false
+        end
+    end
+    return true
+end
+
 -- 判断传入的bios版本是否有效
 function bios_service.judge_version_valid(req)
     if not req.Version or req.Version == '' then

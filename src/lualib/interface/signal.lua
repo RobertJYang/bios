@@ -45,6 +45,7 @@ local CACHED_BIOS_UPGRADE_MODE_MAX = 0x03
 local REPLY_ERR = -1
 local REPLY_OK = 0
 local REPLY_NOT_SUPPORT = 38
+local SAME_VERSION = 71
 
 local SYSTEM_ID<const> = 1
 
@@ -54,6 +55,11 @@ local upgrade_service_map = {
     [TEE_NAME] = upgrade_service,
     [object_def.KRUN_NAME] = krun_service,
     ['KRUN'] = krun_service
+}
+
+local FIRMWARE_VERSION_PROP = {
+    [object_def.BIOS_NAME] = 'Version',
+    [TEE_NAME] = 'TeeOSVersion'
 }
 
 local UpgradeSignal = {}
@@ -159,7 +165,7 @@ local function get_krun_version(system_id)
         return '0.00'
     end
     local version = krun_ser:get_krun_prop('Version', system_id)
-    log:notice('[krun] prepare get system %s verion %s', system_id, version)
+    log:notice('[krun] prepare get system %s version %s', system_id, version)
     if not version then
         version = '0.00'
     end
@@ -177,12 +183,31 @@ local function get_version(system_id, firmware_type)
     if system_id == active_enum.ALL_HOST_SYSTEM_ID then
         return ''
     end
-    local version = bios_ser:get_bios_prop('Version', system_id)
-    log:notice('[bios] prepare get system %s verion %s', system_id, version)
+    local version = bios_ser:get_bios_prop(FIRMWARE_VERSION_PROP[firmware_type], system_id)
+    log:notice('[bios] prepare get system %s version %s', system_id, version)
     if not version then
         version = '0.00'
     end
     return version
+end
+
+local function check_same_version(cfg, parameters, local_version)
+    if not parameters.ForceUpdate or not parameters.Version or parameters.ForceUpdate ~= 'false' then
+        return false
+    end
+    if cfg.system_id == active_enum.ALL_HOST_SYSTEM_ID then
+        local service
+        if cfg.firmware_type == object_def.KRUN_NAME then
+            service = bios_factory.get_service('krun_service')
+        else
+            service = bios_factory.get_service('bios_service')
+        end
+        if not service then
+            return false
+        end
+        return service:check_all_host_same_version(parameters.Version, FIRMWARE_VERSION_PROP[cfg.firmware_type])
+    end
+    return parameters.Version == local_version
 end
 
 function UpgradeSignal.prepare_upgrade(cfg, parameters)
@@ -195,8 +220,17 @@ function UpgradeSignal.prepare_upgrade(cfg, parameters)
         log:error('[bios]prepare upgrade fail, err %s', err)
         status = REPLY_ERR
     end
+    local local_version = get_version(cfg.system_id, cfg.firmware_type)
+    local is_same_version
+    ok, is_same_version = pcall(function()
+        return check_same_version(cfg, parameters, local_version)
+    end)
+    if ok and is_same_version then
+        log:notice('[bios] package version is same with local version: %s, do not need upgrade', local_version)
+        status = SAME_VERSION
+    end
     client:PUpdateServiceUpdateServicePrepareReply(context.new(),
-        cfg.system_id, cfg.firmware_type, get_version(cfg.system_id, cfg.firmware_type), status, parameters)
+        cfg.system_id, cfg.firmware_type, local_version, status, parameters)
 end
 
 function UpgradeSignal.upgrade_prepare_callback(ctx, system_id, firmware_type, cfg_path, hpm_path, parameters)
