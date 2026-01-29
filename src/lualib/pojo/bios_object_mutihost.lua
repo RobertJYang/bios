@@ -158,8 +158,9 @@ function bios_object:cache_cpu_info()
     local node_obj = {}
     client:ForeachCPUObjects(function(obj)
         if obj.LogicalId and obj.PhysicalId and obj.path then
+            local system_id = tonumber(string.match(obj.path, '/bmc/kepler/Systems/(%d+)'))
             -- 防止重复获取
-            if not self.cpu_info_by_path[obj.path] then
+            if system_id == self.system_id and not self.cpu_info_by_path[obj.path] then
                 node_obj = {}
                 node_obj[prop_def.BIOS_SIKL_JSON_PHYSICAL_ID] = obj.PhysicalId
                 node_obj[prop_def.BIOS_SIKL_JSON_LOGICAL_ID] = obj.LogicalId
@@ -178,8 +179,9 @@ function bios_object:handle_cpu_silk_config_add(path, props)
     if self.cpu_info_by_path[path] then
         return
     end
+    local system_id = tonumber(string.match(path, '/bmc/kepler/Systems/(%d+)'))
     log:info('[bios] need to add cache cpu info, path is %s', path)
-    if props.LogicalId and props.PhysicalId and path then
+    if system_id == self.system_id and props.LogicalId and props.PhysicalId and path then
         local node_obj = {}
         node_obj[prop_def.BIOS_SIKL_JSON_PHYSICAL_ID] = props.PhysicalId:value()
         node_obj[prop_def.BIOS_SIKL_JSON_LOGICAL_ID] = props.LogicalId:value()
@@ -201,11 +203,6 @@ function bios_object:handle_cpu_silk_config_del(path)
 end
 
 function bios_object:cache_cpu_silk_info()
-    -- 目前multihost不获取cpu丝印
-    local bios_ser = bios_factory.get_service('bios_service')
-    if bios_ser:is_multihost() then
-        return
-    end
     -- 监听资源树变化, 如果有增加或者删减，重新获取cpu丝印信息
     client:OnCPUInterfacesAdded(function(_, path, props)
         self.queue(function ()

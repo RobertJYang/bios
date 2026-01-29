@@ -149,7 +149,7 @@ function Alarm:alarm(msg, system_id)
 end
 
 function Alarm:format_component_name(event, msg)
-    if event.ComponentName == 'CpuBoard' and event.SystemId == '' then
+    if event.ComponentName == 'CpuBoard' and msg.args.DeviceLocator ~= '' then
         event.ComponentName = self:get_cpu_component_name(msg)
         return
     end
@@ -173,9 +173,6 @@ end
 
 function Alarm:get_cpu_component_name(msg)
     local component_name
-    if not msg.args['DeviceLocator'] then
-        return 'CpuBoard1'
-    end
     client:ForeachProcessorObjects(function(obj)
         if obj.Id and obj.Position then
             if obj.Id == tonumber(string.match(msg.args['DeviceLocator'], 'CPU(%d+)') or 1) then

@@ -24,17 +24,20 @@ function TestBiosService:test_set_vrd_type_map()
 end
 
 function TestBiosService:test_get_cpu_physical_id()
-    local logical_id = 1
-    local ret = bios_service:get_cpu_physical_id(logical_id, 1)
-    lu.assertEquals(ret, 2)
-
     local mock_1 = bios_service.get_obj
-    bios_service.get_obj = function()
+    bios_service.get_obj = function ()
+        return nil
+    end
+    local ok = pcall(function ()
+        return bios_service:get_cpu_physical_id(1, 2)
+    end)
+    lu.assertEquals(ok, false)
+    bios_service.get_obj = function ()
         return {
             get_cpu_info = function()
                 return {
                     CPU = {
-                        LogicalSocketId = logical_id,
+                        LogicalSocketId = 1,
                         PhysicalSocketId = 2,
                         DeviceLocator = 3
                     }
@@ -42,9 +45,17 @@ function TestBiosService:test_get_cpu_physical_id()
             end
         }
     end
-    local ret1, ret2 = bios_service:get_cpu_physical_id(logical_id, nil)
-    lu.assertEquals(ret1, 2)
-    lu.assertEquals(ret2, 3)
+    ok = pcall(function ()
+        return bios_service:get_cpu_physical_id(2, 1)
+    end)
+    lu.assertEquals(ok, false)
+    local physical_id, device_locator
+    ok, physical_id, device_locator = pcall(function ()
+        return bios_service:get_cpu_physical_id(1, 1)
+    end)
+    lu.assertEquals(ok, true)
+    lu.assertEquals(physical_id, 2)
+    lu.assertEquals(device_locator, 3)
 
     bios_service.get_obj = mock_1
 end

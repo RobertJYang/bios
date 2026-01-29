@@ -15,36 +15,30 @@ local lu = require 'luaunit'
 TestAlarm = {}
 
 function TestAlarm:test_format_component_name()
-    local mock_1 = alarm.get_cpu_component_name
-    alarm.get_cpu_component_name = function(...)
-        return 'test'
-    end
+    local obj = {
+        Id = 2,
+        Position = 'CpuBoard2'
+    }
+    local ForeachProcessorObjects_mock = client.ForeachProcessorObjects
+        client.ForeachProcessorObjects = function(_, func)
+            return func(obj)
+        end
     local event = {
         ComponentName = 'CpuBoard',
         SystemId = ''
     }
-    lu.assertEquals(alarm:format_component_name(event, ''), nil)
-    alarm.get_cpu_component_name = mock_1
     local msg = {
         args = {
-            DeviceLocator = nil
+            DeviceLocator = ''
         }
     }
-    lu.assertEquals(alarm:get_cpu_component_name(msg), 'CpuBoard1')
-
+    alarm:format_component_name(event, msg)
+    lu.assertEquals(event.ComponentName, 'CpuBoard')
     msg = {
         args = {
             DeviceLocator = 'CPU2'
         }
     }
-    local obj = {
-        Id = 2,
-        Position = 'CpuBoard2'
-    }
-    local ForeachProcessorObjects_mcok = client.ForeachProcessorObjects
-    client.ForeachProcessorObjects = function(_, func)
-        return func(obj)
-    end
     lu.assertEquals(alarm:get_cpu_component_name(msg), 'CpuBoard2')
-    client.ForeachProcessorObjects = ForeachProcessorObjects_mcok
+    client.ForeachProcessorObjects = ForeachProcessorObjects_mock
 end
