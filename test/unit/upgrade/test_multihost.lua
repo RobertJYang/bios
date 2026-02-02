@@ -525,7 +525,7 @@ function TestMultihost:test_check_multiflash_and_effective_process()
     end
     local upgrade_info = {hpm_delete_flag = true}
     local ok = pcall(function ()
-        upgrade_service_instance.effective_upgrade:check_multiflash_and_effective_process(upgrade_info, snapshot)
+        upgrade_service_instance.effective_upgrade:check_multiflash_and_effective_process(upgrade_info, snapshot, nil)
     end)
     lu.assertEquals(ok, true)
     lu.assertEquals(bios_obj_flash['FlashChannel'], 1)
@@ -534,7 +534,7 @@ function TestMultihost:test_check_multiflash_and_effective_process()
     bios_obj_flash['FlashChannelIds'] = {3}
 
     ok = pcall(function ()
-        upgrade_service_instance.effective_upgrade:check_multiflash_and_effective_process(upgrade_info, snapshot)
+        upgrade_service_instance.effective_upgrade:check_multiflash_and_effective_process(upgrade_info, snapshot, nil)
     end)
     lu.assertEquals(ok, true)
     lu.assertEquals(bios_obj_flash['FlashChannel'], 3)

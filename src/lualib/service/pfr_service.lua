@@ -155,12 +155,6 @@ function PfrService:start(system_id)
         log:notice('[PfrService]PfrService: system %s has no gold package, no need verify.', system_id)
         return
     end
-    local bios_ser = bios_factory.get_service('bios_service')
-    local flash_channel_ids = bios_ser:get_prop(obj_def.FLASH_CHANNEL_IDS, system_id) or {}
-    if flash_channel_ids and #flash_channel_ids > 0 then
-        local channel_id = flash_channel_ids[1] or 0
-        bios_ser:set_prop(obj_def.FLASH_CHANNEL, channel_id, system_id)
-    end
     local res = object:verify_and_recover()
     -- 自愈失败场景,相当于pfr hpm包无法自愈,因此需要加永久锁,需要重新升级进行解锁
     if not res then

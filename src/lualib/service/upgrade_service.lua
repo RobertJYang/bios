@@ -676,11 +676,17 @@ function EffectiveUpgrade:_effective_prepare(snapshot)
     end
 end
 
-function EffectiveUpgrade:check_multiflash_and_effective_process(upgrade_info, snapshot)
+function EffectiveUpgrade:check_multiflash_and_effective_process(upgrade_info, snapshot, package)
     local system_id = snapshot:get_system_id()
     local bios_ser = bios_factory.get_service('bios_service')
     local flash_num = bios_ser:get_prop(obj_def.FLASH_NUM, system_id)
     local flash_channel_ids = bios_ser:get_prop(obj_def.FLASH_CHANNEL_IDS, system_id) or {}
+    if not package then
+        package = self.package
+    end
+    if not flash_num or flash_num == 0 then
+        flash_num = #flash_channel_ids
+    end
     if flash_num > 1 or #flash_channel_ids ~= 0 then
         upgrade_info.hpm_delete_flag = false
         for i = 1, flash_num, 1 do
@@ -692,10 +698,10 @@ function EffectiveUpgrade:check_multiflash_and_effective_process(upgrade_info, s
             if i == flash_num then
                 upgrade_info.hpm_delete_flag = true
             end
-            self.package:process(upgrade_info, snapshot)
+           package:process(upgrade_info, snapshot)
         end
     else
-        self.package:process(upgrade_info, snapshot)
+        package:process(upgrade_info, snapshot)
     end
 end
 
@@ -713,7 +719,7 @@ function EffectiveUpgrade:_effective_process(snapshot, spi_rate)
         bios_ser:set_spi_channel_direction(snapshot.SystemId)
         local upgrade_info = self:construct_upgrade_info(self.cache_path)
         upgrade_info.spi_rate = spi_rate
-        self:check_multiflash_and_effective_process(upgrade_info, snapshot)
+        self:check_multiflash_and_effective_process(upgrade_info, snapshot, nil)
         self:_set_state_machine(bios_enum.UpgradeEvent.ProcessFinish)
     end)
     if not ok then
@@ -738,7 +744,8 @@ function UpgradeService:inner_upgrade(upgrade_path)
         if not ok then
             log:error('[bios] chown upgrade file failed, error %s', rsp)
         end
-        local is_recover, res = pcall(package.process, package, upgrade_info, snapshot)
+        local is_recover, res = pcall(EffectiveUpgrade.check_multiflash_and_effective_process, EffectiveUpgrade,
+            upgrade_info, snapshot, package)
         package.package_type = package_type
         if not is_recover then
             error(res)

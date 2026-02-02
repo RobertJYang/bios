@@ -242,10 +242,8 @@ function GoldPackage:verify()
         client.PProxyDriverInsmod, client.PFileFileChown, client.PProxyDriverRmmod, flash_size)
     if ok then
         self:get_secure_boot_info(flash)
-        self:set_verify_res('FwVerifyResult', bios_enum.PfrVerify.Success)
         return
     end
-    self:set_verify_fail()
     error(string.format('[GoldPackage]GoldPackage: verify fail, err(%s)', err))
 end
 
@@ -299,22 +297,43 @@ end
 -- 校验、自愈
 function GoldPackage:verify_and_recover()
     -- 校验
+    local bios_ser = bios_factory.get_service('bios_service')
+    local ok, err
     for i = 1, VERIFY_TIMES do
         log:notice('[GoldPackage]GoldPackage:system %s start verify %d times.', self.SystemId, i)
-        local ok, err = pcall(function()
-            self:verify()
-        end)
+        local flash_channel_ids = bios_ser:get_prop(obj_def.FLASH_CHANNEL_IDS, self.SystemId)
+        local flash_num = bios_ser:get_prop(obj_def.FLASH_NUM, self.SystemId)
+        if not flash_channel_ids or #flash_channel_ids == 0 then
+            flash_channel_ids = {[1] = 0}
+        end
+        if not flash_num or flash_num == 0 then
+            flash_num = #flash_channel_ids
+        end
+        for j = 1, flash_num, 1 do
+            local channel_id = flash_channel_ids[j] or j - 1
+            bios_ser:set_prop(obj_def.FLASH_CHANNEL, channel_id, self.SystemId)
+            log:notice('[GoldPackage]GoldPackage:verifying system %s, flash %s upgrade', self.SystemId, j)
+            ok, err = pcall(function()
+                self:verify()
+            end)
+            if not ok then
+                log:error('[GoldPackage]GoldPackage: fail to verify system %s, flash %s upgrade, err (%s)', self.SystemId, j, err)
+                break
+            end
+        end
         if ok then
+            self:set_verify_res('FwVerifyResult', bios_enum.PfrVerify.Success)
             self:set_secure_boot_info()
             log:notice('[GoldPackage]GoldPackage:system %s verify success', self.SystemId)
             return true
         end
+        self:set_verify_fail()
         -- 自愈
         ok, err = pcall(GoldPackage.recover_from_gold, self)
         if ok then
             log:notice('[GoldPackage]GoldPackage: system %s upgrade from gold success, continue verify', self.SystemId)
         else
-            log:error('[GoldPackage]GoldPackage: system %s upgrade from gold fail, err (%s)', err, self.SystemId)
+            log:error('[GoldPackage]GoldPackage: system %s upgrade from gold failed, err (%s)', self.SystemId, err)
         end
     end
     return false
