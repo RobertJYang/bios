@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.100.4] - 2026-02-5
+支持双主机bios配置导入导出
+
 ## [1.100.3] - 2026-01-30
 支持多flash的上电前bios镜像校验与恢复
 

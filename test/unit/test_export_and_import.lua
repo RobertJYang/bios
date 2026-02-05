@@ -68,3 +68,20 @@ function TestExportImportEngine:test_engin_export()
     end)
     lu.assertEquals(ok, true)
 end
+
+function TestExportImportEngine:test_multihost_import_process()
+    local config = {}
+    config["BMCBiosConfig"] = {
+        ["BootOption"] = {
+            ["Value"] = 1
+        }
+    }
+    config["SystemBiosConfig"] = {
+        {
+            ["SystemId"] = 1,
+            ["Test"] = 1
+        }
+    }
+    local ok = pcall(import_export_eng.multihost_import_process_mock, _, config)
+    lu.assertEquals(ok ,false)
+end

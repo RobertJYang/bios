@@ -249,6 +249,8 @@ end
 
 local function multihost_import_process(ctx, config)
     local bmc_config_array = config[BMC_CONFIG] or {}
+    local ok = true
+    local res
     for _, bmc_config_json in pairs(bmc_config_array) do
         local system_id
         if not bmc_config_json[SYSTEM_ID] then
@@ -257,9 +259,16 @@ local function multihost_import_process(ctx, config)
             system_id = bmc_config_json[SYSTEM_ID]['Value']
         end
         for k, v in pairs(bmc_config_json) do
-            if k ~= SYSTEM_ID then
-                import(ctx, k, v, system_id)
+            if k == SYSTEM_ID then
+                goto continue
             end
+            local tmp_ok, tmp_res = pcall(import, ctx, k, v, system_id)
+            if not tmp_ok then
+                ok = false
+                res = tmp_res
+                log:error("[bios]system %s import BMCBiosConfig failed, err is %s", system_id, tmp_res)
+            end
+            ::continue::
         end
     end
     local bios_config_array = config[BIOS_CONFIG] or {}
@@ -270,9 +279,19 @@ local function multihost_import_process(ctx, config)
             log:info('[bios] import bios josn: no need import bios cfg')
             return
         end
-        import_process_end(ctx, bios_config_json, system_id)
+        local tmp_ok, tmp_res = pcall(import_process_end, ctx, bios_config_json, system_id)
+        if not tmp_ok then
+            ok = false
+            res = tmp_res
+            log:error("[bios]system %s import SystemBiosConfig failed, err is %s", system_id, tmp_res)
+        end
+    end
+    if not ok then
+        error(res)
     end
 end
+
+export_import_engine.multihost_import_process_mock = multihost_import_process
 
 local function import_process(ctx, config_string, import_type, is_multihost)
     local config = get_config(config_string)
