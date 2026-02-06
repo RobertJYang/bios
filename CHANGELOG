@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.100.5] - 2026-02-7
+安全函数适配
+
 ## [1.100.4] - 2026-02-5
 支持双主机bios配置导入导出
 
