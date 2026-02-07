@@ -1,0 +1,11 @@
+{
+    "static_commands": [
+        "/bin/tar -zcvf /dev/shm/tmp/bios.tar.gz -C /dev/shm/ bios",
+        "/bin/sh -c insmod /lib/modules/ko/sfc0_drv.ko",
+        "/bin/sh -c rmmod /lib/modules/ko/sfc0_drv.ko"
+    ],
+    "dynamic_patterns": [
+        "/bin/sh -c insmod /lib/modules/ko/sfc0_drv\\.ko g_clk_mhz=[0-9]+"
+    ],
+    "safe_chars:": "a-a A-Z 0-9 . / ^ - _ : ^"
+}
