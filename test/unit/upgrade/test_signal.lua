@@ -13,6 +13,8 @@ local bios_fw_signal = require 'interface.signal'
 local client = require 'bios.client'
 local bios_service = require 'service.bios_service'
 local krun_service = require'service.krun_service'
+local upgrade_service = require 'service.upgrade_service'
+local skynet = require 'skynet'
 
 TestSignal = {}
 
@@ -98,4 +100,82 @@ function TestSignal:test_check_same_version()
     bios_ser.bios_object_collection = bios_object_collection
     krun_ser.krun_flash_collection = krun_flash_collection
     bios_factory.get_service = get_service
+end
+
+function TestSignal:test_activate_bios_fw_callback()
+    local values = {
+        ['SysResetDetected'] = {
+            value = function() return 1 end,
+            _flag = true
+        }
+    }
+    bios_fw_signal.check_boot_guard_running = {}
+    local interface = 'bmc.kepler.Systems.FruCtrl'
+    local path = '/bmc/kepler/Systems/1/FruCtrl'
+
+    upgrade_service.get_instance().get_cached_bios_upgrade_mode = function ()
+        return 0x01
+    end
+
+    bios_fw_signal.init_status = function(system_id)
+        return
+    end
+
+    bios_fw_signal.is_multihost = function(system_id)
+        return false
+    end
+    local fork_once = skynet.fork_once
+    skynet.fork_once = function(cb, ...)
+        cb(...)
+    end
+
+    local get_service = bios_factory.get_service
+
+    local obj = {
+        get_prop = function(status)
+            return 1
+        end
+    }
+    local service = {
+        get_smbios_obj = function(status)
+            return obj
+        end
+    }
+    bios_factory.get_service = function(str)
+        return service
+    end
+    bios_fw_signal.activate_bios_fw_callback(values, path, interface)
+    bios_factory.get_service = get_service
+    skynet.fork_once = fork_once
+end
+
+function TestSignal:test_activate_bios_fw_callback_special_scene()
+    local values = {
+        ['SysResetDetected'] = {
+            value = function() return 1 end,
+            _flag = true
+        }
+    }
+    bios_fw_signal.check_boot_guard_running = {}
+    local interface = 'bmc.kepler.Systems.FruCtrl'
+    local path = '/bmc/kepler/Systems/1/FruCtrl'
+
+    upgrade_service.get_instance().get_cached_bios_upgrade_mode = function ()
+        return 0x01
+    end
+
+    bios_fw_signal.init_status = function(system_id)
+        return
+    end
+
+    bios_fw_signal.is_multihost = function(system_id)
+        return false
+    end
+    local fork_once = skynet.fork_once
+    skynet.fork_once = function(cb, ...)
+        bios_fw_signal.check_boot_guard_running[1] = true
+        cb(...)
+    end
+    bios_fw_signal.activate_bios_fw_callback(values, path, interface)
+    skynet.fork_once = fork_once
 end

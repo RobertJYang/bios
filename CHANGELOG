@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.100.6] - 2026-02-10
+修改bios安全启动校验
+
 ## [1.100.5] - 2026-02-7
 安全函数适配
 
