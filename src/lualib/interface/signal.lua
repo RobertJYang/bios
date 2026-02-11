@@ -125,6 +125,7 @@ function UpgradeSignal.init(bus, db)
     UpgradeSignal.activating = {}
     UpgradeSignal.slots = {}
     UpgradeSignal.signal_slots = {}
+    UpgradeSignal.check_boot_guard_running = {}
     client:SubscribeUpdateServiceUpdateServiceUpgradePrepareSignal(UpgradeSignal.upgrade_prepare_callback)
     client:SubscribeUpdateServiceUpdateServiceUpgradeProcessSignal(UpgradeSignal.upgrade_process_callback)
     client:SubscribeUpdateServiceUpdateServiceUpgradeFinishSignal(UpgradeSignal.upgrade_finish_callback)
@@ -379,7 +380,7 @@ local function clear_system_info(system_id)
     boot_ser:clear_system_info(system_id)
 end
 
-local function init_status(system_id)
+function UpgradeSignal.init_status(system_id)
     log:notice('[bios]init system(%s) status', system_id)
     local smbios_ser = bios_factory.get_service('smbios_service')
     smbios_ser:update_smbios_status(bios_enum.SmbiosWriteStage.SMBIOS_WRITE_NOT_START, system_id)
@@ -482,6 +483,22 @@ function UpgradeSignal.is_multihost()
     return multihost
 end
 
+local function get_smbios_status(system_id)
+    local status
+    for i = 1, 3 do
+        local ok, _ = pcall(function()
+            local smbios_ser = bios_factory.get_service('smbios_service')
+            local obj = smbios_ser:get_smbios_obj(system_id)
+            status = obj:get_prop('SmBiosStatus')
+        end)
+        if ok then
+            return status
+        end
+        skynet.sleep(5)
+    end
+    return status
+end
+
 function UpgradeSignal.activate_bios_fw_callback(values, path, interface)
     if interface ~= FRUCTRL_ITF then
         log:debug('[bios] monitor power state: interface(%s) mismatch', interface)
@@ -492,7 +509,7 @@ function UpgradeSignal.activate_bios_fw_callback(values, path, interface)
     if values[POWER_STATE_PROPERTY] and values[POWER_STATE_PROPERTY]:value() == 'OFF' then
         pcall(function()
             log:notice('[bios]monitor power state off: init bios status')
-            init_status(system_id)
+            UpgradeSignal.init_status(system_id)
             pcall(function()
                 peripherals_device.get_instance():recover_device_status(system_id)
             end)
@@ -508,14 +525,25 @@ function UpgradeSignal.activate_bios_fw_callback(values, path, interface)
     elseif values[SYS_RESET_FLAG] and values[SYS_RESET_FLAG]:value() == 1 then
         pcall(function()
             log:notice('[bios]monitor power state: the power state is PowerCycle')
-            init_status(system_id)
+            UpgradeSignal.init_status(system_id)
             UpgradeSignal.lock_bmc(system_id)
             if UpgradeSignal.is_multihost() then
                 log:notice('[bios]mutihost, not verify')
                 return
             end
             skynet.fork_once(function()
-                check_secure_boot_verify()
+                if UpgradeSignal.check_boot_guard_running[system_id] then
+                    return 
+                end
+                while true do
+                    UpgradeSignal.check_boot_guard_running[system_id] = true
+                    local status = get_smbios_status(system_id)
+                    if status == nil or status == bios_enum.SmbiosWriteStage.SMBIOS_WRITE_FINISH:value() or fructl.get_power_status(system_id) ~= 'ON' then
+                        UpgradeSignal.check_boot_guard_running[system_id] = false
+                        break
+                    end
+                    check_secure_boot_verify()
+                end
             end)
         end)
         -- 如果bios生效模式不是OS重启及下电均升级缓存的BIOS，则此处重启不生效bios
