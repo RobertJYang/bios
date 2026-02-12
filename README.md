@@ -8,7 +8,7 @@ bios组件主要是与带内交互模块，关键功能包含以下四个部分�
 
 （2）证书：支持bios启动证书，bios安全启动证书，bios吊销证书管理
 
-（3）升级：支持bios普通升级，无感升级，teeos升级（待实现）
+（3）升级：支持bios普通升级，无感升级，teeos升级，krun升级
 
 （4）PFR：支持bios自愈功能
 
@@ -36,14 +36,18 @@ bios组件主要是与带内交互模块，关键功能包含以下四个部分�
 │   │   │   │   ├── policy_config_transfer.lua      -- 策略重配转换
 │   │   │   │   ├── policy_ipmi_format.lua          -- 策略重配ipmi命令格式转换
 │   │   │   │   └── policy_registery.lua            -- 策略重配registery转换文件
-│   │   │   └── transport
-│   │   │       ├── component_communicate.lua       -- imu交互
-│   │   │       ├── component_effective.lua         -- 无感升级生效
-│   │   │       ├── component_info_query.lua        -- 查询无感升级文件
-│   │   │       ├── component_process_query.lua     -- 查询无感升级进度
-│   │   │       ├── component_send_confirmed.lua    -- 确认无感升级升结果
-│   │   │       ├── component_upgrade.lua           -- 无感升级
-│   │   │       └── imu_communicate.lua             -- imu交互
+│   │   │   ├── transport
+│   │   │   │   ├── component_communicate.lua       -- imu交互
+│   │   │   │   ├── component_effective.lua         -- 无感升级生效
+│   │   │   │   ├── component_info_query.lua        -- 查询无感升级文件
+│   │   │   │   ├── component_process_query.lua     -- 查询无感升级进度
+│   │   │   │   ├── component_send_confirmed.lua    -- 确认无感升级升结果
+│   │   │   │   ├── component_upgrade.lua           -- 无感升级
+│   │   │   │   └── imu_communicate.lua             -- imu交互
+│   │   │   └── alarm
+│   │   │       ├── alarm_manager.lua               -- 带内告警管理器
+│   │   │       ├── alarm.lua                       -- 带内告警生成
+│   │   │       └── defs.lua                        -- 带内告警定义
 │   │   ├── factory
 │   │   │   └── bios_factory.lua                    -- 工厂类
 │   │   ├── handler
@@ -219,6 +223,64 @@ bios升级流程分为prepare、process、finish阶段.
 
 ![img](https://raw.gitcode.com/openUBMC/docs/blobs/d35273920d08d169ad41d9abba23d5aae9ee3509/4_Bios%E9%85%8D%E7%BD%AE%E5%AF%BC%E5%85%A5%E5%AF%BC%E5%87%BA2.svg)
 
+### 3、Bios镜像校验
+
+#### （1）介绍
+PFR(Platform Firmware Resilience)功能主要用于确保Bios固件的完整性和可恢复性，防止被恶意篡改或损坏，从而提高系统的安全性和可靠性。
+#### （2）实现机制
+带内上电前利用header区域的CMS签名校验固件完整性以及校验失败后重新烧写Bios进行修复。
+```mermaid
+sequenceDiagram
+    participant bmc_fructl
+    participant bmc_bios
+    participant Bios
+    bmc_fructl ->> bmc_bios:预上电信号
+    bmc_bios ->> bmc_fructl:上电锁
+    bmc_bios ->> Bios:查询Header区CMS签名
+    alt 无签名 
+        bmc_bios ->> bmc_bios:跳过pfr校验
+        bmc_bios ->> bmc_fructl:解除上电锁
+    else 有签名
+        bmc_bios ->> Bios:使用CMS签名对Header进行验签
+        alt 校验通过 
+            bmc_bios ->> bmc_fructl:解除上电锁
+        else 校验不通过 
+            bmc_bios ->> Bios:使用缓存的hpm包升级Bios
+                alt 升级成功
+                    bmc_bios ->> bmc_fructl:解除上电锁
+                else 升级失败
+                    bmc_bios ->> bmc_fructl:上永久电锁，待下次升级成功解锁
+                end
+        end
+    end
+```
+
+### 4、Bios证书管理
+
+#### （1）介绍
+目前bios组件主要管理两类启动证书：安全启动证书和HTTP启动证书，对证书的管理操作主要通过redfish接口实现，包括查看启动证书、重置启动证书、删除启动证书以及导入启动证书，带内Bios通过ipmi命令实现对应的证书操作。
+
+**证书类型**
+
+| 证书数据库类型     |         证书作用       |
+| ------------ | ---------------- |
+|   db   |   安全启动签名证书，BIOS/UEFI固件用于校验启动加载程序、操作系统内核等关键组件的数字签名，只允许校验通过的软件加载执行   |
+|   dbx   |   安全启动禁用签名证书，BIOS/UEFI固件用于校验启动加载程序、操作系统内核等关键组件的数字签名，禁止加载使用dbx中证书签名的组件   |
+|   cert   |   HTTPS启动证书，验证从远程服务器下载的固件、引导程序或BIOS镜像来源的合法性   |
+|   crl   |   证书吊销列表，验证HTTP引导镜像所使用的数字证书是否已被吊销   |
+#### （2）实现机制
+用户通过redfish接口写入相关证书操作，带内Bios启动过程中读取待生效证书文件后，写入已生效证书列表导BMC侧，用户通过redfish接口查询生效证书。
+```mermaid
+sequenceDiagram
+    participant client
+    participant bmc_bios
+    participant Bios
+    client ->> bmc_bios:证书管理操作
+    bmc_bios ->> Bios:上报待生效证书管理操作
+    Bios ->> bmc_bios:写入已生效证书列表
+    bmc_bios ->> bmc_bios:清空待生效证书文件
+    client ->> bmc_bios:查询已生效证书列表
+```
 
 
 ## 对外接口
@@ -278,6 +340,14 @@ bios升级流程分为prepare、process、finish阶段.
 | 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
 |----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
 | `/bmc/kepler/Systems/${SystemId}/Bios` | `bmc.kepler.Systems.Bios` | `SetBiosLogEnabled` | `a{ss}y` | `i` | 设置Bios日志全打印开关 | 设置Bios日志全打印开关 | 不涉及 | 不涉及 | 不涉及 | 不涉及 | 不涉及 | SystemId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/${SystemId}/Bios` - `ExportFirmware`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/${SystemId}/Bios` | `bmc.kepler.Systems.Bios` | `ExportFirmware` | `a{ss}s` | `u` | 导出Bios固件信息 | 导出Bios固件信息 | 不涉及 | 不涉及 | 不涉及 | 不涉及 | 不涉及 | SystemId唯一 | 不涉及 |
 
 ---
 
@@ -432,8 +502,12 @@ bios升级流程分为prepare、process、finish阶段.
 | UpdatePostStatus              | 设置bios完成启动状态                     |
 | WriteFileToBmc                | 上报bios配置文件                         |
 | WriteSmbiosData               | 上报smbios配置文件                       |
-
-
+| GetAllowedPackageType         | 获取装备模式允许升级的Bios包的安全类型     |
+| SetAllowedPackageType         | 设置装备模式允许升级的Bios包的安全类型     |
+| SetBaseOSBootEvent            | 设置bios传感器告警                       |
+| GetBiosConfiguration          | 获取bios配置项                           |
+| SetBiosConfiguration          | 设置bios配置项                           |
+| SetKrunVersion                | 设置Krun固件版本号                       |
 
 ## 配置介绍
 
