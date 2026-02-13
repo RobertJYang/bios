@@ -126,7 +126,11 @@ defs.BiosActiveRegisterList = {
     {Key = 'FirmwareType', Value = 'BIOS'},
     {Key = 'ActiveCondition', Value = 'PowerOff'},
     {Key = 'ActiveMode', Value = 'None'},
-    {Key = 'ActiveStatus', Value = 'Idle'}
+    {Key = 'ActiveStatus', Value = 'Idle'},
+    {Key = 'ComponentID', Value = '2'},
+    {Key = 'SubComponentID', Value = '130'},
+    {Key = 'TargetUIDs', Value = ''},
+    {Key = 'TargetVersion', Value = ''}
 }
 
 defs.KrunActiveRegisterList = {
@@ -134,7 +138,11 @@ defs.KrunActiveRegisterList = {
     {Key = 'FirmwareType', Value = 'KRUN'},
     {Key = 'ActiveCondition', Value = 'PowerOff'},
     {Key = 'ActiveMode', Value = 'None'},
-    {Key = 'ActiveStatus', Value = 'Idle'}
+    {Key = 'ActiveStatus', Value = 'Idle'},
+    {Key = 'ComponentID', Value = '2'},
+    {Key = 'SubComponentID', Value = '132'},
+    {Key = 'TargetUIDs', Value = ''},
+    {Key = 'TargetVersion', Value = ''}
 }
 
 defs.SINGLE_HOST_SYSTEM_ID  = 1
