@@ -12,8 +12,10 @@ local process_channel = require 'domain.bios_firmware.package.channel.firmware_p
 local _, hisport_flash = pcall(require, 'libmgmt_protocol.bios.infrastructure.hisport_flash')
 local skynet = require 'skynet'
 local HisportChannel = class(process_channel)
-
+local BMC_SPI_STATUS = 3
 local E_OK<const> = 0
+local GET_SPI_STATUS_RETRY_TIMES = 20
+local SPI_CONTROL_TO_BMC = 1
 function HisportChannel:ctor()
     HisportChannel.super.ctor(self, 'HisportChannel')
 end
@@ -24,14 +26,17 @@ function HisportChannel:upgrade(ctx, properties)
         error('hisport channel: invalid param')
     end
     skynet.sleep(50)
-    if hisport_flash.erase_all_flash(ctx.FlashChip) ~= E_OK then
-        error('erase all flash failed')
-    end
-    hisport_flash.wait_erase_finish(ctx.BlockChip)
     if hisport_flash.hisport_flash_copy(ctx.BlockChip, ctx.BinPath,
         properties.Offset, properties.Length) ~= E_OK then
         error('write update region to flash failed')
     end
+end
+
+function HisportChannel.erase_all_flash(ctx)
+    if hisport_flash.erase_all_flash(ctx.FlashChip) ~= E_OK then
+        error('erase all flash failed')
+    end
+    hisport_flash.wait_erase_finish(ctx.BlockChip)
 end
 
 return HisportChannel

@@ -47,6 +47,8 @@ local SystemControl = require 'bios.json_types.SystemControl'
 local FirmwareMatchRules = require 'bios.json_types.FirmwareMatchRules'
 local Processor = require 'bios.json_types.Processor'
 local PcieAddrInfo = require 'bios.json_types.PcieAddrInfo'
+local BlockIO = require 'bios.json_types.BlockIO'
+local FlashIO = require 'bios.json_types.FlashIO'
 
 ---@class bios_client: BasicClient
 local bios_client = class(app_base.Client)
@@ -180,6 +182,22 @@ end
 function bios_client:ForeachFirmwareMatchRulesObjects(cb)
     return
         foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.UpdateService.FirmwareMatchRules', cb, true)
+end
+
+function bios_client:GetBlockIOObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Chip.BlockIO', true)
+end
+
+function bios_client:ForeachBlockIOObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Chip.BlockIO', cb, true)
+end
+
+function bios_client:GetFlashIOObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Chip.FlashIO', true)
+end
+
+function bios_client:ForeachFlashIOObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Chip.FlashIO', cb, true)
 end
 
 function bios_client:GetUpdateServiceUpdateServiceObject()
@@ -710,6 +728,26 @@ function bios_client:OnPcieAddrInfoInterfacesRemoved(cb, path_params)
                                    path_params['ID']) or '/bmc/kepler/Systems/:SystemId/PCIeDevices/PcieAddrInfo/:ID'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
         cb, 'bmc.kepler.Systems.PcieAddrInfo')
+end
+
+function bios_client:OnBlockIOInterfacesAdded(cb)
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Chip.BlockIO')
+end
+
+function bios_client:OnBlockIOInterfacesRemoved(cb)
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Chip.BlockIO')
+end
+
+function bios_client:OnFlashIOInterfacesAdded(cb)
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Chip.FlashIO')
+end
+
+function bios_client:OnFlashIOInterfacesRemoved(cb)
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Chip.FlashIO')
 end
 
 ---@param FilePath string
@@ -1506,6 +1544,24 @@ function bios_client:PFirmwareActiveFirmwareActiveActiveProcessReply(ctx, System
         local obj = self:GetFirmwareActiveFirmwareActiveObject()
 
         return FirmwareActive.ActiveProcessReplyRsp.new(obj:ActiveProcessReply(ctx, req:unpack(true)))
+    end)
+end
+
+---@param FirmwareIds string[]
+---@return FirmwareActive.DeleteActiveActionRsp
+function bios_client:FirmwareActiveFirmwareActiveDeleteActiveAction(ctx, FirmwareIds)
+    local req = FirmwareActive.DeleteActiveActionReq.new(FirmwareIds):validate()
+    local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+    return FirmwareActive.DeleteActiveActionRsp.new(obj:DeleteActiveAction(ctx, req:unpack(true)))
+end
+
+function bios_client:PFirmwareActiveFirmwareActiveDeleteActiveAction(ctx, FirmwareIds)
+    return pcall(function()
+        local req = FirmwareActive.DeleteActiveActionReq.new(FirmwareIds):validate()
+        local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+        return FirmwareActive.DeleteActiveActionRsp.new(obj:DeleteActiveAction(ctx, req:unpack(true)))
     end)
 end
 
