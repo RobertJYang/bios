@@ -443,7 +443,7 @@ function HpmUpgrade:_process_multihost(snapshot, cfg)
         system_id, self.upgrade_mode, fru_state, startup_state)
     self:check_patch_version(system_id)
 
-    if not cfg.Multihost or #flash_channel_ids ~= 0 then
+    if (not cfg.Multihost or #flash_channel_ids ~= 0) and self.upgrade_mode ~= bios_enum.UpgradeMode.Hot then
         self:multiflash_upgrade(upgrade_info, snapshot, system_id, flash_channel_ids)
         --升级完成后通道切回
         bios_ser:set_prop(obj_def.FLASH_CHANNEL, 0, system_id)
@@ -474,7 +474,7 @@ function HpmUpgrade:_process(cfg)
     for _, snapshot in pairs(cfg.Snapshots) do
         local system_id = snapshot:get_system_id()
         local flash_num = bios_ser:get_prop(obj_def.FLASH_NUM, system_id)
-        if cfg.Multihost or (flash_num > 1 and self.upgrade_mode ~= bios_enum.UpgradeMode.Hot) then
+        if cfg.Multihost or flash_num > 1 then
             local ok, res = pcall(self._process_multihost, self, snapshot, cfg)
             if not ok then
                 self.post_state[snapshot:get_system_id()] = bios_enum.UpgradeState.UpgradeFailed
