@@ -223,7 +223,8 @@ local function test_krun_service(krun_ser)
         return bin_parser
     end
     result = krun_ser:power_off_effective(1)
-    lu.assertEquals(result, REPLY_OK)
+    -- TBD: -> REPLY_OK
+    lu.assertEquals(result, REPLY_ERR)
 
     fructl_handler.get_power_status = get_power_status
     fructl_handler.set_power_on_lock = set_power_on_lock

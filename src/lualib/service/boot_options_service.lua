@@ -1061,6 +1061,9 @@ function boot_options_service:import(set_value)
         return
     end
     local boot_option_obj = self:get_obj(bios_enum.SINGLE_HOST_SYSTEM_ID)
+    if not boot_option_obj then
+        return
+    end
     local result = boot_option_obj:parse_ipmi_data(boot_def.BIOS_BOOT_FLAG_VALID_CMD, data)
     if result == boot_def.COMP_CODE_SUCCESS then
         log:notice('Import(BMCSet_BootFlagValidTimeoutAutoClearEnabled) successfully, value is %s', set_value)

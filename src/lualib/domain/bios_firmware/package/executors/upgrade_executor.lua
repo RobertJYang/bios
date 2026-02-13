@@ -26,6 +26,7 @@ local file_sec = require 'utils.file'
 local utils = require 'mc.utils'
 local bs_util = require 'util.base_util'
 local log = require 'mc.logging'
+local his_channel = require 'domain.bios_firmware.package.channel.hisport_channel'
 
 local UpgradeExecutor = {}
 
@@ -371,6 +372,9 @@ function UpgradeComponentExecutor:execute(ctx, chain)
     local snapshot = ctx.Global.Snapshot
     snapshot:upgrade_start()
     local _, err = pcall(function()
+        if ctx.Global.PackageType == bios_enum.PackageType.Krun then
+            his_channel.erase_all_flash(ctx.Interchain)
+        end
         local components = ctx.Interchain.Components
         components:upgrade(ctx.Interchain, self.package_size)
     end)
