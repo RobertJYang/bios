@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.100.10] - 2026-02-13
+支持TrustZone版本安全升级,自动生成文件
+
 ## [1.100.9] - 2026-02-13
 热升级取消切flash动作 
 
