@@ -121,6 +121,23 @@ local Col = require 'database.column'
 ---@field ActiveModeSupported FieldBase
 ---@field ActiveModeEnabled FieldBase
 
+---@class CcaFwInfoTableTable: Table
+---@field Id FieldBase
+---@field Name FieldBase
+---@field Version FieldBase
+---@field BuildNum FieldBase
+---@field ReleaseDate FieldBase
+---@field LowestSupportedVersion FieldBase
+---@field SoftwareId FieldBase
+---@field Manufacturer FieldBase
+---@field Updateable FieldBase
+---@field Location FieldBase
+---@field Capability FieldBase
+---@field State FieldBase
+---@field ActiveMode FieldBase
+---@field ActiveModeSupported FieldBase
+---@field ActiveModeEnabled FieldBase
+
 ---@class AllowedBiosUpgradeTableTable: Table
 ---@field Id FieldBase
 ---@field PackageStatus FieldBase
@@ -164,6 +181,7 @@ local Col = require 'database.column'
 ---@field BiosConfigTable BiosConfigTableTable
 ---@field CachedBiosUpgradeTable CachedBiosUpgradeTableTable
 ---@field TeeOSFwInfoTable TeeOSFwInfoTableTable
+---@field CcaFwInfoTable CcaFwInfoTableTable
 ---@field AllowedBiosUpgradeTable AllowedBiosUpgradeTableTable
 ---@field BaseOSBoot BaseOSBootTable
 ---@field KrunFwInfoTable KrunFwInfoTableTable
@@ -286,6 +304,23 @@ function BiosDBDatabase.new(path, datas)
         ActiveModeSupported = Col.BooleandField():cid(14):persistence_key('protect_power_off'):null():default(true),
         ActiveModeEnabled = Col.BooleandField():cid(15):persistence_key('protect_power_off'):null():default(true)
     }):create_if_not_exist(datas and datas['t_teeos_fw_info'])
+    obj.CcaFwInfoTable = db:Table('t_cca_fw_info', {
+        Id = Col.TextField():cid(1):primary_key():persistence_key('protect_power_off'):default('\'Cca\''),
+        Name = Col.TextField():cid(2):persistence_key('protect_power_off'):null():default('\'Cca\''),
+        Version = Col.TextField():cid(3):persistence_key('protect_power_off'):null():default('\'\''),
+        BuildNum = Col.TextField():cid(4):persistence_key('protect_power_off'):null():default('\'\''),
+        ReleaseDate = Col.TextField():cid(5):persistence_key('protect_power_off'):null():default('\'\''),
+        LowestSupportedVersion = Col.TextField():cid(6):persistence_key('protect_power_off'):null():default('\'\''),
+        SoftwareId = Col.TextField():cid(7):persistence_key('protect_power_off'):null():default('\'Cca-Cca\''),
+        Manufacturer = Col.TextField():cid(8):persistence_key('protect_power_off'):null():default('\'Huawei\''),
+        Updateable = Col.BooleandField():cid(9):persistence_key('protect_power_off'):null():default(true),
+        Location = Col.TextField():cid(10):persistence_key('protect_power_off'):null():default('\'U75\''),
+        Capability = Col.IntegerField():cid(11):persistence_key('protect_power_off'):null():max_length(16):default(5),
+        State = Col.TextField():cid(12):persistence_key('protect_power_off'):null():default('\'Enabled\''),
+        ActiveMode = Col.TextField():cid(13):persistence_key('protect_power_off'):null():default('\'\''),
+        ActiveModeSupported = Col.BooleandField():cid(14):persistence_key('protect_power_off'):null():default(true),
+        ActiveModeEnabled = Col.BooleandField():cid(15):persistence_key('protect_power_off'):null():default(true)
+    }):create_if_not_exist(datas and datas['t_cca_fw_info'])
     obj.AllowedBiosUpgradeTable = db:Table('t_allowed_bios_upgrade_info', {
         Id = Col.IntegerField():cid(1):primary_key():max_length(8):default(1),
         PackageStatus = Col.IntegerField():cid(2):null():max_length(8):default(0),

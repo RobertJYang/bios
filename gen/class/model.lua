@@ -26,6 +26,7 @@ local event_msg_class_types = require 'class.types.EventMsg'
 local bios_upgrade_service_class_types = require 'class.types.BiosUpgradeService'
 local cached_bios_upgrade_table_class_types = require 'class.types.CachedBiosUpgradeTable'
 local tee_os_fw_info_table_class_types = require 'class.types.TeeOSFwInfoTable'
+local cca_fw_info_table_class_types = require 'class.types.CcaFwInfoTable'
 local biosipmi_channel_config_class_types = require 'class.types.BIOSIPMIChannelConfig'
 local spi_rate_class_types = require 'class.types.SPIRate'
 local bios_multihost_config_class_types = require 'class.types.BIOSMultihostConfig'
@@ -1581,6 +1582,120 @@ local TeeOSFwInfoTable = {
     }
 }
 
+local CcaFwInfoTable = {
+    ['table_name'] = 't_cca_fw_info',
+    ['prop_configs'] = {
+        ['Id'] = {
+            ['primaryKey'] = true,
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = 'Cca',
+            ['validator'] = cca_fw_info_table_class_types.Id
+        },
+        ['Name'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = 'Cca',
+            ['validator'] = cca_fw_info_table_class_types.Name
+        },
+        ['Version'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = '',
+            ['validator'] = cca_fw_info_table_class_types.Version
+        },
+        ['BuildNum'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = '',
+            ['validator'] = cca_fw_info_table_class_types.BuildNum
+        },
+        ['ReleaseDate'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = '',
+            ['validator'] = cca_fw_info_table_class_types.ReleaseDate
+        },
+        ['LowestSupportedVersion'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = '',
+            ['validator'] = cca_fw_info_table_class_types.LowestSupportedVersion
+        },
+        ['SoftwareId'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = 'Cca-Cca',
+            ['validator'] = cca_fw_info_table_class_types.SoftwareId
+        },
+        ['Manufacturer'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = 'Huawei',
+            ['validator'] = cca_fw_info_table_class_types.Manufacturer
+        },
+        ['Updateable'] = {
+            ['baseType'] = 'Boolean',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = true,
+            ['validator'] = cca_fw_info_table_class_types.Updateable
+        },
+        ['Location'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = 'U75',
+            ['validator'] = cca_fw_info_table_class_types.Location
+        },
+        ['Capability'] = {
+            ['baseType'] = 'U16',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = 5,
+            ['validator'] = cca_fw_info_table_class_types.Capability
+        },
+        ['State'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = 'Enabled',
+            ['validator'] = cca_fw_info_table_class_types.State
+        },
+        ['ActiveMode'] = {
+            ['baseType'] = 'String',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = '',
+            ['validator'] = cca_fw_info_table_class_types.ActiveMode
+        },
+        ['ActiveModeSupported'] = {
+            ['baseType'] = 'Boolean',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = true,
+            ['validator'] = cca_fw_info_table_class_types.ActiveModeSupported
+        },
+        ['ActiveModeEnabled'] = {
+            ['baseType'] = 'Boolean',
+            ['usage'] = {'PoweroffPer'},
+            ['default'] = true,
+            ['validator'] = cca_fw_info_table_class_types.ActiveModeEnabled
+        }
+    },
+    ['default_props'] = {
+        ['Id'] = 'Cca',
+        ['Name'] = 'Cca',
+        ['Version'] = '',
+        ['BuildNum'] = '',
+        ['ReleaseDate'] = '',
+        ['LowestSupportedVersion'] = '',
+        ['SoftwareId'] = 'Cca-Cca',
+        ['Manufacturer'] = 'Huawei',
+        ['Updateable'] = true,
+        ['Location'] = 'U75',
+        ['Capability'] = 5,
+        ['State'] = 'Enabled',
+        ['ActiveMode'] = '',
+        ['ActiveModeSupported'] = true,
+        ['ActiveModeEnabled'] = true
+    }
+}
+
 local SystemFirmwareProgress = {
     ['mdb_prop_configs'] = {
         ['bmc.kepler.Systems.SystemFirmwareProgress.Status'] = {
@@ -2057,6 +2172,7 @@ function M.init(bus)
     class('BiosUpgradeService', BiosUpgradeService):set_bus(bus)
     class('CachedBiosUpgradeTable', CachedBiosUpgradeTable):set_bus(bus)
     class('TeeOSFwInfoTable', TeeOSFwInfoTable):set_bus(bus)
+    class('CcaFwInfoTable', CcaFwInfoTable):set_bus(bus)
     class('SystemFirmwareProgress', SystemFirmwareProgress):set_bus(bus)
     class('BIOSIPMIChannelConfig', BIOSIPMIChannelConfig):set_bus(bus)
     class('SPIRate', SPIRate):set_bus(bus)

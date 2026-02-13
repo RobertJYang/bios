@@ -1,4 +1,4 @@
--- Copyright (c) 2025 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2026 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -22,6 +22,7 @@ function orm_classes.init(db)
     orm_classes.BiosConfigTable = c_object('BiosConfigTable')
     orm_classes.CachedBiosUpgradeTable = c_object('CachedBiosUpgradeTable')
     orm_classes.TeeOSFwInfoTable = c_object('TeeOSFwInfoTable')
+    orm_classes.CcaFwInfoTable = c_object('CcaFwInfoTable')
     orm_classes.AllowedBiosUpgradeTable = c_object('AllowedBiosUpgradeTable')
     orm_classes.BaseOSBoot = c_object('BaseOSBoot')
     orm_classes.KrunFwInfoTable = c_object('KrunFwInfoTable')

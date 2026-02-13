@@ -1179,6 +1179,117 @@
             }
         }
     },
+    "CcaFwInfoTable": {
+        "tableName": "t_cca_fw_info",
+        "properties": {
+            "Id": {
+                "primaryKey": true,
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "Cca"
+            },
+            "Name": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "Cca"
+            },
+            "Version": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": ""
+            },
+            "BuildNum": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": ""
+            },
+            "ReleaseDate": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": ""
+            },
+            "LowestSupportedVersion": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": ""
+            },
+            "SoftwareId": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "Cca-Cca"
+            },
+            "Manufacturer": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "Huawei"
+            },
+            "Updateable": {
+                "baseType": "Boolean",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": true
+            },
+            "Location": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "U75"
+            },
+            "Capability": {
+                "baseType": "U16",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": 5
+            },
+            "State": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": "Enabled"
+            },
+            "ActiveMode": {
+                "baseType": "String",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": ""
+            },
+            "ActiveModeSupported": {
+                "baseType": "Boolean",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": true
+            },
+            "ActiveModeEnabled": {
+                "baseType": "Boolean",
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "default": true
+            }
+        }
+    },
     "SystemFirmwareProgress": {
         "path": "/bmc/kepler/Systems/${SystemId}/SystemFirmwareProgress",
         "privilege": ["ConfigureSelf"],
