@@ -234,6 +234,18 @@ function UpgradeSignal.prepare_upgrade(cfg, parameters)
         cfg.system_id, cfg.firmware_type, local_version, status, parameters)
 end
 
+local function update_activate_target_version(firmware_type, version)
+    local param
+    if firmware_type == object_def.BIOS_NAME then
+        param = active_enum.BiosActiveRegisterList
+    elseif firmware_type == object_def.KRUN_NAME then
+        param = active_enum.KrunActiveRegisterList
+    else
+        return
+    end
+    param[9] = {Key = 'TargetVersion', Value = version or ''}
+end
+
 function UpgradeSignal.upgrade_prepare_callback(ctx, system_id, firmware_type, cfg_path, hpm_path, parameters)
     if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME then
         return
@@ -241,6 +253,7 @@ function UpgradeSignal.upgrade_prepare_callback(ctx, system_id, firmware_type, c
     log:notice("Start the %s upgrade prepare phase", firmware_type)
     log:notice(parameters)
 
+    update_activate_target_version(firmware_type, parameters.Version)
     local bios_ser = bios_factory.get_service('bios_service')
     if bios_ser.dft_mode and parameters and parameters.UpgradeMode and
         parameters.UpgradeMode == 'Parallel' then

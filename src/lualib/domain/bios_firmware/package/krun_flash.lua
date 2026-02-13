@@ -50,6 +50,23 @@ function KrunFlash:ctor(bus, db, local_db, obj)
     self.CachePath = bs_util.get_krun_cached_path(self.Id)
 end
 
+function KrunFlash:init()
+    self:update_activate_target_uid()
+end
+
+function KrunFlash:update_activate_target_uid()
+    local param = bios_enum.KrunActiveRegisterList
+    local uid_table = {}
+    for uid in string.gmatch(param[8].Value, ',') do
+        table.insert(uid_table, uid)
+        if uid == self.UId then
+            return
+        end
+    end
+    table.insert(uid_table, self.UId)
+    param[8].Value = table.concat(uid_table, ',')
+end
+
 function KrunFlash:check_uid_suitable(uid_list)
     for _, list_uid in pairs(uid_list) do
         if list_uid == self.UId then
