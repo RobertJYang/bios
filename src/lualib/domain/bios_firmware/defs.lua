@@ -56,13 +56,15 @@ defs.PackageType = {
     Normal = 0,
     Patch = 1,
     Tee = 2,
-    Krun = 3
+    Krun = 3,
+    Cca = 4
 }
 
 defs.PackageTypeStr = {
     [defs.PackageType.Normal] = 'Normal',
     [defs.PackageType.Patch] = 'Patch',
-    [defs.PackageType.Tee] = 'Tee'
+    [defs.PackageType.Tee] = 'Tee',
+    [defs.PackageType.Cca] = 'Cca'
 }
 
 defs.UpgradeFlag = {
@@ -141,6 +143,18 @@ defs.KrunActiveRegisterList = {
     {Key = 'ActiveStatus', Value = 'Idle'},
     {Key = 'ComponentID', Value = '2'},
     {Key = 'SubComponentID', Value = '132'},
+    {Key = 'TargetUIDs', Value = ''},
+    {Key = 'TargetVersion', Value = ''}
+}
+
+defs.CcaActiveRegisterList = {
+    {Key = 'FirmwareId', Value = 'Cca'},
+    {Key = 'FirmwareType', Value = 'Cca'},
+    {Key = 'ActiveCondition', Value = 'PowerOff'},
+    {Key = 'ActiveMode', Value = 'None'},
+    {Key = 'ActiveStatus', Value = 'Idle'},
+    {Key = 'ComponentID', Value = '2'},
+    {Key = 'SubComponentID', Value = '33554565'},
     {Key = 'TargetUIDs', Value = ''},
     {Key = 'TargetVersion', Value = ''}
 }

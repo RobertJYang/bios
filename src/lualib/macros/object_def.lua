@@ -59,6 +59,7 @@ object_def.BIOS_NAME = 'Bios'
 object_def.RESET_CMOS_PROP = 'ResetCmos'
 object_def.SOC_PROP = 'Soc'
 object_def.KRUN_NAME = 'Krun'
+object_def.CCA_NAME = 'Cca'
 
 object_def.PROPERTY_BIOS_SETUP_PWD_OLD = "OldSetupPassword"
 object_def.PROPERTY_BIOS_SETUP_PWD_NEW = "NewSetupPassword"

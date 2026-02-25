@@ -128,7 +128,8 @@ local function test_signal_process()
         lu_obj.firmware_type = firmware_type
         lu_obj.status = status
     end
-
+    fw_signal.upgrade_process_callback({}, 1, 'Cca', '', {})
+    lu.assertEquals(lu_obj.firmware_type, 'Cca')
     fw_signal.upgrade_process_callback({}, 1, 'Krun', '', {})
     lu.assertEquals(lu_obj.firmware_type, 'Krun')
     lu.assertEquals(lu_obj.status, REPLY_ERR)
@@ -153,7 +154,8 @@ local function test_signal_finish()
         lu_obj.firmware_type = firmware_type
         lu_obj.status = status
     end
-
+    fw_signal.upgrade_finish_callback({}, 1, 'Cca', {})
+    lu.assertEquals(lu_obj, {})
     fw_signal.upgrade_finish_callback({}, 1, 'Krun', {})
     lu.assertEquals(lu_obj, {})
 

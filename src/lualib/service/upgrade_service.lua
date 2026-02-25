@@ -66,6 +66,7 @@ local REPLY_ERR<const> = -1
 local REPLY_OK<const> = 0
 local START_FINISH<const> = 254
 local ALL_SYSTEM_ID<const> = 0xff
+local CCA_NAME<const> = 'Cca'
 
 local Upgrade = class()
 
@@ -588,14 +589,14 @@ function HpmUpgrade:process(cfg)
     end
 end
 
-function HpmUpgrade:set_firmware_status_after_finish(snapshots)
+function HpmUpgrade:set_firmware_status_after_finish(snapshots, firmware_type)
     if not snapshots then
         log:error('[bios]snapshots is nil')
         return
     end
     for system_id, snapshot in pairs(snapshots) do
         -- 判断是否有缓存包
-        if snapshot:is_cache() then
+        if snapshot:is_cache(firmware_type) then
             snapshot:set_firmware_effective_status(bios_enum.FirmwareEffectiveStatus.UnEffective) --（待生效）固件待写入flash
             log:notice('[bios]FirmwareEffectiveStatus change to UnEffective, system id : %s', system_id)
         else
@@ -631,7 +632,7 @@ function HpmUpgrade:finish(cfg)
             self.para = {}
         end
 
-        self:set_firmware_status_after_finish(cfg.Snapshots)
+        self:set_firmware_status_after_finish(cfg.Snapshots, cfg.firmware_type)
         local pfr_ser = bios_factory.get_service('pfr_service')
         for _, snapshot in pairs(cfg.Snapshots) do
             pfr_ser:try_unlock_forever(snapshot.SystemId)
@@ -714,7 +715,11 @@ function EffectiveUpgrade:_effective_process(snapshot, spi_rate)
             log:notice('[bios]effective process:change upgrade mode from force to cold')
             self.upgrade_mode = bios_enum.UpgradeMode.Cold
         end
-        self.cache_path = bs_util.get_bios_cached_path(snapshot.SystemId)
+        if snapshot.PackageType == bios_enum.PackageType.Cca then
+            self.cache_path = bs_util.get_cca_cached_path(snapshot.SystemId)
+        else
+            self.cache_path = bs_util.get_bios_cached_path(snapshot.SystemId)
+        end
         local bios_ser = bios_factory.get_service('bios_service')
         bios_ser:set_spi_channel_direction(snapshot.SystemId)
         local upgrade_info = self:construct_upgrade_info(self.cache_path)
@@ -781,8 +786,8 @@ function EffectiveUpgrade:_effective_finish(snapshot)
     end)
 end
 
-function EffectiveUpgrade:_power_off_effective(snapshot, spi_rate)
-    if not snapshot or not snapshot:is_cache() then
+function EffectiveUpgrade:_power_off_effective(snapshot, spi_rate, firmware_type)
+    if not snapshot or not snapshot:is_cache(firmware_type) then
         log:notice('[bios]effective upgrade no need activate bios, snapshot is %s', snapshot)
         return
     end
@@ -965,13 +970,13 @@ function UpgradeService:clear_slave_upgrade(system_id)
     log:notice('[bios]clear system %s slave upgrade flag', system_id)
 end
 
-function UpgradeService:power_off_effective(system_id)
+function UpgradeService:power_off_effective(system_id, firmware_type)
     if system_id == ALL_SYSTEM_ID then
         for _, snapshot in pairs(self.package_snapshot_collection) do
-            self.effective_upgrade:_power_off_effective(snapshot, self:get_spi_rate())
+            self.effective_upgrade:_power_off_effective(snapshot, self:get_spi_rate(), firmware_type)
         end
     else
-        self.effective_upgrade:_power_off_effective(self:get_package_snapshot(system_id), self:get_spi_rate())
+        self.effective_upgrade:_power_off_effective(self:get_package_snapshot(system_id), self:get_spi_rate(), firmware_type)
     end
 end
 
@@ -983,29 +988,36 @@ local function get_active_condition(db)
     return record and record.BiosActiveCondition or 'PowerOff'
 end
 
-function UpgradeService:register_multihost(param, pkg_snapshot)
-    if pkg_snapshot and pkg_snapshot:is_cache() then
+function UpgradeService:register_multihost(param, pkg_snapshot, firmware_type)
+    if pkg_snapshot and pkg_snapshot:is_cache(firmware_type) then
         param[3] = {Key = 'ActiveCondition', Value = 'ChassisPowerOff'}
         self:active_register(param)
         return
     end
 end
 
-function UpgradeService:judge_active_register(system_id)
-    log:notice('[BIOS]Start judge power status')
-    local param = bios_enum.BiosActiveRegisterList
+function UpgradeService:judge_active_register(system_id, firmware_type)
+    local param
+    if firmware_type == CCA_NAME then
+        log:notice('[CCA]Start judge power status')
+        param = bios_enum.CcaActiveRegisterList
+    else
+        log:notice('[BIOS]Start judge power status')
+        param = bios_enum.BiosActiveRegisterList
+    end
+
     if self.multihost then
         if system_id == bios_enum.ALL_HOST_SYSTEM_ID then  -- all host
             for _, pkg_snapshot in pairs(self.package_snapshot_collection) do
-                self:register_multihost(param, pkg_snapshot)
+                self:register_multihost(param, pkg_snapshot, firmware_type)
             end
         else
             local pkg_snapshot = self:get_package_snapshot(system_id)
-            self:register_multihost(param, pkg_snapshot)
+            self:register_multihost(param, pkg_snapshot, firmware_type)
         end
     else
         local pkg_snapshot = self:get_package_snapshot(bios_enum.SINGLE_HOST_SYSTEM_ID)
-        if pkg_snapshot and pkg_snapshot:is_cache() then
+        if pkg_snapshot and pkg_snapshot:is_cache(firmware_type) then
             param[3] = {Key = 'ActiveCondition', Value = get_active_condition(self.db)}
             self:active_register(param)
         end

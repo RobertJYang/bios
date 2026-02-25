@@ -23,6 +23,10 @@ local open_db = require 'bios.db'
 local ipmb_channel = require 'domain.bios_firmware.package.channel.ipmb_channel'
 local upgrade_config_builder = require 'domain.bios_firmware.package.upgrade_config_builder'
 local executors = require 'domain.bios_firmware.package.executors.upgrade_executor'
+local package_only = require 'domain.bios_firmware.package.package'
+local bios_enum = require 'domain.bios_firmware.defs'
+local package_builder = require 'domain.bios_firmware.package.package_builder'
+local log = require 'mc.logging'
 
 TestPackage= {}
 
@@ -218,4 +222,37 @@ function TestPackage:test_upgrade_scenarios()
     pcall(function()
         scenarios:execute(ctx)
     end)
+end
+
+function TestPackage:test_get_bin_name()
+    package_only.package_type = bios_enum.PackageType.Cca
+    local ok, name = pcall(function()
+        return package_only.get_bin_name()
+    end)
+    lu.assertEquals(ok, true)
+    lu.assertEquals(name, "rmm.bin")
+end
+
+function TestPackage:test_get_bin_name()
+    local tmp = package_builder
+    package_builder.package_config = {
+        get_cfg = function()
+            return {
+                basic =  {
+                    Version = "test",
+                    PatchVersion = "test"
+                }
+            }
+        end
+    }
+    log.notice = function()
+    end
+    package_builder.basic_version = bios_enum.PackageType.Cca
+    package_builder.idex = 0x02000085
+    local ok, _ = pcall(function()
+        package_builder:_update_package_type_period3()
+    end)
+    lu.assertEquals(ok, true)
+    lu.assertEquals(package_builder.package_type, bios_enum.PackageType.Cca)
+    package_builder = tmp
 end

@@ -15,6 +15,7 @@ local vos = require 'utils.vos'
 local bs_util = require 'util.base_util'
 local imu_communicate = require 'domain.transport.imu_communicate'
 local PackageSnapshot = class()
+local CCA_NAME<const> = 'Cca'
 
 
 local function select_info_db(db, system_id)
@@ -56,6 +57,7 @@ function PackageSnapshot:ctor(db, obj, system_id)
     self.EffectiveFlag = db_info.EffectiveFlag
     self.obj.ActivatedStatus = db_info.EffectiveFlag
     -- 缓存包路径
+    self.CcaCachePath = bs_util.get_cca_cached_path(system_id)
     self.CachePath = bs_util.get_bios_cached_path(system_id)
     self.SystemId = system_id
     -- 普通固件升级包是否生效
@@ -128,8 +130,13 @@ function PackageSnapshot:is_complete()
     return true
 end
 
-function PackageSnapshot:is_cache()
-    return vos.get_file_accessible(self.CachePath)
+function PackageSnapshot:is_cache(firmware_type)
+    -- 如果firmware_type为Cca，返回Cca路径
+    if firmware_type and firmware_type == CCA_NAME then
+        return vos.get_file_accessible(self.CcaCachePath)
+    else
+        return vos.get_file_accessible(self.CachePath)
+    end
 end
 
 function PackageSnapshot:get_package_type()

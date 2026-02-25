@@ -17,13 +17,14 @@ local PackageValidator = class()
 
 local whlist_list = {
     [bios_enum.UpgradeMode.Cold] = {bios_enum.PackageType.Normal,
-        bios_enum.PackageType.Tee, bios_enum.PackageType.Krun},
+        bios_enum.PackageType.Tee, bios_enum.PackageType.Krun, bios_enum.PackageType.Cca},
     [bios_enum.UpgradeMode.Hot] = {bios_enum.PackageType.Patch},
     [bios_enum.UpgradeMode.Force] = {bios_enum.PackageType.Normal,
-        bios_enum.PackageType.Tee, bios_enum.PackageType.Krun},
+        bios_enum.PackageType.Tee, bios_enum.PackageType.Krun, bios_enum.PackageType.Cca},
     [bios_enum.UpgradeMode.PowerOffEffective] = {bios_enum.PackageType.Normal,
-        bios_enum.PackageType.Patch, bios_enum.PackageType.Tee},
-    [bios_enum.UpgradeMode.OnlineForce] = {bios_enum.PackageType.Normal, bios_enum.PackageType.Tee}
+        bios_enum.PackageType.Patch, bios_enum.PackageType.Tee, bios_enum.PackageType.Cca},
+    [bios_enum.UpgradeMode.OnlineForce] = {bios_enum.PackageType.Normal, bios_enum.PackageType.Tee,
+        bios_enum.PackageType.Cca}
 }
 
 -- 冷升级->不能升级补丁包

@@ -200,3 +200,42 @@ function TestBiosService:test_ipmi_set_base_os_boot_event()
     lu.assertEquals(manu_id, bios_ser:get_manu_id())
     bios_ser.mdb_os_boot_mock = mdb_os_boot_mock
 end
+
+function TestBiosService:test_set_cca_version()
+    local tmp = bios_obj
+    bios_obj.firmware = {
+        update_cca_version = function()      
+        end
+    }
+    local ok, _ = pcall(function()
+        bios_obj:set_cca_version("test")
+    end)
+    lu.assertEquals(ok, true)
+    bios_obj = tmp
+end
+
+function TestBiosService:test_get_cca_cached_path()
+    local ok, res = pcall(function()
+        return bs_util.get_cca_cached_path(1)
+    end)
+    lu.assertEquals(ok, true)
+    lu.assertEquals(res, '/data/upgrade/cca.tar.gz')
+    local ok, res = pcall(function()
+        return bs_util.get_cca_cached_path(2)
+    end)
+    lu.assertEquals(ok, true)
+    lu.assertEquals(res, '/data/upgrade/2/cca.tar.gz')
+end
+
+function TestBiosService:test_get_cca_cached_dir()
+    local ok, res = pcall(function()
+        return bs_util.get_cca_cached_dir(1)
+    end)
+    lu.assertEquals(ok, true)
+    lu.assertEquals(res, '/data/upgrade')
+    local ok, res = pcall(function()
+        return bs_util.get_cca_cached_dir(2)
+    end)
+    lu.assertEquals(ok, true)
+    lu.assertEquals(res, '/data/upgrade/2')
+end

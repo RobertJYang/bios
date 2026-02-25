@@ -17,6 +17,11 @@ local bios_service = require 'service.bios_service'
 local open_db = require 'bios.db'
 local test_common = require 'test_common.utils'
 local bus = test_common.dbus_launch('../.dbus', nil, true)
+local log = require 'mc.logging'
+local ipmi = require 'ipmi'
+local msg = require 'bios.ipmi.ipmi_message'
+local firmware = require 'interface.mdb.firmware_multihost'
+local mdb = require 'mc.mdb'
 
 TestService= {}
 
@@ -72,4 +77,62 @@ function TestService:test_check_soc_type()
 
     upgrade_service_instance.get_spi_rate = c_get_spi_rate
     upgrade_service_instance.get_package_snapshot = c_get_package_snapshot
+end
+
+local function construct_ctx()
+    local ctx = {}
+    ctx.ChanType = 1
+    ctx.get_initiator = function()
+        return {}
+    end
+
+    return ctx
+end
+
+function TestService:test_update_teeos_version()
+    local req = {Type = 1, Version = "test", Length = 4}
+    bios_service.get_system_id = function()
+        return 1
+    end
+    bios_service.get_obj = function()
+        return {
+            set_cca_version = function()
+                
+            end
+        }
+    end
+    log.notice = function()
+    end
+    ipmi.ipmi_operation_log = function()
+    end
+    msg.SetTeeOSVersionRsp = {
+        new = function()
+            
+        end
+    }
+    local ok, _ = pcall(function()
+        bios_service:update_teeos_version(req, construct_ctx())
+    end)
+    lu.assertEquals(ok, true)
+
+    firmware.sysid = 2
+    firmware.db = {
+        CcaFwInfoTable = function()
+            return {
+                Version = 2,
+                save = function()
+                    
+                end
+            }
+        end
+    }
+    mdb.get_cached_object = function()
+        return {
+            Version = 1
+        }
+    end
+    local ok, _ = pcall(function()
+        firmware:update_cca_version("test")
+    end)
+    lu.assertEquals(ok, true)
 end

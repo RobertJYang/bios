@@ -19,6 +19,7 @@ local PackageBuilder = class()
 local KUNPENGBEXID = 0x82
 local TEEOSEXID = 0x83
 local KRUNEXID = 0x84
+local CCAEXID = 0x02000085
 
 function PackageBuilder:ctor()
     -- 代次
@@ -29,7 +30,7 @@ end
 
 local function get_period(firmware_idex)
     if firmware_idex == KUNPENGBEXID or firmware_idex == TEEOSEXID or
-        firmware_idex == KRUNEXID then
+        firmware_idex == KRUNEXID or firmware_idex == CCAEXID then
         return bios_enum.PackagePeriod.Period3
     end
     return bios_enum.PackagePeriod.Period2
@@ -82,6 +83,11 @@ function PackageBuilder:_update_package_type_period3()
     if self.idex == KRUNEXID then
         self.package_type = bios_enum.PackageType.Krun
         log:notice('[bios]package builder: get krun package')
+    end
+
+    if self.idex == CCAEXID then
+        self.package_type = bios_enum.PackageType.Cca
+        log:notice('[bios]package builder: get Cca package')
     end
 end
 

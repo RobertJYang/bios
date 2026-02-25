@@ -24,6 +24,9 @@ local BIOS_INTERFACE<const> = 'bmc.kepler.UpdateService.FirmwareInfo'
 local TEEOS_PATH<const> = '/bmc/kepler/UpdateService/FirmwareInventory/TeeOS'
 local TEEOS_INTERFACE<const> = 'bmc.kepler.UpdateService.FirmwareInfo'
 
+local CCA_PATH<const> = '/bmc/kepler/UpdateService/FirmwareInventory/Cca'
+local CCA_INTERFACE<const> = 'bmc.kepler.UpdateService.FirmwareInfo'
+
 local firmware = class()
 
 local function get_firmware_path(path, system_id)
@@ -39,12 +42,14 @@ function firmware:ctor(bus, db, sysid)
     self.sysid = sysid
     self.bios_path = get_firmware_path(BIOS_PATH, sysid)
     self.teeos_path = get_firmware_path(TEEOS_PATH, sysid)
+    self.cca_path = get_firmware_path(CCA_PATH, sysid)
 end
 
 function firmware:init()
     -- 注册BIOS固件信息
     self:register_fw_info()
     self:register_teeos_info()
+    self:register_cca_info()
 end
 
 -- 向前兼容，当sysid为1时，先获取Bios_1的数据，如果没有则使用Bios的数据创建新数据
@@ -175,6 +180,70 @@ function firmware:register_teeos_info()
         log:notice('[Teeos] register Teeos_%s to firmware inventory success', self.sysid)
     end)
 end
+
+-- 向前兼容，当sysid为1时，先获取Cca_1的数据，如果没有则使用Cca的数据创建新数据
+function firmware:create_cca_db_info()
+    local db_id = 'Cca'
+    if self.sysid ~= prop_def.DEFAULT_SYSTEM_ID then
+        db_id = 'Cca' .. self.sysid
+    end
+    local db_info = self.db:select(self.db.CcaFwInfoTable):
+        where(self.db.CcaFwInfoTable.Id:eq(db_id)):first()
+    if db_info then
+        return db_info
+    end
+    db_info = self.db.CcaFwInfoTable({Id = db_id,
+            Name = 'Cca',
+            Version = '',
+            BuildNum = '',
+            ReleaseDate = '',
+            LowestSupportedVersion = '',
+            SoftwareId = 'Cca-Cca',
+            Manufacturer = 'Huawei',
+            Updateable = true,
+            Location = 'U75',
+            Capability = 5,
+            State = 'Enabled',
+            ActiveMode = '',
+            ActiveModeSupported = true,
+            ActiveModeEnabled = true})
+    db_info:save()
+    log:notice('[cca]create cca firmware table, system id: %s', self.sysid)
+    return db_info
+end
+
+function firmware:register_cca_info()
+    -- 注册Cca固件信息到资源树
+    skynet.fork_once(function()
+        local cca_info = self:create_cca_db_info()
+        if not cca_info then
+            log:error('create cca db info failed')
+            return
+        end
+        local retries = 0
+        local ok, rsp
+        repeat
+            ok, rsp = client:PFirmwareInventoryFirmwareInventoryAdd(context.new(),
+                {Id = cca_info.Id, Name = cca_info.Name, Version = cca_info.Version, BuildNum = cca_info.BuildNum,
+                ReleaseDate = cca_info.ReleaseDate, LowestSupportedVersion = cca_info.LowestSupportedVersion,
+                SoftwareId = cca_info.SoftwareId, Manufacturer = cca_info.Manufacturer,
+                Location = cca_info.Location, State = 'Enabled', Severity = 'Informational', StageSupported = 'false',
+                RelatedItem = '', ComponentID = '2', SubComponentID = '33554565', FirmwareType = 'Cca', TargetUIDs = ''},
+                cca_info.Updateable, cca_info.Capability, 20) -- cca固件包需预留20MB的tmp空间
+            if not ok then
+                retries = retries + 1
+                skynet.sleep(100)
+            end
+        until ok or retries > 120
+
+        if retries > 120 then
+            log:error('[cca] register cca %s to firmware inventory fail, message:%s', self.sysid, rsp)
+            return
+        end
+        log:notice('[cca] register cca %s to firmware inventory success', self.sysid)
+    end)
+end
+
 function firmware:regist_signals()
     local bios_ser = bios_factory.get_service('bios_service')
     bios_ser.on_version_changed:on(function(version)
@@ -251,6 +320,21 @@ function firmware:update_teeos_version(version)
         fw_table.Version = version
         fw_table:save()
         log:notice('[bios] update teeos version(%s) to db success, system id: %s', version, self.sysid)
+    end
+end
+
+function firmware:update_cca_version(version)
+    local obj = mdb.get_cached_object(self.bus, self.cca_path, CCA_INTERFACE)
+    obj.Version = version
+    local db_id = 'Cca'
+    if self.sysid ~= prop_def.DEFAULT_SYSTEM_ID then
+        db_id = 'Cca' .. self.sysid
+    end
+    local fw_table = self.db.CcaFwInfoTable({Id = db_id})
+    if fw_table and fw_table.Version then
+        fw_table.Version = version
+        fw_table:save()
+        log:notice('[cca] update cca info(%s) to db success, system id: %s', version, self.sysid)
     end
 end
 
