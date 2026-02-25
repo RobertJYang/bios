@@ -585,6 +585,22 @@ function base_util.get_conf_path(system_id, file_name)
     return prop_def.BIOS_CONFIG_PATH .. '/' .. system_id .. '/'.. file_name
 end
 
+function base_util.get_cca_cached_path(system_id)
+    if system_id == prop_def.DEFAULT_SYSTEM_ID then
+        return prop_def.UPGRADE_PATH .. '/' .. prop_def.CACHED_CCA_PKG
+    else
+        return prop_def.UPGRADE_PATH .. '/' .. system_id .. '/' .. prop_def.CACHED_CCA_PKG
+    end
+end
+
+function base_util.get_cca_cached_dir(system_id)
+    if system_id == prop_def.DEFAULT_SYSTEM_ID then
+        return prop_def.UPGRADE_PATH
+    else
+        return prop_def.UPGRADE_PATH .. '/' .. system_id
+    end
+end
+
 function base_util.get_bios_cached_path(system_id)
     if system_id == prop_def.DEFAULT_SYSTEM_ID then
         return prop_def.UPGRADE_PATH .. '/' .. prop_def.CACHED_BIOS_PKG

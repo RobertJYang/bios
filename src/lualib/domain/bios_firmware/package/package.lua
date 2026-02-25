@@ -88,7 +88,8 @@ local name_map = {
     [bios_enum.PackageType.Normal] = 'bios.bin',
     [bios_enum.PackageType.Patch] = 'bios.bin',
     [bios_enum.PackageType.Tee] = 'tmm.bin',
-    [bios_enum.PackageType.Krun] = 'Krun.bin'
+    [bios_enum.PackageType.Krun] = 'Krun.bin',
+    [bios_enum.PackageType.Cca] = 'rmm.bin'
 }
 
 function Package:get_bin_name()

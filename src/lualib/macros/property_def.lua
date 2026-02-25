@@ -417,6 +417,7 @@ property_def.BIOS_DATA_OFFSET_POS = 5 -- SrcData里数据内容开始的偏移�
 property_def.UPGRADE_PATH= '/data/upgrade'
 property_def.CACHED_BIOS_PKG = 'bios.tar.gz'
 property_def.CACHED_KRUN_PKG = 'krun.tar.gz'
+property_def.CACHED_CCA_PKG = 'cca.tar.gz'
 
 property_def.SYNCHRONIZE_ERROR_CODE = {
     [0x01] = 'Verify failed',

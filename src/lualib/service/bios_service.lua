@@ -76,6 +76,8 @@ local VALUE_START<const> = 4
 local BIT_NUMBER<const> = 0x100
 local CONFIG_STR<const> = 0
 local CONFIG_NUM<const> = 1
+local TEEOS_TYPE<const> = 0
+local CCA_TYPE<const> = 1
 
 function bios_service:ctor(bus, db)
     self.bus = bus
@@ -536,17 +538,25 @@ function bios_service:update_teeos_version(req, ctx)
     local system_id = self:get_system_id(ctx)
     local obj = self:get_obj(self:get_system_id(ctx))
     if not obj then
-        log:error('bios_service:update_teeos_version fail, system id(%s) invalid.', system_id)
+        log:error('bios_service:update teeos or cca info fail, system id(%s) invalid.', system_id)
         return msg.SetTeeOSVersionRsp.new(comp_code.InvalidFieldRequest, MANUFACTURE_ID)
     end
-    if req.Type ~= 0 then
-        log:error('system %s set teeos version to fail, invalid type(%s)', system_id, req.Type)
+    if req.Type ~= TEEOS_TYPE and req.Type ~= CCA_TYPE then
+        log:error('system %s set teeos or cca info to fail, invalid type(%s)', system_id, req.Type)
         return msg.SetTeeOSVersionRsp.new(comp_code.InvalidFieldRequest, MANUFACTURE_ID)
     end
     if not req.Version or #req.Version ~= req.Length then
-        log:error('system %s set teeos version to fail, invalid length(%s)', system_id, req.Length)
+        log:error('system %s set teeos or cca info to fail, invalid length(%s)', system_id, req.Length)
         return msg.SetTeeOSVersionRsp.new(comp_code.InvalidFieldRequest, MANUFACTURE_ID)
     end
+    -- 当type=1时更新CCA版本号
+    if req.Type == CCA_TYPE then
+        obj:set_cca_version(req.Version)
+        log:notice('system %s set cca info to %s successfully', system_id, req.Version)
+        ipmi.ipmi_operation_log(ctx, 'BIOS', "Set CCA version to %s successfully", req.Version)
+        return msg.SetTeeOSVersionRsp.new(comp_code.Success, MANUFACTURE_ID)
+    end
+    -- 当type=0时更新teeos版本号
     obj:set_teeos_version(req.Version)
     log:notice('system %s set teeos version to %s successfully', system_id, req.Version)
     ipmi.ipmi_operation_log(ctx, 'BIOS', "Set TeeOS version to %s successfully", req.Version)

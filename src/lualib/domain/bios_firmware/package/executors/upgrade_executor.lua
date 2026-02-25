@@ -89,6 +89,9 @@ function BackExecutor:execute(ctx, chain)
     if ctx.Global.PackageType == bios_enum.PackageType.Krun then
         self.cache_path = bs_util.get_krun_cached_path(ctx.Global.KrunId)
         self.cache_dir = bs_util.get_krun_cached_dir(ctx.Global.KrunId)
+    elseif ctx.Global.PackageType == bios_enum.PackageType.Cca then
+        self.cache_path = bs_util.get_cca_cached_path(ctx.Global.SystemId)
+        self.cache_dir = bs_util.get_cca_cached_dir(ctx.Global.SystemId)
     else
         self.cache_path = bs_util.get_bios_cached_path(ctx.Global.SystemId)
         self.cache_dir = bs_util.get_bios_cached_dir(ctx.Global.SystemId)
@@ -290,6 +293,8 @@ function DecompressFileExecutor:execute(ctx, chain)
     log:notice('[bios]upgrade chain: decompress_file (executor) start')
     if ctx.Global.PackageType == bios_enum.PackageType.Krun then
         self.decompress_file = bs_util.get_krun_cached_path(ctx.Global.KrunId)
+    elseif ctx.Global.PackageType == bios_enum.PackageType.Cca then
+        self.decompress_file = bs_util.get_cca_cached_path(ctx.Global.SystemId)
     else
         self.decompress_file = bs_util.get_bios_cached_path(ctx.Global.SystemId)
     end

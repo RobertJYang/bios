@@ -36,6 +36,7 @@ local UPGRADE_PATH<const> = '/data/upgrade'
 local CACHED_BIOS_PKG_PATH<const> = UPGRADE_PATH .. '/bios.tar.gz'
 local TEE_NAME<const> = 'Teeos'
 local KRUN_NAME<const> = 'KRUN'
+local CCA_NAME<const> = 'Cca'
 
 local CACHED_BIOS_REBOOT_AND_POWER_OFF_UPGRADE = 0x00 -- OS重启及下电均升级缓存的BIOS（默认）
 local CACHED_BIOS_REBOOT_DONOT_UPGRADE = 0x01 -- 仅OS下电升级缓存的BIOS
@@ -54,12 +55,14 @@ local upgrade_service_map = {
     ['BIOS'] = upgrade_service,
     [TEE_NAME] = upgrade_service,
     [object_def.KRUN_NAME] = krun_service,
-    ['KRUN'] = krun_service
+    ['KRUN'] = krun_service,
+    [CCA_NAME] = upgrade_service
 }
 
 local FIRMWARE_VERSION_PROP = {
     [object_def.BIOS_NAME] = 'Version',
-    [TEE_NAME] = 'TeeOSVersion'
+    [TEE_NAME] = 'TeeOSVersion',
+    [CCA_NAME] = 'Cca'
 }
 
 local UpgradeSignal = {}
@@ -240,6 +243,8 @@ local function update_activate_target_version(firmware_type, version)
         param = active_enum.BiosActiveRegisterList
     elseif firmware_type == object_def.KRUN_NAME then
         param = active_enum.KrunActiveRegisterList
+    elseif firmware_type == object_def.CCA_NAME then
+        param = active_enum.CcaActiveRegisterList
     else
         return
     end
@@ -247,7 +252,8 @@ local function update_activate_target_version(firmware_type, version)
 end
 
 function UpgradeSignal.upgrade_prepare_callback(ctx, system_id, firmware_type, cfg_path, hpm_path, parameters)
-    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME then
+    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME
+        and firmware_type ~= object_def.CCA_NAME then
         return
     end
     log:notice("Start the %s upgrade prepare phase", firmware_type)
@@ -320,7 +326,8 @@ function UpgradeSignal.process_upgrade(cfg, para_tab)
 end
 
 function UpgradeSignal.upgrade_process_callback(ctx, system_id, firmware_type, file_path, para_tab)
-    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME then
+    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME
+        and firmware_type ~= object_def.CCA_NAME then
         return
     end
     local ok, rsp = client:PFileFileChown(context.new(), nil, file_path, 104, 104)
@@ -358,14 +365,15 @@ function UpgradeSignal.finish_upgrade(cfg, para_tab)
     end
     client:PUpdateServiceUpdateServiceFinishReply(context.new(),
         cfg.system_id, cfg.firmware_type, status, para_tab)
-    upgrade_ser:judge_active_register(cfg.system_id)
+    upgrade_ser:judge_active_register(cfg.system_id, cfg.firmware_type)
     if upgrade_ser.set_power_cycle_after_finish then
         upgrade_ser:set_power_cycle_after_finish(cfg)
     end
 end
 
 function UpgradeSignal.upgrade_finish_callback(ctx, system_id, firmware_type, para_tab)
-    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME then
+    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME
+        and firmware_type ~= object_def.CCA_NAME then
         return
     end
     log:notice("Start the %s upgrade finish phase", firmware_type)
@@ -458,7 +466,7 @@ function UpgradeSignal.power_off_effective_process(ctx, system_id, firmware_type
     UpgradeSignal.activating[firmware_type] = true
     local ok = pcall(function ()
         update_active_status(firmware_type, firmware_type, 'Apply')
-        upgrade_ser:power_off_effective(system_id)
+        upgrade_ser:power_off_effective(system_id, firmware_type)
     end)
     pcall(function()
         log:notice('[%s]----------END Active----------', firmware_type)
@@ -470,7 +478,7 @@ function UpgradeSignal.power_off_effective_process(ctx, system_id, firmware_type
 end
 
 function UpgradeSignal.active_process_callback(ctx, system_id, firmware_type)
-    if firmware_type ~= 'BIOS' and firmware_type ~= KRUN_NAME then
+    if firmware_type ~= 'BIOS' and firmware_type ~= KRUN_NAME and firmware_type ~= object_def.CCA_NAME then
         return
     end
     -- 如果bios生效模式为OS重启及下电均不升级缓存的BIOS，则此处不去生效

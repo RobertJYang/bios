@@ -753,6 +753,11 @@ function bios_object:set_teeos_version(version)
     self.firmware:update_teeos_version(valid_version)
 end
 
+function bios_object:set_cca_version(version)
+    local valid_version = get_valid_version(version)
+    self.firmware:update_cca_version(valid_version)
+end
+
 function bios_object:get_current_value_file_name()
     return self.obj.CurrentValueFileName
 end
