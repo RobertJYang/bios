@@ -252,8 +252,8 @@ local function update_activate_target_version(firmware_type, version)
 end
 
 function UpgradeSignal.upgrade_prepare_callback(ctx, system_id, firmware_type, cfg_path, hpm_path, parameters)
-    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME
-        and firmware_type ~= object_def.CCA_NAME then
+    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME and
+        firmware_type ~= object_def.CCA_NAME then
         return
     end
     log:notice("Start the %s upgrade prepare phase", firmware_type)
@@ -326,8 +326,8 @@ function UpgradeSignal.process_upgrade(cfg, para_tab)
 end
 
 function UpgradeSignal.upgrade_process_callback(ctx, system_id, firmware_type, file_path, para_tab)
-    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME
-        and firmware_type ~= object_def.CCA_NAME then
+    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME and
+        firmware_type ~= object_def.CCA_NAME then
         return
     end
     local ok, rsp = client:PFileFileChown(context.new(), nil, file_path, 104, 104)
@@ -372,8 +372,8 @@ function UpgradeSignal.finish_upgrade(cfg, para_tab)
 end
 
 function UpgradeSignal.upgrade_finish_callback(ctx, system_id, firmware_type, para_tab)
-    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME
-        and firmware_type ~= object_def.CCA_NAME then
+    if firmware_type ~= object_def.BIOS_NAME and firmware_type ~= TEE_NAME and firmware_type ~= object_def.KRUN_NAME and
+        firmware_type ~= object_def.CCA_NAME then
         return
     end
     log:notice("Start the %s upgrade finish phase", firmware_type)
@@ -520,6 +520,22 @@ local function get_smbios_status(system_id)
     return status
 end
 
+local function check_secure_boot_task(system_id)
+    if UpgradeSignal.check_boot_guard_running[system_id] then
+        return
+    end
+    while true do
+        UpgradeSignal.check_boot_guard_running[system_id] = true
+        local status = get_smbios_status(system_id)
+        if status == nil or status == bios_enum.SmbiosWriteStage.SMBIOS_WRITE_FINISH:value() or
+            fructl.get_power_status(system_id) ~= 'ON' then
+            UpgradeSignal.check_boot_guard_running[system_id] = false
+            break
+        end
+        check_secure_boot_verify()
+    end
+end
+
 function UpgradeSignal.activate_bios_fw_callback(values, path, interface)
     if interface ~= FRUCTRL_ITF then
         log:debug('[bios] monitor power state: interface(%s) mismatch', interface)
@@ -553,18 +569,7 @@ function UpgradeSignal.activate_bios_fw_callback(values, path, interface)
                 return
             end
             skynet.fork_once(function()
-                if UpgradeSignal.check_boot_guard_running[system_id] then
-                    return 
-                end
-                while true do
-                    UpgradeSignal.check_boot_guard_running[system_id] = true
-                    local status = get_smbios_status(system_id)
-                    if status == nil or status == bios_enum.SmbiosWriteStage.SMBIOS_WRITE_FINISH:value() or fructl.get_power_status(system_id) ~= 'ON' then
-                        UpgradeSignal.check_boot_guard_running[system_id] = false
-                        break
-                    end
-                    check_secure_boot_verify()
-                end
+                check_secure_boot_task(system_id)
             end)
         end)
         -- 如果bios生效模式不是OS重启及下电均升级缓存的BIOS，则此处重启不生效bios
