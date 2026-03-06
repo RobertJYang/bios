@@ -40,6 +40,11 @@ local trans_user_map ={
     }
 }
 
+local default_value_list = {
+    ['BMCSet_BootEffectMode'] = 1,
+    ['BMCSet_BootDevice'] = 0
+}
+
 -- 判断是否包含list中的定制项
 local function config_in_list(config_table, config_key)
     return config_table[config_key]
@@ -144,9 +149,8 @@ end
 
 local function copy_config(config_table, config_key, export_import_key, config)
     if not config_table[CUSTOM_SEETINGS] then
-        config_table[CUSTOM_SEETINGS]= {}
+        config_table[CUSTOM_SEETINGS] = {}
     end
-    config_table[CUSTOM_SEETINGS][config_key] = {}
     local value = config[BOOTOPTION_CONFIG][export_import_key]
     for k, v in pairs(trans_user_map[config_key]) do
         if v == value then
@@ -154,6 +158,9 @@ local function copy_config(config_table, config_key, export_import_key, config)
             log:notice("export(%s) customize(%s) successfully, value is(%s : %s)",
                 config_key,  export_import_key, k, v)
         end
+    end
+    if not config_table[CUSTOM_SEETINGS][config_key] then
+        config_table[CUSTOM_SEETINGS][config_key] = default_value_list[config_key]
     end
 end
 
