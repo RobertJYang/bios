@@ -83,6 +83,18 @@ end
 function test_customize_conf:test_custom_import_data()
     local is_multihost = false
     local config = {
+        BMCBiosConfig = {
+            BootOption = {
+                StartOption = 0,
+                StartOptionFlag = 0
+            }
+        }
+    }
+    local ok, _ = pcall(function ()
+        customize_cfg_handler.config_export_data(config, is_multihost)
+    end)
+    lu.assertEquals(ok, true)
+    config = {
         CustomSettings = {
             BMCSet_BootDevice = {
                 Value = 0
@@ -92,7 +104,8 @@ function test_customize_conf:test_custom_import_data()
             }
         }
     }
-    local ok, _ = pcall(function ()
+    lu.assertEquals(ok, true)
+    ok, _ = pcall(function ()
         customize_cfg_handler.config_import_data(config, is_multihost)
     end)
     lu.assertEquals(ok, true)
