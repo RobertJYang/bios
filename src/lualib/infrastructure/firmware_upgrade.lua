@@ -39,7 +39,7 @@ local function wait_upgrade_finish(task_id)
 end
 
 -- 通过firware_mgmt升级bios.hpm
-function firmware_upgrade:upgrade_hpm_by_firmware(path)
+function firmware_upgrade.upgrade_hpm_by_firmware(path)
     if not path or not vos.get_file_accessible(path) then
         log:error("[bios]upgrade hpm by firmware: path no accessible.")
         return false

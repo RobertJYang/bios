@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.100.16] - 2026-03-09
+升级bios函数使用错误
+
 ## [1.100.15] - 2026-03-07
 修复bios定制化配置导出问题
 
@@ -22,7 +25,7 @@ CleanCode问题清理
 热升级取消切flash动作 
 
 ## [1.100.8] - 2026-02-12
-更新ReadNe文档
+更新ReadMe文档
 
 ## [1.100.7] - 2026-02-11
 热升级取消切flash动作
