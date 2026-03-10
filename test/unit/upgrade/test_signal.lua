@@ -15,6 +15,7 @@ local bios_service = require 'service.bios_service'
 local krun_service = require'service.krun_service'
 local upgrade_service = require 'service.upgrade_service'
 local skynet = require 'skynet'
+local upgrade_state_machine = require 'service.upgrade_state_machine'
 
 TestSignal = {}
 
@@ -76,6 +77,13 @@ function TestSignal:test_check_same_version()
     end
     bios_fw_signal.prepare_upgrade(cfg, parameters)
     lu.assertEquals(lu_obj.status, 71)
+
+    local state_machine = upgrade_state_machine.get_instance()
+    local pre_state = state_machine.state['bios']
+    state_machine.state['bios'] = 'PROCESS_START'
+    bios_fw_signal.prepare_upgrade(cfg, parameters)
+    lu.assertEquals(lu_obj.status, 36)
+    state_machine.state['bios'] = pre_state
 
     local krun_ser = krun_service.get_instance()
     local krun_flash_collection = krun_ser.krun_flash_collection

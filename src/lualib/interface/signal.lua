@@ -28,6 +28,7 @@ local boot_def = require "macros.boot_def"
 local reset_lock = require 'infrastructure.reset_lock'
 local fructl = require 'infrastructure.fructl'
 local krun_service = require 'service.krun_service'
+local upgrade_state_machine = require 'service.upgrade_state_machine'
 
 local FRUCTRL_ITF = 'bmc.kepler.Systems.FruCtrl'
 local POWER_STATE_PROPERTY = 'PowerState'
@@ -45,6 +46,7 @@ local CACHED_BIOS_UPGRADE_MODE_MAX = 0x03
 
 local REPLY_ERR = -1
 local REPLY_OK = 0
+local REPLY_UPGRADING = 36
 local REPLY_NOT_SUPPORT = 38
 local SAME_VERSION = 71
 
@@ -214,9 +216,25 @@ local function check_same_version(cfg, parameters, local_version)
     return parameters.Version == local_version
 end
 
+local function check_upgrade_status(firmware_type)
+    local state_machine = upgrade_state_machine.get_instance()
+    if firmware_type == object_def.KRUN_NAME then
+        return state_machine:get_state('krun') ~= "UPGRADE_READY"
+    else
+        return state_machine:get_state('bios') ~= "UPGRADE_READY"
+    end
+end
+
 function UpgradeSignal.prepare_upgrade(cfg, parameters)
     local upgrade_ser = upgrade_service_map[cfg.firmware_type].get_instance()
     local status = REPLY_OK
+    local local_version = get_version(cfg.system_id, cfg.firmware_type)
+    local is_upgrading = check_upgrade_status(cfg.firmware_type)
+    if is_upgrading then
+        log:debug('[bios] system %s %s is upgrading, add to upgrade queue', cfg.system_id, cfg.firmware_type)
+        client:PUpdateServiceUpdateServicePrepareReply(context.new(), cfg.system_id, cfg.firmware_type, local_version, REPLY_UPGRADING, parameters)
+        return
+    end
     local ok, err = pcall(function()
         upgrade_ser:upgrade_hpm('prepare', cfg)
     end)
@@ -224,7 +242,6 @@ function UpgradeSignal.prepare_upgrade(cfg, parameters)
         log:error('[bios]prepare upgrade fail, err %s', err)
         status = REPLY_ERR
     end
-    local local_version = get_version(cfg.system_id, cfg.firmware_type)
     local is_same_version
     ok, is_same_version = pcall(function()
         return check_same_version(cfg, parameters, local_version)
