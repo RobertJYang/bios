@@ -23,6 +23,7 @@ local secure_boot_options_service = require 'service.secure_boot_options_service
 local secure_boot_options_obj = require 'pojo.secure_boot_options_object'
 local bios_factory = require 'factory.bios_factory'
 local project_dir = os.getenv('PROJECT_DIR')
+local generate_file = require 'service.file.generate_file'
 
 local test_common = require 'test_common.utils'
 local bus = test_common.dbus_launch('../.dbus', nil, true)
@@ -386,4 +387,83 @@ function TestReadFromBmc:test_prepare_secure_file()
     bios_factory.get_service = get_service_mock
     cert_core.verify_pem_crl = verify_pem_crl
     cert_core.get_cert_info_from_mem = get_cert_info_from_mem
+end
+
+function TestReadFromBmc:test_generate_file()
+    local ForeachComponentObjects_mock = client.ForeachComponentObjects
+    local get_service_mock = bios_factory.get_service
+     local test_table = {
+        {
+            Name = 'PS', Type = 3, Instance = 1,
+            SlotNumber = {
+                value = function ()
+                    return nil
+                end
+            }
+        }
+    }
+    client.ForeachComponentObjects = function(self, cb)
+        for _, obj in pairs(test_table) do
+            cb(obj)
+        end
+    end
+    bios_factory.get_service = function ()
+        return {
+            get_object_list = function ()
+                return {
+                    {
+                        RedundancyGroupId = {
+                            value = function ()
+                                return nil
+                            end
+                        },
+                        DeviceLocator = {
+                            value = function ()
+                                return nil
+                            end
+                        },
+                        Model = {
+                            value = function ()
+                                return nil
+                            end
+                        },
+                        Manufacturer = {
+                            value = function ()
+                                return nil
+                            end
+                        },
+                        SerialNumber = {
+                            value = function ()
+                                return nil
+                            end
+                        },
+                        PartNumber = {
+                            value = function ()
+                                return nil
+                            end
+                        },
+                        FirmwareVersion = {
+                            value = function ()
+                                return nil
+                            end
+                        },
+                        Presence = {
+                            value = function ()
+                                return nil
+                            end
+                        },
+                        SlotNumber = {
+                            value = function ()
+                                return nil
+                            end
+                        }
+                    }
+                }
+            end
+        }
+    end
+    local ok = pcall(generate_file.generate_psu_file, project_dir .. '/test/test_data/psu.json', 1)
+    lu.assertEquals(ok, false)
+    client.ForeachComponentObjects = ForeachComponentObjects_mock
+    bios_factory.get_service = get_service_mock
 end
