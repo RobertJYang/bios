@@ -18,6 +18,7 @@ local bios_factory = require 'factory.bios_factory'
 local obj_def = require 'macros.object_def'
 local utils_core = require 'utils.core'
 local client = require 'bios.client'
+local log = require 'mc.logging'
 
 local generate_file = class()
 
@@ -29,6 +30,7 @@ local SMBIOS_POWER_SUPPLY_STATUS<const> = {
     [3] = 5  -- 101 critical
 }
 local SMBIOS_POWER_SUPPLY_STATUS_UNKNOW<const> = 2
+local SMBIOS_POWER_SUPPLY_STATUS_OK<const> = 3
 
 local function get_psu_header()
     local header_obj = {}
@@ -85,6 +87,10 @@ local function get_psu_info(system_id)
             local health = component_info_list[obj["SlotNumber"]:value()]["Health"]
             power_info[index]["PowerSupplyStatus"] =
                 SMBIOS_POWER_SUPPLY_STATUS[health] or SMBIOS_POWER_SUPPLY_STATUS_UNKNOW
+        else
+            log:error('get component object failed, set PowerSupplyStatus default value')
+            -- PowerSupplyStatus未获取情况默认为OK
+            power_info[index]["PowerSupplyStatus"] = SMBIOS_POWER_SUPPLY_STATUS_OK
         end
         index = index + 1
     end
