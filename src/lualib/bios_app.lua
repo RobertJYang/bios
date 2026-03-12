@@ -595,7 +595,7 @@ end
 
 function app_bios:can_reboot()
     local ok, res = pcall(function()
-        if self.upgrade_service.state_machine and self.upgrade_service.state_machine:get_state() ~= "UPGRADE_READY" then
+        if self.upgrade_service.state_machine and self.upgrade_service.state_machine:get_state('bios') ~= "UPGRADE_READY" then
             log:error('[bios]reboot bmc failed, cause bios upgrade is progress ,please wait')
             return -1
         end
