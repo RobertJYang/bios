@@ -135,6 +135,7 @@ local function test_set_version(bus)
     log:info('================ test_set_version start================')
     -- 发送将version设为 1.86 的ipmi命令
     local ok, rsp = send_ipmi('0x30 0x92 0xDB 0x07 0x00 0x02 0x31 0x2E 0x38 0x36')
+    skynet.sleep(50)
     assert(ok, 'call ipmi msg failed')
     if ok then
         log:info('send ipmi success ')
