@@ -729,12 +729,12 @@ function bios_object:get_manu_id()
 end
 
 function bios_object:set_bios_version(version)
-    self:set_prop('BiosBootStage', 255)
-    local valid_version = get_valid_version(version)
-    self.info_db.Version = valid_version
-    self.info_db:save()
-    self.obj.Version = valid_version
     skynet.fork(function ()
+        self:set_prop('BiosBootStage', 255)
+        local valid_version = get_valid_version(version)
+        self.info_db.Version = valid_version
+        self.info_db:save()
+        self.obj.Version = valid_version
         self.firmware:update_bios_version(valid_version)
     end)
 end

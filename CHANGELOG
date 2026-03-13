@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.100.19] - 2026-03-13
+bios版本号设置耗时操作放在协程中
+
 ## [1.100.18] - 2026-03-12
 PowerSupplyStatus添加默认值
 
