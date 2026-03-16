@@ -1,5 +1,8 @@
 # Changelog
 All notable changes to this project will be documented in this file.
+## [1.100.20] - 2026-03-16
+数据库journal_mode切换为wal
+
 ## [1.100.19] - 2026-03-13
 bios版本号设置耗时操作放在协程中
 
