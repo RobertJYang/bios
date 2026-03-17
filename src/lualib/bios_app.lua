@@ -538,6 +538,13 @@ function app_bios:init()
     log:notice('[bios]init finish')
     skynet.fork_once(function()
         log:notice('[bios]fork init start')
+        local ok, err = pcall(function ()
+            self.local_db:exec('PRAGMA journal_mode=WAL;')
+            self.local_db:exec('PRAGMA journal_size_limit=1048576;')
+        end)
+        if not ok then
+            log:warning("[bios]change local_db journal_mode failed, err is %s", err)
+        end
         self:init_service()
         self:register_reboot_methods()
         self:register_bios_rpc_methods()

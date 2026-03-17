@@ -20,6 +20,7 @@ local boot_service = require 'service.boot_service'
 local firmware_collection = require 'interface.mdb.firmware_multihost_collection'
 local clsmgmt = require 'mc.class_mgnt'
 local peripherals_device = require 'service.peripherals_device'
+local skynet = require 'skynet'
 
 local open_db = require 'bios.db'
 local test_common = require 'test_common.utils'
@@ -208,4 +209,32 @@ function TestBiosApp:test_on_delete_object()
     lu.assertEquals(#bios_app.peripherals_device.sys_fw_progress, 0)
 
     recover_service()
+end
+
+function TestBiosApp:test_set_journal_mode()
+    local super_init_mock = bios_app.super.init
+    local check_dependencies_mock = bios_app.check_dependencies
+    local fork_once_mock = skynet.fork_once
+    bios_app.super.init = function ()
+    end
+    bios_app.check_dependencies = function ()
+    end
+    skynet.fork_once = function(cb, ...)
+        cb(...)
+    end
+    bios_app.local_db = function ()
+        return {
+            exec = function ()
+                error("err")
+            end
+        }
+    end
+    local ok, _ = pcall(function ()
+        bios_app:init()
+    end)
+    lu.assertEquals(ok, false)
+    skynet.fork_once = fork_once_mock
+    bios_app.check_dependencies = check_dependencies_mock
+    bios_app.local_db = nil
+    bios_app.super.init = super_init_mock
 end
