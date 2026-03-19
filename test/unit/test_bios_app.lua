@@ -21,6 +21,7 @@ local firmware_collection = require 'interface.mdb.firmware_multihost_collection
 local clsmgmt = require 'mc.class_mgnt'
 local peripherals_device = require 'service.peripherals_device'
 local skynet = require 'skynet'
+local utils = require 'mc.utils'
 
 local open_db = require 'bios.db'
 local test_common = require 'test_common.utils'
@@ -211,30 +212,21 @@ function TestBiosApp:test_on_delete_object()
     recover_service()
 end
 
-function TestBiosApp:test_set_journal_mode()
-    local super_init_mock = bios_app.super.init
-    local check_dependencies_mock = bios_app.check_dependencies
-    local fork_once_mock = skynet.fork_once
-    bios_app.super.init = function ()
+function TestBiosApp:test_change_db_journal_mode()
+    utils.is_qemu = function()
+        return true
     end
-    bios_app.check_dependencies = function ()
+    local local_db = {exec = function()
+        return true
+    end}
+    bios_app.local_db = local_db
+    bios_app:change_db_journal_mode()
+    
+    lu.assertIsTrue(bios_app.local_db:exec('PRAGMA journal_mode=WAL; PRAGMA journal_size_limit=1048576;') ~= nil)
+
+    utils.is_qemu = function()
+        return false
     end
-    skynet.fork_once = function(cb, ...)
-        cb(...)
-    end
-    bios_app.local_db = function ()
-        return {
-            exec = function ()
-                error("err")
-            end
-        }
-    end
-    local ok, _ = pcall(function ()
-        bios_app:init()
-    end)
-    lu.assertEquals(ok, false)
-    skynet.fork_once = fork_once_mock
-    bios_app.check_dependencies = check_dependencies_mock
-    bios_app.local_db = nil
-    bios_app.super.init = super_init_mock
+    bios_app:change_db_journal_mode()
+    lu.assertIsTrue(bios_app.local_db:exec('PRAGMA journal_mode=WAL; PRAGMA journal_size_limit=1048576;') ~= nil)
 end

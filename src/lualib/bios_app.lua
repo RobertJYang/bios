@@ -57,6 +57,7 @@ local system_info_def = require 'domain.system_info.defs'
 local reset_lock = require 'infrastructure.reset_lock'
 local krun_service = require 'service.krun_service'
 local clsmgmt = require 'mc.class_mgnt'
+local mc_utils = require 'mc.utils'
 
 function app_bios:add_manual_obj(object, position)
     local system_id = object:get_system_id()
@@ -530,6 +531,20 @@ function app_bios:init_insure_action()
     end
 end
 
+function app_bios:change_db_journal_mode()
+    local ok, err = pcall(function()
+        -- qemu 虚拟文件系统无法应用wal模式
+        if not mc_utils.is_qemu or mc_utils.is_qemu() then
+            return
+        end
+        -- 切换数据库工作模式, 1048576： 单位字节, 设置为1MB
+        self.local_db:exec('PRAGMA journal_mode=WAL; PRAGMA journal_size_limit=1048576;')
+    end)
+    if not ok then
+        log:warn('change db journal mode failed, err: %s', err)
+    end
+end
+
 function app_bios:init()
     log:notice('[bios]super init start')
     app_bios.super.init(self)
@@ -538,13 +553,7 @@ function app_bios:init()
     log:notice('[bios]init finish')
     skynet.fork_once(function()
         log:notice('[bios]fork init start')
-        local ok, err = pcall(function ()
-            self.local_db:exec('PRAGMA journal_mode=WAL;')
-            self.local_db:exec('PRAGMA journal_size_limit=1048576;')
-        end)
-        if not ok then
-            log:warning("[bios]change local_db journal_mode failed, err is %s", err)
-        end
+        self:change_db_journal_mode()
         self:init_service()
         self:register_reboot_methods()
         self:register_bios_rpc_methods()
